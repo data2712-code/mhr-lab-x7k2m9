@@ -1020,7 +1020,8 @@
       trig: [{
         id: 'enter', zone: 'FIELD', optional: true, single: true, label: 'Pym Arrow',
         text: "Discard 2 cards from your HAND to prune this card and 1 opponent Character in the field?",
-        when: (e, self, A) => e.k === 'ENTER' && A.ctrl(e.c) === A.opp(A.p) && A.lv(e.c) >= 4,
+        // o2.68 (keputusan pemilik 30 Nov 2026, laporan #99/#104, RS-086): kartu yang DIPASANG (dari HAND/RETREAT/…) tidak memicu Pym Arrow.
+        when: (e, self, A) => e.k === 'ENTER' && (!e.att || !!A.st.lg1413) && A.ctrl(e.c) === A.opp(A.p) && A.lv(e.c) >= 4,
         can: A => A.hand(A.p).length >= 2,
         run: A => {
           const d = A.ask('d', { text: 'Choose 2 cards in your HAND to discard', from: A.hand(A.p), min: 2, max: 2 });

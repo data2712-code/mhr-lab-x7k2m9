@@ -120,7 +120,9 @@
       trig: [{
         id: 'enter', zone: 'BATTLE', label: 'Phoenix Host',
         when: (e, self) => enterSelf(e, self) && e.from === 'ret',
-        can: A => oppBattle(A).some(i => A.lv(i) === 6),
+        // o2.67 (laporan #98): Karakter Lv6 yang kebal kartu Lv1 (mis. Knull dengan Phage terpasang, RS-071) tidak dihitung — dulu efek
+        // tetap berjalan tanpa target dan meminta kartu HAND tanpa hasil.
+        can: A => oppBattle(A).some(i => A.lv(i) === 6 && (A.st.lg1412 || !A.immune(i))),
         run: A => {
           const t = A.ask('t', { text: "Choose 1 of your opponent's Lv6 Characters in BATTLE to Retreat", from: oppBattle(A).filter(i => A.lv(i) === 6), prefer: 'high' });
           const h = A.ask('h', { text: 'Choose 1 card in your HAND to put on the bottom of your Deck', from: A.hand(A.p), prefer: 'low' });
@@ -802,8 +804,9 @@
     /* 「Spider-Archenemy」Phage */
     'SP01-050': {
       shield: (A, a, src) => !A.isFd(src) && A.lv(src) === 1,
-      // o2.45 (laporan #40, keputusan pemilik): Phage di FIELD yang tidak terpasang juga tidak bisa dipengaruhi efek kartu Lv1.
-      immune: (A, self, src) => !A.isFd(src) && A.lv(src) === 1 && ['BATTLE', 'BASE'].includes(A.zone(self)),
+      // o2.45 (laporan #40): Phage yang tidak terpasang juga kebal efek kartu Lv1 — DICABUT o2.68 (keputusan pemilik 30 Nov 2026, laporan
+      // #97): hanya Karakter tempat Phage terpasang (shield) yang terlindungi. Log < 0.14.13 memakai aturan lama (st.lg1413).
+      immune: (A, self, src) => !!A.st.lg1413 && !A.isFd(src) && A.lv(src) === 1 && ['BATTLE', 'BASE'].includes(A.zone(self)),
       trig: [{
         id: 'called', zone: 'FIELD', optional: true, label: 'Spider-Archenemy Phage',
         text: "Place 1 of your opponent's Lv3 [Human] Characters from their RETREAT onto your BATTLE and attach Phage to it?",

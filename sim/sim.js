@@ -29,7 +29,7 @@
 (function (root) {
   'use strict';
 
-  const VERSION = '0.14.11';   // o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
+  const VERSION = '0.14.13';   // o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
   const SLOTS = ['F', 'W1', 'W2', 'B'];
   const SLOT_NAME = { F: 'FRONT', W1: 'WING 1', W2: 'WING 2', B: 'BACK', BASE: 'BASE' };
   // Posisi pada garis serangan (303.2.a.4.3.1.1): BACK sendiri = 0, WING = 1,
@@ -1805,7 +1805,10 @@
       log(st, 'eff', plabel(st, job.p) + ': ' + jobLabel(st, job) + ' — nothing can be resolved.', hand ? { priv: job.p } : null);
       st.job = null; return;
     }
-    if (job.kind === 'trig') log(st, 'trig', plabel(st, job.p) + ': ' + jobLabel(st, job) + ' triggers' + (hand ? ' (from the HAND)' : '') + '.', hand && job.opt ? { priv: job.p } : null);
+    // o2.69 (laporan #109): efek opsional ONCE PER TURN — log menjelaskan bahwa jatahnya baru terpakai saat efek DIPAKAI (RS-002), supaya
+    // lawan tidak mengira efeknya dipakai berulang kali.
+    const onceNote = job.kind === 'trig' && job.opt && e && e.once ? ' (ONCE PER TURN: not used yet this turn)' : '';
+    if (job.kind === 'trig') log(st, 'trig', plabel(st, job.p) + ': ' + jobLabel(st, job) + ' triggers' + (hand ? ' (from the HAND)' : '') + onceNote + '.', hand && job.opt ? { priv: job.p } : null);
     if (job.opt) { job.stage = 'opt'; return; }
     if (e && e.once) st.inst[job.c].once[e.id] = st.turn;
   }
@@ -2030,7 +2033,9 @@
         if (a.t === 'skip') {
           const js = Array.isArray(a.jobs) ? a.jobs : [];
           if (!js.length || new Set(js).size !== js.length) return 'Choose the optional effects to skip.';
-          if (!js.every(id => pr.jobs.some(j => j.id === id) && st.pend.some(j => j.id === id && j.opt && j.p === pr.p))) return 'Only optional effects in this list can be skipped.';
+          // o2.67 (laporan #101/#102): di status bayangan online (sim-shadow.js) antrean efek kosong — dulu pemeriksaan di sisi pemain
+          // selalu gagal sehingga "Skip all optional" tidak pernah terkirim. Di sana cukup tanda opt di daftar; server tetap memeriksa penuh.
+          if (!js.every(id => (st.shadow ? pr.jobs.some(j => j.id === id && j.opt) : pr.jobs.some(j => j.id === id) && st.pend.some(j => j.id === id && j.opt && j.p === pr.p)))) return 'Only optional effects in this list can be skipped.';
           return null;
         }
         return a.t === 'order' && pr.jobs.some(j => j.id === a.job) ? null : 'Choose which effect resolves next (304.1.f).';
@@ -2532,11 +2537,12 @@
           if (e && e.once) st.inst[job.c].once[e.id] = st.turn;
           job.stage = null;
           job.ai = st.actions.length - 1; job.lg = st.log.length; job.k0 = cancelKey(st, p);          // o2.60 (laporan #83): titik batal efek
-          log(st, 'eff', plabel(st, p) + ' uses ' + jobLabel(st, job) + '.');
+          log(st, 'eff', plabel(st, p) + ' uses ' + jobLabel(st, job) + (e && e.once ? ' (its ONCE PER TURN is now used)' : '') + '.');
         } else {
           // RS-002 (R-075): menolak efek opsional tidak menghabiskan jatah ONCE PER TURN.
           const hd = (jobDef(st, job) || {}).zone === 'HAND';
-          log(st, 'eff', plabel(st, p) + ' does not use ' + jobLabel(st, job) + '.', hd ? { priv: p } : null);
+          const once = !!(jobDef(st, job) || {}).once;
+          log(st, 'eff', plabel(st, p) + ' does not use ' + jobLabel(st, job) + (once ? ' — still available this turn (ONCE PER TURN counts only when used, RS-002)' : '') + '.', hd ? { priv: p } : null);
           // o2.61 (laporan #89): "No to all" — efek opsional yang sama (kartu & efek sama) yang masih menunggu juga tidak dipakai.
           if (a.all) {
             const same = st.pend.filter(j => j.c === job.c && j.eff === job.eff && j.p === p && j.opt);
@@ -2556,7 +2562,7 @@
         if (a.t === 'skip') {
           const drop = st.pend.filter(j => a.jobs.includes(j.id));
           st.pend = st.pend.filter(j => !drop.includes(j));
-          drop.forEach(j => { const hd = (jobDef(st, j) || {}).zone === 'HAND'; log(st, 'eff', plabel(st, p) + ' does not use ' + jobLabel(st, j) + ' (skipped).', hd ? { priv: p } : null); });
+          drop.forEach(j => { const jd = jobDef(st, j) || {}, hd = jd.zone === 'HAND'; log(st, 'eff', plabel(st, p) + ' does not use ' + jobLabel(st, j) + ' (skipped' + (jd.once ? '; still available this turn, RS-002' : '') + ').', hd ? { priv: p } : null); });
           break;
         }
         const j = st.pend.find(x => x.id === a.job);
@@ -2673,6 +2679,8 @@
     if (o.e && verLt(o.e, '0.14.8')) { st.engine = o.e; st.lg148 = true; }
     if (o.e && o.e === '0.14.9') { st.engine = o.e; st.rs082 = true; }           // o2.62: RS-082 (dicabut o2.63) hanya untuk log 0.14.9
     if (o.e && verLt(o.e, '0.14.10')) { st.engine = o.e; st.lg1410 = true; }
+    if (o.e && verLt(o.e, '0.14.13')) { st.engine = o.e; st.lg1413 = true; }      // o2.68: Phage sendiri kebal Lv1, Pym Arrow terpicu oleh kartu yang dipasang (aturan lama)
+    if (o.e && verLt(o.e, '0.14.12')) { st.engine = o.e; st.lg1412 = true; }      // o2.67: SD03-001 / SP01-003 bertanya seperti dulu
     if (o.e && verLt(o.e, '0.14.11')) { st.engine = o.e; st.lg1411 = true; }      // o2.65: kartu terpasang tidak bisa dipasangi (301.25.a)      // o2.63: Drax tanpa target BATTLE, Milano tanpa lampiran        // o2.62: RS-082 urutan trigger turunan        // o2.61: pilihan distinct:'name' belum ditegakkan        // o2.59: aura dari kartu terpasang (laporan #82)        // o2.56: cap waktu AUTO lama (RS-079) untuk log lama        // o2.47: aturan lama #51–#54 untuk log lama        // o2.44: BP01-066 dulu menaruh ke FIELD pemilik kartu
     const acts = o.a || [], lim = n == null ? acts.length : Math.min(n, acts.length);
     for (let i = 0; i < lim; i++) {
@@ -2752,6 +2760,23 @@
       return r;
     });
   }
+  /* o2.67 (laporan #95, #96, #106–#108): pratinjau CALL. Karakter yang di-CALL ke area tempat Power-nya menjadi 0 karena efek AUTO
+     lawan (mis. 「Ancestral Plane」New Black Panther di WING: Power-500 untuk FRONT lawan) langsung Retreat (RS-081). Dijalankan di
+     salinan state; hanya untuk tampilan (tidak mengubah aturan, aksi, log, maupun hash). Mengembalikan teks peringatan atau null. */
+  function previewCall(st, a) {
+    if (!st || st.vanilla || !a || !a.c) return null;
+    try { if (check(st, a)) return null; } catch (e) { /* tampilan online: lanjut */ }
+    const L = st.log, Ac = st.actions; st.log = []; st.actions = [];
+    let c; try { c = clone(st); } catch (e) { return null; } finally { st.log = L; st.actions = Ac; }
+    c.noPreview = true;
+    // tampilan online (viewFor): HAND lawan & Deck hanya berupa jumlah → anggap kosong untuk pratinjau ini.
+    (c.P || []).forEach(P => { ['hand', 'deck', 'ret', 'void', 'base'].forEach(k => { if (!Array.isArray(P[k])) P[k] = []; }); });
+    if (!Array.isArray(c.pend)) c.pend = [];
+    const nm = nameOf(st, a.c);
+    try { apply(c, a); } catch (e) { /* efek lanjutan di tampilan online bisa gagal; yang penting log sampai titik ini */ }
+    const hit = (c.log || []).some(e => e.k === 'retreat' && /Retreats \(Attack Power reduced to 0/.test(e.txt || '') && (e.txt || '').indexOf(nm + ' Retreats') >= 0);
+    return hit ? 'Power 0 here: it Retreats at once (RS-081)' : null;
+  }
   // Total kartu milik p di semua zona (untuk uji invarian).
   function countCards(st, p) {
     let n = 0;
@@ -2771,7 +2796,7 @@
     testDeck, uniqueBlocked, hasAbility, handTriggerCards, placeSpots, bbmDests,
     lostEffects, abilityCount, costBanned, actiWhy, actiBlocked, noCallWhy,
     HIDDEN_SETS, HIDDEN_MSG, hiddenList, isHiddenNo, parseArt, artSegment, hiddenCount, encodeDeckCode,
-    viewFor, visibleTo, cancelPoint
+    viewFor, visibleTo, cancelPoint, previewCall
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.MHRSim = API;

@@ -16,6 +16,47 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-11-30', t: 'improve', v: 'o2.69', reports: [109],
+      en: { h: 'Clearer log for optional ONCE PER TURN effects', b: [
+        'The play-by-play now says when an optional ONCE PER TURN effect (for example 「Hostile Focus」Winter Soldier) is offered but not used yet, when it is declined ("still available this turn") and when it is used ("its ONCE PER TURN is now used").',
+        'Declining an optional effect does not use up its ONCE PER TURN (RS-002), so it can be offered again on the next attack. It can only be used once per turn.'
+      ] },
+      id: { h: 'Log lebih jelas untuk efek opsional ONCE PER TURN', b: [
+        'Play-by-play kini menyebut saat efek opsional ONCE PER TURN (mis. 「Hostile Focus」Winter Soldier) ditawarkan tetapi belum dipakai, saat ditolak ("masih bisa dipakai giliran ini") dan saat dipakai ("jatah ONCE PER TURN-nya terpakai").',
+        'Menolak efek opsional tidak menghabiskan jatah ONCE PER TURN (RS-002), jadi efek itu bisa ditawarkan lagi pada serangan berikutnya. Efeknya tetap hanya bisa dipakai sekali per giliran.'
+      ] }
+    },
+    {
+      d: '2026-11-30', t: 'rules', v: 'o2.68', reports: [97, 99, 100, 104],
+      en: { h: 'Rulings: Phage, Pym Arrow, two Hela', b: [
+        '「Spider-Archenemy」Phage that is NOT attached has no protection: effects of Lv1 cards (for example 「Top Agent」Black Widow) can affect it. The Character Phage is attached to stays protected.',
+        '「Pym Arrow」Hawkeye no longer triggers when your opponent attaches a Lv4+ card (from the HAND, RETREAT, VOID or Deck). It still triggers when a Lv4+ Character is called or placed.',
+        'Two 「Reborn from Hell」Hela discarded by an effect at the same time both trigger, and both can come back onto the field.'
+      ] },
+      id: { h: 'Ruling: Phage, Pym Arrow, dua Hela', b: [
+        '「Spider-Archenemy」Phage yang TIDAK terpasang tidak punya perlindungan: efek kartu Lv1 (mis. 「Top Agent」Black Widow) bisa mengenainya. Karakter tempat Phage terpasang tetap terlindungi.',
+        '「Pym Arrow」Hawkeye tidak lagi terpicu saat lawan memasang kartu Lv4+ (dari HAND, RETREAT, VOID, atau Deck). Tetap terpicu saat Karakter Lv4+ di-CALL atau ditaruh.',
+        'Dua 「Reborn from Hell」Hela yang dibuang efek bersamaan sama-sama terpicu, dan keduanya bisa kembali ke field.'
+      ] }
+    },
+    {
+      d: '2026-11-30', t: 'fix', v: 'o2.67', reports: [95, 96, 98, 101, 102, 103, 105, 106, 107, 108],
+      en: { h: 'Fixes from player reports #95–#108', b: [
+        'Large screens: the attack target panel no longer stretches off the left side of the screen (the target buttons were hidden and only "No attack" was easy to see).',
+        'CALL: an area where the Character would have Power 0 and Retreat at once (for example FRONT while your opponent\'s 「Ancestral Plane」New Black Panther is in WING) is marked "⚠ Power 0". CALL there needs a second tap. 「Supreme Watcher」Captain America that Retreats this way no longer asks you to choose an opponent\'s Power.',
+        'Online: "Skip all optional" now works (it was refused on your own screen before it reached the server).',
+        '「Phoenix Host」Jean Grey no longer asks for a HAND card when no opponent Lv6 Character can be affected (for example Knull protected by an attached 「Spider-Archenemy」Phage).',
+        'Time bank: the "Using your time bank" message shows for 5 seconds and no longer covers the board for the whole turn.'
+      ] },
+      id: { h: 'Perbaikan dari laporan pemain #95–#108', b: [
+        'Layar besar: panel pilihan target serangan tidak lagi melebar keluar sisi kiri layar (tombol target tersembunyi dan hanya "No attack" yang terlihat).',
+        'CALL: area tempat Karakter akan ber-Power 0 dan langsung Retreat (mis. FRONT saat 「Ancestral Plane」New Black Panther lawan di WING) diberi tanda "⚠ Power 0". CALL ke sana perlu ditekan dua kali. 「Supreme Watcher」Captain America yang Retreat dengan cara ini tidak lagi meminta memilih Power lawan.',
+        'Online: "Skip all optional" sekarang berfungsi (dulu sudah ditolak di layar pemain sebelum sampai ke server).',
+        '「Phoenix Host」Jean Grey tidak lagi meminta kartu HAND bila tidak ada Karakter Lv6 lawan yang bisa dikenai (mis. Knull yang dilindungi 「Spider-Archenemy」Phage terpasang).',
+        'Cadangan waktu: pesan "Memakai cadangan waktu" tampil 5 detik dan tidak lagi menutupi papan sepanjang giliran.'
+      ] }
+    },
+    {
       d: '2026-11-27', t: 'rules', v: 'o2.65',
       en: { h: 'Attached Cards cannot have cards attached to them (RS-084)', b: [
         'Cards are attached underneath a Character, and an Attached Card is not a Character (Comprehensive Rules 301.25.a, 301.26.a). For example, 「Rooted Revival」Groot attached to 「Ace Rescue」The Milano can no longer use its effect to attach another card to itself.',

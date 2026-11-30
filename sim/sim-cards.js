@@ -410,7 +410,8 @@
       counter: true,
       trig: [{
         id: 'enter', zone: 'FIELD', label: 'Supreme Watcher', when: enterSelf,
-        can: A => A.chars(A.opp(A.p)).length > 0,
+        // o2.67 (laporan #95/#106–#108): bila kartu ini sudah langsung Retreat (Power 0, RS-081), tidak ada yang bisa diselesaikan.
+        can: A => A.chars(A.opp(A.p)).length > 0 && (A.st.lg1412 || ['BATTLE', 'BASE'].includes(A.zone(A.self))),
         run: A => {
           const t = A.ask('t', { text: 'Choose 1 opponent Character in the field: this card gets Power+X (X = its Power) this turn', from: A.chars(A.opp(A.p)), prefer: 'high' });
           t.forEach(i => A.mod(A.self, 'p', A.pw(i), 'Supreme Watcher: Power of ' + A.name(i)));

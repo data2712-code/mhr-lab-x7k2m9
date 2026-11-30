@@ -456,11 +456,13 @@
   r('RS-060', 'terms', 'owner', [], [
     'Attaching from outside the FIELD is placing; attaching from the FIELD is moving',
     'A Character attached from the HAND, RETREAT, VOID or Deck is placed onto the FIELD, so every "enters the field" effect triggers, including its own.',
-    'A card attached from another place on the FIELD only moves. Detaching and swapping two cards on the FIELD are moves too.'
+    'A card attached from another place on the FIELD only moves. Detaching and swapping two cards on the FIELD are moves too.',
+    'Exception: 「Pym Arrow」Hawkeye does not trigger for a card that is attached (RS-086).'
   ], [
     'Memasang dari luar FIELD = menaruh; memasang dari FIELD = memindahkan',
     'Karakter yang dipasang dari HAND, RETREAT, VOID, atau Deck dianggap ditaruh ke FIELD, jadi semua efek "masuk field" terpicu, termasuk miliknya sendiri.',
-    'Kartu yang dipasang dari tempat lain di FIELD hanya berpindah. Melepas pasangan dan swap dua kartu di FIELD juga perpindahan.'
+    'Kartu yang dipasang dari tempat lain di FIELD hanya berpindah. Melepas pasangan dan swap dua kartu di FIELD juga perpindahan.',
+    'Pengecualian: 「Pym Arrow」Hawkeye tidak terpicu oleh kartu yang dipasang (RS-086).'
   ]);
   r('RS-061', 'terms', 'owner', ['SP01-026', 'SP01-064', 'SP01-022'], [
     'Swapping a Character with one of its Attached Cards',
@@ -734,11 +736,11 @@
   r('RS-071', 'cards', 'owner', ['SP01-050', 'BP01-022'], [
     'Phage cannot be affected by Lv1 cards',
     '「Spider-Archenemy」Phage: the Character it is attached to and all cards attached to that Character cannot be affected by the effects of cards with Lv1.',
-    'Owner decision: Phage on the field that is not attached is also not affected by the effects of Lv1 cards. Example: 「Top Agent」Black Widow (Lv1) cannot Retreat Phage.'
+    'Owner decision (30 Nov 2026, replaces the decision of 23 Nov): Phage on the field that is NOT attached has no protection. Example: 「Top Agent」Black Widow (Lv1) can Retreat a Phage that is not attached.'
   ], [
     'Phage tidak bisa dipengaruhi kartu Lv1',
     '「Spider-Archenemy」Phage: Karakter tempat Phage terpasang dan semua kartu yang terpasang pada Karakter itu tidak bisa dipengaruhi efek kartu Lv1.',
-    'Keputusan pemilik: Phage di field yang tidak terpasang juga tidak bisa dipengaruhi efek kartu Lv1. Contoh: 「Top Agent」Black Widow (Lv1) tidak bisa me-Retreat Phage.'
+    'Keputusan pemilik (30 Nov 2026, menggantikan keputusan 23 Nov): Phage di field yang TIDAK terpasang tidak punya perlindungan. Contoh: 「Top Agent」Black Widow (Lv1) bisa me-Retreat Phage yang tidak terpasang.'
   ]);
   r('RS-072', 'cards', 'owner', ['BP01-067', 'SP01-052'], [
     'Hostile Focus can redirect an AIR STRIKE attack',
@@ -802,6 +804,24 @@
     'Kartu Terpasang tidak bisa dipasangi kartu lain',
     'Kartu dipasang di bawah sebuah Karakter (CR 301.25.a). Kartu Terpasang bukan Karakter sampai ia dilepas (301.26.a).',
     'Contoh: 「Rooted Revival」Groot yang terpasang di 「Ace Rescue」The Milano tidak bisa memasang Karakter [GOTG] ke dirinya sendiri.'
+  ]);
+  r('RS-085', 'cards', 'owner', ['SD05-017'], [
+    'Two 「Reborn from Hell」Hela discarded at the same time both trigger',
+    'If two 「Reborn from Hell」Hela enter RETREAT at the same time because an effect discards them (for example the top 2 cards of the Deck), both trigger and each one can place a Hela from RETREAT onto your field, so both can come back.',
+    'A Hela that enters RETREAT as a CALL cost is not discarded by an effect and does not trigger.'
+  ], [
+    'Dua 「Reborn from Hell」Hela yang dibuang bersamaan sama-sama terpicu',
+    'Bila dua 「Reborn from Hell」Hela masuk RETREAT bersamaan karena dibuang oleh efek (mis. 2 kartu teratas Deck), keduanya terpicu dan masing-masing bisa menaruh satu Hela dari RETREAT ke field, jadi keduanya bisa kembali.',
+    'Hela yang masuk RETREAT sebagai biaya CALL tidak dibuang oleh efek, jadi tidak terpicu.'
+  ]);
+  r('RS-086', 'cards', 'owner', ['BP01-099'], [
+    'Pym Arrow does not trigger for attached cards',
+    '「Pym Arrow」Hawkeye triggers when an opponent\'s Lv4+ Character enters the field by being called or placed. A card your opponent attaches to a Character (from the HAND, RETREAT, VOID or Deck) does not trigger it.',
+    'Owner decision 30 Nov 2026 (reports #99, #104).'
+  ], [
+    'Pym Arrow tidak terpicu oleh kartu yang dipasang',
+    '「Pym Arrow」Hawkeye terpicu saat Karakter Lv4+ lawan masuk field karena di-CALL atau ditaruh. Kartu yang dipasang lawan ke sebuah Karakter (dari HAND, RETREAT, VOID, atau Deck) tidak memicunya.',
+    'Keputusan pemilik 30 Nov 2026 (laporan #99, #104).'
   ]);
 
   /* ===================== tampilan ===================== */

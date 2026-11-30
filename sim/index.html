@@ -530,6 +530,10 @@ button.str{cursor:pointer}button.str:hover{border-color:#5a4a1a}.str.on,.stm.on{
 .slot:has(.card) .sl{display:none}
 .slot .sl{position:absolute;inset:auto 0 3px 0;text-align:center;font-family:var(--disp);font-size:10px;color:#5d6876;letter-spacing:.08em;pointer-events:none}
 .slot.hl{border:2px solid var(--gold);background:rgba(242,176,30,.08);cursor:pointer}
+/* o2.67 (laporan #95/#106–#108): area tujuan CALL tempat Karakter langsung Retreat karena Power 0 (RS-081) */
+.slot.hl.zw{border:2px dashed #ff5a45;background:rgba(255,90,69,.10);position:relative}
+.slot.hl.zw::after{content:'⚠ Power 0: retreats';position:absolute;left:4px;right:4px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;line-height:1.2;color:#ffd7cf;background:#3a0f0a;border-radius:6px;padding:2px 4px;text-align:center;pointer-events:none;z-index:3}
+.cpdest button.zw small{display:block;font-size:10.5px;color:#ffd7cf;font-weight:700}
 .slot.tg{border:2px dashed var(--tg);background:rgba(228,68,46,.10);cursor:pointer}
 .slot.tg.pick{box-shadow:0 0 0 3px rgba(242,176,30,.6);border-color:var(--gold)}
 .slot .weak{color:#ff9b8c;font-family:var(--disp);font-size:11px;letter-spacing:.05em;text-align:center;line-height:1.2}
@@ -1381,29 +1385,29 @@ button.haswarn{border-color:#c98a12}
 /* Battle Sim di mhrdecklab.com (sim/ di repo situs, disalin oleh mhr-simulator\online\site-sim.js): data kartu & gambar dari situs. */
 window.MHRSIM_BASE = '../';
 </script>
-<script src="../cards.js?v=7.62-pb02id" onerror="window.MHRSIM_CARDS_FAIL=true"></script>
+<script src="../cards.js?v=7.71-bp02c" onerror="window.MHRSIM_CARDS_FAIL=true"></script>
 <script src="../data.js?v=7.55-cb01" onerror="window.MHRSIM_DATA_FAIL=true"></script>
-<script src="sim.js?v=o2.66"></script>
-<script src="sim-cards.js?v=o2.66"></script>
-<script src="sim-cards-bp01.js?v=o2.66"></script>
-<script src="sim-cards-s4.js?v=o2.66"></script>
-<script src="sim-cards-sp01.js?v=o2.66"></script>
-<script src="sim-cards-t6.js?v=o2.66"></script>
-<script src="sim-cards-bp02.js?v=o2.66"></script>
-<script src="sim-cards-cb01.js?v=o2.66"></script>
-<script src="sim-bot.js?v=o2.66"></script>
-<script src="sim-sound.js?v=o2.66"></script>
-<script src="sim-shadow.js?v=o2.66"></script>
-<script src="sim-ui.js?v=o2.66"></script>
-<script src="sim-sandbox.js?v=o2.66"></script>
-<script src="sim-report.js?v=o2.66"></script>
-<script src="sim-modes.js?v=o2.66"></script>
-<script src="sim-i18n.js?v=o2.66"></script>
-<script src="sim-online.js?v=o2.66"></script>
-<script src="sim-ranked.js?v=o2.66"></script>
-<script src="sim-stats.js?v=o2.66"></script>
-<script src="sim-updates.js?v=o2.66"></script>
-<script src="sim-rules.js?v=o2.66"></script>
-<script src="sim-learn.js?v=o2.66"></script>
+<script src="sim.js?v=o2.69"></script>
+<script src="sim-cards.js?v=o2.69"></script>
+<script src="sim-cards-bp01.js?v=o2.69"></script>
+<script src="sim-cards-s4.js?v=o2.69"></script>
+<script src="sim-cards-sp01.js?v=o2.69"></script>
+<script src="sim-cards-t6.js?v=o2.69"></script>
+<script src="sim-cards-bp02.js?v=o2.69"></script>
+<script src="sim-cards-cb01.js?v=o2.69"></script>
+<script src="sim-bot.js?v=o2.69"></script>
+<script src="sim-sound.js?v=o2.69"></script>
+<script src="sim-shadow.js?v=o2.69"></script>
+<script src="sim-ui.js?v=o2.69"></script>
+<script src="sim-sandbox.js?v=o2.69"></script>
+<script src="sim-report.js?v=o2.69"></script>
+<script src="sim-modes.js?v=o2.69"></script>
+<script src="sim-i18n.js?v=o2.69"></script>
+<script src="sim-online.js?v=o2.69"></script>
+<script src="sim-ranked.js?v=o2.69"></script>
+<script src="sim-stats.js?v=o2.69"></script>
+<script src="sim-updates.js?v=o2.69"></script>
+<script src="sim-rules.js?v=o2.69"></script>
+<script src="sim-learn.js?v=o2.69"></script>
 </body>
 </html>

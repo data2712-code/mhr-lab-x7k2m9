@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.72** · 27 November 2026
+**Versi saat ini: v7.75** · 30 November 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -603,6 +603,32 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.75 — Battle Sim o2.69: log efek opsional ONCE PER TURN lebih jelas (laporan #109) — 30 November 2026 *(`sim/`, `sim-host.js`, `sim-meta.js`, `index.html`; server Battle Sim)*
+
+- Laporan #109 ("Winter Soldier dipakai 2 kali?"): Hostile Focus hanya dipakai sekali; dua kali sebelumnya ditolak (RS-002: menolak tidak
+  menghabiskan jatah ONCE PER TURN). Log kini menulis "not used yet this turn" / "still available this turn" / "its ONCE PER TURN is now used".
+- `sim/` o2.69, `sim-host.js?v=7.75-sim69`, `sim-meta.js?v=7.75` (`sim/sim.js?v=o2.69`), footer v7.75. Detail: mhr-simulator riwayat #153.
+  **Server Battle Sim perlu di-deploy** (teks log online).
+
+### v7.74 — Battle Sim o2.68: ruling Phage, Pym Arrow, dua Hela (keputusan pemilik) — 30 November 2026 *(`sim/`, `sim-host.js`, `sim-meta.js`, `index.html`; server Battle Sim)*
+
+- Keputusan pemilik (laporan #97, #99/#104, #100): Phage yang TIDAK terpasang tidak kebal kartu Lv1 (RS-071 diubah); 「Pym Arrow」Hawkeye
+  tidak terpicu oleh kartu yang dipasang (RS-086); dua 「Reborn from Hell」Hela yang dibuang efek bersamaan sama-sama terpicu dan keduanya
+  bisa kembali (RS-085, mesin sudah begitu — dikunci uji).
+- `sim/` o2.68, `sim-host.js?v=7.74-sim68`, `sim-meta.js?v=7.74` (`sim/sim.js?v=o2.68`), footer v7.74. Detail: mhr-simulator riwayat #152.
+  **Server Battle Sim perlu di-deploy** (mesin 0.14.13).
+
+### v7.73 — Battle Sim o2.67: laporan #93–#108, panel target serangan di layar besar — 30 November 2026 *(`sim/`, `sim-host.js`, `sim-meta.js`, `index.html`; server Battle Sim)*
+
+- Layar besar (tangkapan layar pemilik 1920 px, laporan #105, kemungkinan #103): panel "CHOOSE TARGET" tidak lagi melebar keluar sisi kiri
+  layar (tombol target panel itu sendiri dulu terhitung sebagai kolom BATTLE).
+- CALL: area tempat Karakter langsung Retreat karena Power 0 (mis. FRONT saat 「Ancestral Plane」New Black Panther lawan di WING) diberi
+  tanda ⚠ dan perlu ditekan dua kali; 「Supreme Watcher」Captain America yang Retreat begitu tidak lagi bertanya (laporan #95, #96, #106–#108).
+- Online: "Skip all optional" berfungsi (#101/#102); Phoenix Host tanpa target yang bisa dikenai tidak lagi meminta kartu HAND (#98);
+  pesan cadangan waktu hanya 5 detik (#102).
+- `sim/` o2.67, `sim-host.js?v=7.73-sim67`, `sim-meta.js?v=7.73` (`sim/sim.js?v=o2.67`), footer v7.73. Detail: mhr-simulator riwayat #151.
+  **Server Battle Sim perlu di-deploy** (mesin 0.14.12).
 
 ### v7.72 — Battle Sim o2.66: Layout Arena (disimpan, belum opsi pemain) — 27 November 2026 *(`sim/`, `sim-host.js`, `sim-meta.js`, `index.html`)*
 

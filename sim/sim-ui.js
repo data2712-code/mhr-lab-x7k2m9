@@ -843,7 +843,7 @@
     $('handRow').innerHTML = handHTML(bottom);
     renderSide(v);
     fitHand();
-    if (sideGeo) placeSide(tr);
+    if (sideGeo) placeSide(tr, 'abar' + (ui.msg ? ' err' : '') + (dockable ? ' dock' : '') + (effp ? ' eff' : '') + (dockable && ui.trayMin ? ' min' : ''));
     if (AR) { arenaQuick(tr); arenaFan(); } else { const qb = document.querySelector('#midzone .qbar'); if (qb) qb.remove(); restoreClassic(); }
     // o2.56 (laporan #67/#68): di panel yang menempel, tombol "Confirm cost" / tujuan CALL selalu digulir ke dalam pandangan.
     if ((dockable || sideGeo) && !ui.trayMin) { const cd = tr.querySelector('.cpdest:not(.dim)'); if (cd && cd.scrollIntoView) cd.scrollIntoView({ block: 'nearest' }); }
@@ -1203,7 +1203,7 @@
       if (ps && p === ps.p && ps.vals.includes(s)) cls += ' hl pickhl';
       if (tgSlots.includes(s)) cls += ' tg' + (ui.tg === s ? ' pick' : '');
       if (G.bt && G.bt.cur && p !== G.tp && G.bt.cur.slot === s) cls += ' under';
-      if (destMode && destOk(s)) cls += ' hl';
+      if (destMode && destOk(s)) { cls += ' hl'; if (ui.mode !== 'move-dest' && zeroWarn(ui.callType, ui.sel, s, ui.cost)) cls += ' zw'; }   // o2.67: ⚠ langsung Retreat (Power 0)
       if (plan && plan[s] && plan[s].cls === 'out') cls += ' outr';
       else if (plan && plan[s]) cls += ' pl-' + plan[s].cls;
       if (arrMode && ui.arrPick === s) cls += ' hl';
@@ -1439,7 +1439,7 @@
     if (ready && ui.costOk) {
       const dests = ui.dropDest && destOkWith(ui.dropDest) ? [ui.dropDest] : DESTS.filter(d => destOkWith(d));
       h += '<div class="cpdest"><span class="cpl">' + esc(ui.callType === 'ccall' ? 'COUNTER CALL to' : 'CALL to') + '</span>' +
-        (dests.length ? dests.map(d => '<button class="pri" data-act="callTo" data-to="' + d + '">' + esc(costDestName(d)) + '</button>').join('')
+        (dests.length ? dests.map(d => { const zw = zeroWarn(ui.callType, ui.sel, d, ui.cost); return '<button class="' + (zw ? 'warn zw' : 'pri') + '" data-act="callTo" data-to="' + d + '"' + (zw ? ' title="' + esc(zw) + '"' : '') + '>' + esc(costDestName(d)) + (zw ? '<small>⚠ Power 0: retreats at once</small>' : '') + '</button>'; }).join('')
           : '<span class="cpl warn">' + esc('No area is free with this cost. Choose other cards.') + '</span>') + '</div>';
     } else h += '<div class="cpdest dim"><span class="cpl">' + esc('Where to place it appears when the total is exactly Lv' + need + '.') + '</span></div>';
     return h + '</div>';
@@ -1832,9 +1832,9 @@
       case 'costClear': ui.cost = []; ui.costOk = false; render(); return;
       case 'costOk': if (costFull()) { ui.costOk = true; render(); } return;
       case 'costEdit': ui.costOk = false; render(); return;
-      case 'callTo': if (costReady() && destOkWith(t.dataset.to)) act({ t: ui.callType, c: ui.sel, to: t.dataset.to, cost: ui.cost.slice() }); return;
+      case 'callTo': if (costReady() && destOkWith(t.dataset.to)) callAct({ t: ui.callType, c: ui.sel, to: t.dataset.to, cost: ui.cost.slice() }); return;
       case 'costDone':
-        if (ui.dropDest && destOkWith(ui.dropDest)) { act({ t: ui.callType, c: ui.sel, to: ui.dropDest, cost: ui.cost.slice() }); return; }
+        if (ui.dropDest && destOkWith(ui.dropDest)) { callAct({ t: ui.callType, c: ui.sel, to: ui.dropDest, cost: ui.cost.slice() }); return; }
         ui.dropDest = null; ui.mode = 'call-dest'; render(); return;
       case 'deploy': act({ t: 'deploy', c: ui.sel }); return;
       case 'move': {
@@ -1937,7 +1937,9 @@
     const topR = rs.reduce((a, r) => (r.top < a.top ? r : a)), botR = rs.reduce((a, r) => (r.top > a.top ? r : a));
     const b = bd.getBoundingClientRect(), right = b.right - 14;
     // jangan menutupi area BATTLE (FRONT/WING/BACK): panel mulai di kanan kolom BATTLE paling kanan
-    const slots = [...bd.querySelectorAll('[data-slot]')].filter(e => ['F', 'W1', 'W2', 'B'].includes(e.dataset.slot)).map(e => e.getBoundingClientRect().right);
+    // o2.67 (laporan #105, tangkapan layar pemilik 1920 px): tombol target serangan di panel ini sendiri juga ber-data-slot → dulu
+    // ikut dihitung sebagai kolom BATTLE, ruang dianggap sempit, panel kehilangan posisi dan melebar keluar layar. Hanya area papan.
+    const slots = [...bd.querySelectorAll('[data-slot]')].filter(e => ['F', 'W1', 'W2', 'B'].includes(e.dataset.slot) && !e.closest('.abar')).map(e => e.getBoundingClientRect().right);
     // … dan mulai sedikit di kiri kolom BASE (seperti kotak merah pemilik). Kapsul fase di garis tengah digeser ke kiri lewat
     // #game.trayside (padding kanan garis tengah = lebar panel), jadi tidak tertutup. Hanya bergantung pada ukuran layar → stabil.
     const minLeft = Math.max(b.left + 200, (slots.length ? Math.max.apply(null, slots) : b.left) + 14, Math.min(topR.left, botR.left) - 40);
@@ -1945,8 +1947,11 @@
     if (bottom - top < 200 || width < 300) return null;
     return { top, bottom, left: right - width, width };
   }
-  function placeSide(tr) {
-    const g = sideGeometry(); if (!g) return;
+  function placeSide(tr, fallback) {
+    const g = sideGeometry();
+    // o2.67: bila setelah panel keluar dari alur ruangnya ternyata tidak cukup, kembali ke perilaku lama (bukan panel tanpa posisi
+    // yang melebar ke luar layar).
+    if (!g) { tr.className = fallback; tr.style.cssText = ''; $('game').classList.remove('trayside'); return false; }
     const avail = g.bottom - g.top;
     tr.style.cssText = 'left:' + Math.round(g.left) + 'px;width:' + Math.round(g.width) + 'px;top:' + Math.round(g.top) + 'px;max-height:' + Math.round(avail) + 'px';
     const h = tr.offsetHeight;
@@ -1977,7 +1982,7 @@
       if (L && (L.zone === 'bat' || L.zone === 'base') && L.p === G.prompt.p) {
         // Laporan #17 (alur RushDee, 14 Nov 2026): biaya sudah pas dan kartu biaya di BATTLE diketuk → kartu baru langsung
         // menempati area kartu itu (kartu biaya Retreat dulu). Untuk melepas kartu biaya, pakai chip di panel atau Clear.
-        if (costReady() && ui.cost.includes(iid) && L.zone === 'bat' && destOkWith(L.slot)) { act({ t: ui.callType, c: ui.sel, to: L.slot, cost: ui.cost.slice() }); return; }
+        if (costReady() && ui.cost.includes(iid) && L.zone === 'bat' && destOkWith(L.slot)) { callAct({ t: ui.callType, c: ui.sel, to: L.slot, cost: ui.cost.slice() }); return; }
         if (costReady() && ui.cost.includes(iid) && L.zone === 'base' && destOkWith('BASE')) { act({ t: ui.callType, c: ui.sel, to: 'BASE', cost: ui.cost.slice() }); return; }
         ui.cost = ui.cost.includes(iid) ? ui.cost.filter(x => x !== iid) : ui.cost.concat(iid);
         ui.costOk = false;
@@ -2014,12 +2019,12 @@
       if (side !== 'bottom') { tip("That is your opponent's side. Tap a glowing area on your side."); return; }
       if (costFull() && !ui.costOk) { tip('Press "Confirm cost" first.'); return; }
       if (!costReady()) { tip('First choose the cost: total Lv ' + costSum() + '/' + costNeed() + '.'); return; }
-      if (destOk(slot)) act({ t: ui.callType, c: ui.sel, to: slot, cost: ui.cost.slice() });
+      if (destOk(slot)) callAct({ t: ui.callType, c: ui.sel, to: slot, cost: ui.cost.slice() });
       else tip('This card cannot go there. Tap a glowing area.');
       return;
     }
     if (ui.mode === 'call-dest' && side === 'bottom') {
-      if (destOk(slot)) act({ t: ui.callType, c: ui.sel, to: slot, cost: ui.cost.slice() });
+      if (destOk(slot)) callAct({ t: ui.callType, c: ui.sel, to: slot, cost: ui.cost.slice() });
       else tip('This card cannot go there. Tap a glowing area.');
       return;
     }
@@ -2133,6 +2138,29 @@
     return h + '<button class="next" data-act="pass">' + (h ? 'Pass' : 'Pass · let it through') + '<small>' + esc(passNote) + '</small></button>';
   }
   function destOkWith(dest) { return !S.check(G, { t: ui.callType, c: ui.sel, to: dest, cost: ui.cost }); }
+  /* o2.67 (laporan #95, #96, #106–#108): Karakter yang di-CALL ke area tempat Power-nya menjadi 0 (mis. FRONT saat
+     「Ancestral Plane」New Black Panther lawan di WING) langsung Retreat (RS-081). Area itu diberi tanda ⚠ dan CALL ke sana harus
+     ditekan dua kali. Hasil pratinjau disimpan per keadaan supaya tidak dihitung ulang tiap render. */
+  const zwCache = { k: null, v: {} };
+  function zeroWarn(type, c, dest, cost) {
+    if (!G || !c || G.vanilla || ui.replay) return null;
+    const k = G.actions.length + ':' + type + ':' + c + ':' + (cost || []).join(',');
+    if (zwCache.k !== k) { zwCache.k = k; zwCache.v = {}; }
+    if (!(dest in zwCache.v)) { let w = null; try { w = S.previewCall ? S.previewCall(G, { t: type, c, to: dest, cost: (cost || []).slice() }) : null; } catch (e) { w = null; } zwCache.v[dest] = w; }
+    return zwCache.v[dest];
+  }
+  // CALL dengan konfirmasi bila kartunya akan langsung Retreat.
+  function callAct(a) {
+    const w = zeroWarn(a.t, a.c, a.to, a.cost);
+    const key = G.actions.length + ':' + a.c + ':' + a.to;
+    if (w && ui.zwOk !== key) {
+      ui.zwOk = key;
+      tip('⚠ ' + shortNm(a.c) + ': Power 0 in ' + costDestName(a.to) + ', so it Retreats at once (RS-081). Tap ' + costDestName(a.to) + ' again to CALL anyway.');
+      render(); return false;
+    }
+    ui.zwOk = null;
+    return act(a);
+  }
 
   /* ---------- rincian stat (#4, CR 301.41) ---------- */
   function srcVisible(src) {
@@ -2316,9 +2344,14 @@
   // o2.45 (laporan #50): peringatan jam yang lebih terlihat — kuning ≤30 dtk, merah berdenyut ≤10 dtk, getar sekali di 10 dtk,
   // dan pita besar di bawah layar saat giliran/respons Anda hampir habis atau cadangan waktu sedang dipakai.
   let clkVib = null;
+  // o2.67 (laporan #102): pemberitahuan "memakai cadangan waktu" hanya muncul 5 detik saat cadangan mulai dipakai (lalu cukup jam
+  // di atas yang berwarna kuning) — dulu tampil terus selama cadangan berjalan dan menutupi papan di HP. Peringatan ≤ 10 detik tetap.
+  let bankSince = 0;
   function clkAlert(mine, sec, inBank, kind, key) {
     let el = $('clkWarn');
-    const show = mine && (inBank || sec <= 10);
+    if (!(mine && inBank)) bankSince = 0; else if (!bankSince) bankSince = Date.now();
+    const bankFresh = !!bankSince && Date.now() - bankSince < 5000;
+    const show = mine && ((inBank && (bankFresh || sec <= 10)) || sec <= 10);
     if (!show) { if (el) el.classList.remove('on'); return; }
     if (!el) { el = document.createElement('div'); el.id = 'clkWarn'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.classList.add('on'); el.classList.toggle('bank', !!inBank && sec > 10);
@@ -2577,7 +2610,7 @@
           if (canDep) { act({ t: 'deploy', c: iid }); return; }
         }
         if (S.getLv(G, iid) >= 4) { ui.sel = iid; ui.callType = sp.kind; ui.cost = []; ui.mode = 'call-cost'; ui.dropDest = dest; render(); return; }
-        act({ t: sp.kind, c: iid, to: dest, cost: [] }); return;
+        callAct({ t: sp.kind, c: iid, to: dest, cost: [] }); return;
       }
       case 'move': act({ t: 'bbmove', c: iid, to: dest }); return;
       case 'arr': {
