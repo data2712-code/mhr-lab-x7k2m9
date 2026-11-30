@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.76** · 30 November 2026
+**Versi saat ini: v7.77** · 30 November 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -603,6 +603,23 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.77 — Data: SD06-018 teks & gambar resmi Indonesia + BP02 +8 kartu resmi (post 27–29 Nov) — 30 November 2026 *(`cards.js`, `images/`, `images/en/`, `cards/`, `sitemap.xml`, `api/v1/`, `sw.js`, `index.html`, `sim/index.html`)*
+
+Pemilik (30 Nov 2026): "SD06-018 ini adalah versi indonesia yang masih belum lengkap di database kita, lalu update juga kartu BP02 yang baru saja kamu update hari ini".
+- **SD06-018** 「Arcane Explosion」Adam Warlock: `e` = teks resmi Indonesia dari gambar kartu yang dikirim pemilik; `fan:1` dihapus (lencana ID+EN). Gambar resmi
+  Indonesia (PNG 744×1039, watermark SAMPLE) → JPEG 500×698 progresif latar hitam, menimpa `images/SD06-018.jpg` (cetakan China). `images/en/` tetap.
+  Karena gambar lama ditimpa (`images/**` cache-first), `sw.js` `CACHE_VERSION` **v13 → v14**.
+- **BP02 +8 kartu** (teks & gambar resmi Inggris dari post IG @marvelherorush.official 27–29 Nov, sama dengan PDF spoiler BP02 versi 30 Nov;
+  `fan:1`, teks Indonesia terjemahan penggemar): 002 「Lord of the Nine Realms」Odin (UR/MR, Merah) · 031 「Time Quest」Loki (UR/MR, Hijau) ·
+  045 「Asgardian Lineage」Angela (GR/MR), 046 「Chaos Surge」Wiccan (GR), 047 「Pass The Torch」Professor X (GR), 048 「Instant Strike」Wolverine (GR),
+  052 「Awaken of Einherjar」Valkyrie (SR/MR) (Orange) · 075 「The Conqueror」Kang (GR, Purple). Total BP02 di situs: 66 kartu.
+- Gambar 12 cetakan (8 + 4 MR, tangkapan post IG → 500×698) di `images/` dan `images/en/`.
+- `cards/` +8 halaman (BP02-002, 031, 045–048, 052, 075); `sitemap.xml` +8 URL (lastmod 2026-11-30 hanya untuk halaman tersebut + halaman utama).
+  Halaman SD06-018 tidak berubah (nama sama).
+- `api/v1` dibuat ulang (`node tools/generate_api.js`): hanya SD06-018 yang berubah (teks resmi, `fan_translation` false); BP02 masih pre-release.
+- Battle Sim: `sim/index.html` memakai `cards.js?v=7.77-bp02d`; mesin tidak berubah (BP02 tetap tersembunyi, efek SD06-018 mengikuti teks Inggris).
+- `cards.js?v=7.77-bp02d`, footer v7.77.
 
 ### v7.76 — Battle Sim o2.70: Lv kartu yang keluar FIELD memakai Lv tercetak (laporan #110, RS-087) — 30 November 2026 *(`sim/`, `sim-host.js`, `sim-meta.js`, `index.html`; server Battle Sim)*
 
