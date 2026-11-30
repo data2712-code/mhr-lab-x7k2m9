@@ -604,6 +604,11 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### Dokumentasi — penanda versi `index.html` disamakan ke 7.77 — 30 November 2026 *(`index.html`)*
+
+Temuan pemeriksaan kesehatan sistem: komentar baris awal dan `<meta name="version">` masih 7.39 (13 Nov) sementara
+footer dan cache-buster sudah 7.77. Keduanya disamakan; tidak ada perubahan fungsi.
+
 ### v7.77 — Data: SD06-018 teks & gambar resmi Indonesia + BP02 +8 kartu resmi (post 27–29 Nov) — 30 November 2026 *(`cards.js`, `images/`, `images/en/`, `cards/`, `sitemap.xml`, `api/v1/`, `sw.js`, `index.html`, `sim/index.html`)*
 
 Pemilik (30 Nov 2026): "SD06-018 ini adalah versi indonesia yang masih belum lengkap di database kita, lalu update juga kartu BP02 yang baru saja kamu update hari ini".
