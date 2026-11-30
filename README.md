@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.75** · 30 November 2026
+**Versi saat ini: v7.76** · 30 November 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -603,6 +603,11 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.76 — Battle Sim o2.70: Lv kartu yang keluar FIELD memakai Lv tercetak (laporan #110, RS-087) — 30 November 2026 *(`sim/`, `sim-host.js`, `sim-meta.js`, `index.html`; server Battle Sim)*
+
+- Keputusan pemilik: efek yang memeriksa Lv kartu yang masuk RETREAT dari FIELD atau kalah bertarung memakai Lv tercetak; perubahan Lv di FIELD (mis. Venom 2099 Lv-3) tidak dihitung. 「Turn The Tide」Captain America tidak lagi mengembalikan 「Antimatter」Iron Man Lv6 yang kena Lv-3. Berlaku juga untuk 「Thunder Resonance」Thor.
+- Mesin 0.14.14; replay log lama memakai aturan lama. `sim/` dibangun ulang (o2.70). Server Battle Sim perlu di-deploy.
 
 ### v7.75 — Battle Sim o2.69: log efek opsional ONCE PER TURN lebih jelas (laporan #109) — 30 November 2026 *(`sim/`, `sim-host.js`, `sim-meta.js`, `index.html`; server Battle Sim)*
 

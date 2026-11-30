@@ -29,7 +29,7 @@
 (function (root) {
   'use strict';
 
-  const VERSION = '0.14.13';   // o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
+  const VERSION = '0.14.14';   // o2.70 (keputusan pemilik 30 Nov 2026, laporan #110): efek yang memeriksa Lv kartu yang keluar dari FIELD / kalah bertarung memakai Lv tercetak, modifikasi Lv di FIELD tidak dihitung (RS-087) · o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
   const SLOTS = ['F', 'W1', 'W2', 'B'];
   const SLOT_NAME = { F: 'FRONT', W1: 'WING 1', W2: 'WING 2', B: 'BACK', BASE: 'BASE' };
   // Posisi pada garis serangan (303.2.a.4.3.1.1): BACK sendiri = 0, WING = 1,
@@ -695,7 +695,7 @@
      selalu ke area milik pemiliknya (301.3). */
   function leaveField(st, iid, dest, why, meta) {
     const x = st.inst[iid], wasFd = x.fd, att = x.att.slice();
-    const lv0 = wasFd ? 1 : getLv(st, iid), m = meta || {};
+    const lv0 = wasFd ? 1 : st.lg1414 ? getLv(st, iid) : printedLv(st, iid), m = meta || {};   // o2.70 RS-087: Lv tercetak
     const L = detachFromField(st, iid);
     if (!L) return false;
     refresh(st, iid);
@@ -1567,7 +1567,7 @@
     const pa = getPower(st, b.a), pd = getPower(st, tgNow);          // 303.2.a.4.3.3.1
     const fight = (w, l) => {                                       // Win / Lose the Fight (303.2.a.4.3.3.1.1–2)
       emit(st, { k: 'FIGHT_WON', c: w, vs: l, attacker: w === b.a });
-      emit(st, { k: 'FIGHT_LOST', c: l, vs: w, attacker: l === b.a, lv: getLv(st, l), plv: printedLv(st, l), p: locate(st, l).p });
+      emit(st, { k: 'FIGHT_LOST', c: l, vs: w, attacker: l === b.a, lv: st.lg1414 ? getLv(st, l) : printedLv(st, l), plv: printedLv(st, l), p: locate(st, l).p });
     };
     if (pa > pd) {
       log(st, 'judge', nameOf(st, b.a) + ' (' + pa + ') WINS THE FIGHT against ' + nameOf(st, tgNow) + ' (' + pd + ').');
@@ -1586,7 +1586,7 @@
       emit(st, { k: 'BOTH_LOSE', a: b.a, d: tgNow });
       // K-17 (keputusan pemilik 6 Nov 2026, RS-034): BOTH LOSE dihitung "kalah bertarung" untuk kedua Karakter;
       // tidak ada yang "menang bertarung".
-      [[b.a, tgNow], [tgNow, b.a]].forEach(([l, w]) => emit(st, { k: 'FIGHT_LOST', c: l, vs: w, attacker: l === b.a, both: true, lv: getLv(st, l), plv: printedLv(st, l), p: locate(st, l).p }));
+      [[b.a, tgNow], [tgNow, b.a]].forEach(([l, w]) => emit(st, { k: 'FIGHT_LOST', c: l, vs: w, attacker: l === b.a, both: true, lv: st.lg1414 ? getLv(st, l) : printedLv(st, l), plv: printedLv(st, l), p: locate(st, l).p }));
       [b.a, tgNow].forEach(i => {
         if (!locate(st, i)) return;
         if (bothLoseImmune(st, i)) log(st, 'eff', nameOf(st, i) + ' is not retreated by BOTH LOSE (its own AUTO effect).');
@@ -2679,6 +2679,7 @@
     if (o.e && verLt(o.e, '0.14.8')) { st.engine = o.e; st.lg148 = true; }
     if (o.e && o.e === '0.14.9') { st.engine = o.e; st.rs082 = true; }           // o2.62: RS-082 (dicabut o2.63) hanya untuk log 0.14.9
     if (o.e && verLt(o.e, '0.14.10')) { st.engine = o.e; st.lg1410 = true; }
+    if (o.e && verLt(o.e, '0.14.14')) { st.engine = o.e; st.lg1414 = true; }      // o2.70: Lv kartu yang keluar FIELD / kalah = Lv di FIELD (aturan lama, RS-087)
     if (o.e && verLt(o.e, '0.14.13')) { st.engine = o.e; st.lg1413 = true; }      // o2.68: Phage sendiri kebal Lv1, Pym Arrow terpicu oleh kartu yang dipasang (aturan lama)
     if (o.e && verLt(o.e, '0.14.12')) { st.engine = o.e; st.lg1412 = true; }      // o2.67: SD03-001 / SP01-003 bertanya seperti dulu
     if (o.e && verLt(o.e, '0.14.11')) { st.engine = o.e; st.lg1411 = true; }      // o2.65: kartu terpasang tidak bisa dipasangi (301.25.a)      // o2.63: Drax tanpa target BATTLE, Milano tanpa lampiran        // o2.62: RS-082 urutan trigger turunan        // o2.61: pilihan distinct:'name' belum ditegakkan        // o2.59: aura dari kartu terpasang (laporan #82)        // o2.56: cap waktu AUTO lama (RS-079) untuk log lama        // o2.47: aturan lama #51–#54 untuk log lama        // o2.44: BP01-066 dulu menaruh ke FIELD pemilik kartu

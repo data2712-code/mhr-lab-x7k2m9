@@ -824,6 +824,18 @@
     'Keputusan pemilik 30 Nov 2026 (laporan #99, #104).'
   ]);
 
+  r('RS-087', 'cards', 'owner', ['BP01-066', 'EB01-012', 'SD02-011', 'SP01-071'], [
+    'Lv of a card that leaves the FIELD is its printed Lv',
+    'When an effect checks the Lv of a card that has entered RETREAT from the FIELD or has lost a fight, it uses the printed Lv. Lv changes on the FIELD (for example Venom 2099 Lv-3) are not counted.',
+    'Example: 「Antimatter」Iron Man (Lv6) with Lv-3 loses the fight → 「Turn The Tide」Captain America ("Lv4 or below") does not trigger. A Lv3 Character with Lv+3 still triggers it.',
+    'Owner decision 30 Nov 2026 (report #110).'
+  ], [
+    'Lv kartu yang keluar dari FIELD = Lv tercetak',
+    'Saat efek memeriksa Lv kartu yang masuk RETREAT dari FIELD atau kalah bertarung, yang dipakai adalah Lv tercetak. Perubahan Lv di FIELD (mis. Venom 2099 Lv-3) tidak dihitung.',
+    'Contoh: 「Antimatter」Iron Man (Lv6) dengan Lv-3 kalah bertarung → 「Turn The Tide」Captain America ("Lv4 atau lebih rendah") tidak terpicu. Karakter Lv3 dengan Lv+3 tetap memicunya.',
+    'Keputusan pemilik 30 Nov 2026 (laporan #110).'
+  ]);
+
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

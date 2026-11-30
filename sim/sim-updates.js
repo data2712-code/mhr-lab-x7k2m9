@@ -16,6 +16,17 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-11-30', t: 'fix', v: 'o2.70', reports: [110],
+      en: { h: 'Lv checks on cards leaving the FIELD use the printed Lv', b: [
+        'Owner decision: when an effect checks the Lv of a card that entered RETREAT from the FIELD or lost a fight, it uses the printed Lv. Lv changes on the FIELD (for example 「Spider-Archenemy」Venom 2099 Lv-3) are not counted (RS-087).',
+        '「Turn The Tide」Captain America no longer returns 「Antimatter」Iron Man (Lv6) that had Lv-3. Older replays keep the old rule.'
+      ] },
+      id: { h: 'Pemeriksaan Lv kartu yang keluar FIELD memakai Lv tercetak', b: [
+        'Keputusan pemilik: saat efek memeriksa Lv kartu yang masuk RETREAT dari FIELD atau kalah bertarung, yang dipakai Lv tercetak. Perubahan Lv di FIELD (mis. 「Spider-Archenemy」Venom 2099 Lv-3) tidak dihitung (RS-087).',
+        '「Turn The Tide」Captain America tidak lagi mengembalikan 「Antimatter」Iron Man (Lv6) yang kena Lv-3. Replay lama tetap memakai aturan lama.'
+      ] }
+    },
+    {
       d: '2026-11-30', t: 'improve', v: 'o2.69', reports: [109],
       en: { h: 'Clearer log for optional ONCE PER TURN effects', b: [
         'The play-by-play now says when an optional ONCE PER TURN effect (for example 「Hostile Focus」Winter Soldier) is offered but not used yet, when it is declined ("still available this turn") and when it is used ("its ONCE PER TURN is now used").',
