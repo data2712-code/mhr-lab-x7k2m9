@@ -604,6 +604,18 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v7.80 — Halaman lebih ringan: logo header kecil, html2canvas saat dibutuhkan, cache papan Ranked — 1 Desember 2026 *(`icons/logo-header-sm.png`, `index.html`, `home-ui.js`)*
+
+Paket optimasi cepat dari pemeriksaan efisiensi (riwayat simulator #158–#159).
+- **Logo header**: berkas baru `icons/logo-header-sm.png` 400×110 (**45 KB**, dulu memakai `logo-header.png` 801×220
+  **167 KB** untuk tampilan 160×44 / 204×56). `logo-header.png` TETAP dipakai kop PDF, gambar share, dan halaman statis
+  (butuh resolusi tinggi) — jangan dihapus.
+- **html2canvas** (±200 KB, CDN) tidak lagi dimuat di setiap kunjungan; dimuat saat tombol "Download PNG" deck ditekan
+  (`ensureHtml2canvas()`, pola sama dengan `pxEnsureJsPDF()`).
+- **Papan Ranked di Beranda** (`home-ui.js`): hasil `sim_ratings` disimpan sementara 3 menit (memori + sessionStorage,
+  kunci `mhr_rank_cache_v1`) dan dua render bersamaan memakai satu request. Dulu ±300 request/jam.
+- Cache-buster `home-ui.js?v=7.80`; versi situs 7.80.
+
 ### v7.79 — Hemat kuota Supabase: pindah tab tidak lagi memuat ulang data akun — 1 Desember 2026 *(`auth.js`, `index.html`)*
 
 Temuan pemeriksaan dashboard (riwayat simulator #156–#157): kuota **Log Ingestion** Supabase 206% (2,07 dari 1 GB).

@@ -276,16 +276,28 @@
   const rkLabel = s => { const m = /^S(\d+)$/.exec(s); if(m) return 'Season ' + (+m[1]); const [y,mo] = s.split('-'); return `${RK_MONTH[+mo-1]} ${y}`; };
   const rkRange = s => s === 'S00' ? 'Season 0 · 23 Nov – 31 Dec 2026' : s === 'S01' ? 'Season 1 · from 1 Jan 2027' : rkLabel(s) + ' season';
   const rkBadge = t => `<span class="rk-b" style="--rk:${RK_C[t.key]}">${rkIcon(t.key)}${E(t.name)}</span>`;
-  let rank = null;      /* {season, rows} */
+  let rank = null;      /* {season, rows, at} */
+  /* v7.80 — papan Ranked disimpan sementara 3 menit (memori + sessionStorage), supaya tiap buka Beranda / muat ulang
+     halaman tidak selalu membaca 200 baris sim_ratings (±300 request/jam sebelumnya, riwayat simulator #158). */
+  const RK_TTL = 3 * 60 * 1000, RK_KEY = 'mhr_rank_cache_v1';
   async function loadRank(){
     if(!rkLive()) return (rank = { soon:true });
     const c = window.MHRAuth && window.MHRAuth.ready && window.MHRAuth.client; if(!c) return null;
+    const season = rkSeason(), fresh = d => d && d.season === season && Array.isArray(d.rows) && Date.now() - (d.at || 0) < RK_TTL;
+    if(fresh(rank)) return rank;
+    try{ const s = JSON.parse(sessionStorage.getItem(RK_KEY) || 'null'); if(fresh(s)) return (rank = s); }catch(e){}
+    if(loadRank.p) return loadRank.p;            /* dua render Beranda bersamaan (muat awal + status login) → satu request */
+    loadRank.p = fetchRank(c, season).finally(()=>{ loadRank.p = null; });
+    return loadRank.p;
+  }
+  async function fetchRank(c, season){
     try{
-      const season = rkSeason();
       const { data, error } = await c.from('sim_ratings').select('user_id,username,points,games,wins,losses,draws')
         .eq('season', season).order('points', {ascending:false}).order('wins', {ascending:false}).order('last_match_at', {ascending:true}).limit(200);
       if(error) return null;          /* tabel belum ada (migrasi v7.37 belum dijalankan) → bagian disembunyikan */
-      return (rank = { season, rows: data || [] });
+      rank = { season, rows: data || [], at: Date.now() };
+      try{ sessionStorage.setItem(RK_KEY, JSON.stringify(rank)); }catch(e){}
+      return rank;
     }catch(e){ return null; }
   }
   const rkTierRow = () => `<div class="rk-tiers">${RK_ALL.map(k=>`<span style="--rk:${RK_C[k]}" title="${k}">${rkIcon(k,'rk-ti')}<i>${k}</i></span>`).join('')}</div>`;

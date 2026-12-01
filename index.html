@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ===================================================================
-     MHR DECK LAB  ·  versi 7.79  ·  1 Desember 2026
+     MHR DECK LAB  ·  versi 7.80  ·  1 Desember 2026
      Marvel Hero Rush TCG Deck Builder — fan-made, versi Indonesia
      Live: https://mhrdecklab.com/ (URL lama data2712-code.github.io tetap jalan, redirect otomatis)
      Riwayat update lengkap: lihat README.md di repository
@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="7.79">
+<meta name="version" content="7.80">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -3126,7 +3126,7 @@
 
 <header>
   <div class="brand">
-    <h1><a href="#beranda" title="Home" style="display:block"><img class="logo" src="icons/logo-header.png?v=7.03" alt="MHR Deck Lab — Marvel Hero Rush TCG Deck Builder" width="801" height="220"></a></h1>
+    <h1><a href="#beranda" title="Home" style="display:block"><img class="logo" src="icons/logo-header-sm.png?v=7.80" alt="MHR Deck Lab — Marvel Hero Rush TCG Deck Builder" width="400" height="110"></a></h1>
   </div>
   <div class="hdr-stats">
     <div class="pill"><span data-i18n="statUnique">Total kartu</span> <b id="hTotal">288</b></div>
@@ -3734,7 +3734,7 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- v7.80 — html2canvas (±200 KB) tidak lagi dimuat di setiap kunjungan; dimuat saat tombol "Download PNG" deck ditekan (ensureHtml2canvas) -->
 <!-- Data yang Anda kelola sendiri: deck komunitas + jadwal turnamen LGS.
      Sengaja dipisah agar TIDAK ikut tertimpa saat index.html diperbarui. -->
 <!-- v6.61 — "?v=" di belakang nama berkas .js lokal = cache-buster: browser
@@ -3758,7 +3758,7 @@
 <script src="news.js?v=7.08"></script>
 <script src="news-ui.js?v=7.02"></script>
 <!-- v6.63 — halaman Beranda (#beranda). v7.17: teks My Lab. v7.16: home baru (perkenalan fitur, Welcome back untuk akun login) -->
-<script src="home-ui.js?v=7.51"></script>
+<script src="home-ui.js?v=7.80"></script>
 <!-- v6.64 — halaman Set & Spoiler (#set, #set/<kode>) -->
 <script src="spoilers.js?v=7.02"></script>
 <script src="set-ui.js?v=7.54-bp02a"></script>
@@ -3807,7 +3807,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v7.79</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v7.80</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -7241,12 +7241,26 @@ $('#btnDvHd').addEventListener('click', async ()=>{
   }, 'image/jpeg', 0.97);
 });
 
+/* v7.80 — html2canvas dimuat hanya saat dibutuhkan (pola sama dengan pxEnsureJsPDF) */
+function ensureHtml2canvas(){
+  if(typeof window.html2canvas === 'function') return Promise.resolve(true);
+  if(ensureHtml2canvas.p) return ensureHtml2canvas.p;
+  ensureHtml2canvas.p = new Promise(res=>{
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    s.onload  = ()=>res(typeof window.html2canvas === 'function');
+    s.onerror = ()=>{ ensureHtml2canvas.p = null; res(false); };
+    document.head.appendChild(s);
+  });
+  return ensureHtml2canvas.p;
+}
 $('#btnDvPng').addEventListener('click', async ()=>{
   window.MHRUsage && window.MHRUsage.mark('bld_export');   // v7.25
-  if(typeof html2canvas === 'undefined'){
+  $('#btnDvPng').textContent = 'Processing…';
+  if(!(await ensureHtml2canvas())){
+    $('#btnDvPng').textContent = '⬇ Download PNG';
     alert(t('mNoImgLib')); return;
   }
-  $('#btnDvPng').textContent = 'Processing…';
   try{
     const cv = await html2canvas($('#dviewSheet'), {backgroundColor:'#12161B', scale:2, useCORS:true});
     const a = document.createElement('a');
