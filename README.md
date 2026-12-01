@@ -613,6 +613,18 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v7.88 — Form laporan Battle Sim: link replay / kode log di pesan tidak lagi terpotong — 2 Desember 2026 *(`sim/sim-report.js`, `sim-host.js`, `index.html`)*
+
+Laporan #113: pemain menempel link replay (±11.000 karakter) di pesan, lalu terpotong di batas pesan 4.000 karakter
+sehingga pertandingannya tidak bisa diputar ulang (riwayat simulator #173).
+- Saat pemain menempel (atau mengetik) link replay `…#sim/replay/MHRSIM1.…`, `#replay=MHRSIM1.…`, atau kode `MHRSIM1.…`
+  di pesan, kodenya dipindahkan otomatis ke lampiran kode log (`log_code`, batas 200.000), dan di pesan diganti
+  `[replay / log code attached]`. Muncul catatan "✓ … attached separately (N characters)".
+- Kode yang ditempel lebih diutamakan daripada log permainan yang sedang berjalan. Kalau ada lebih dari satu, yang
+  terpanjang dipakai.
+- Pesan tidak lagi dipotong diam-diam di 4.000 karakter; bila terlalu panjang muncul peringatan untuk mempersingkat.
+- `sim/sim-report.js?v=o2.71`, `SIM_URL ?v=o2.71`, `sim-host.js?v=7.88-sim71`, versi situs 7.88. Mesin tidak berubah (0.14.14).
+
 ### v7.87 — Battle Sim reports bisa diunduh sebagai .json — 2 Desember 2026 *(`sim-host.js`, `index.html`)*
 
 Permintaan pemilik (riwayat simulator #172): laporan bug & feedback Battle Sim bisa dilampirkan langsung di chat

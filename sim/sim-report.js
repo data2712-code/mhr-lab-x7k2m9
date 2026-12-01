@@ -21,6 +21,35 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; } };
   const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX))); return true; } catch (e) { return false; } };
   let kind = 'bug';
+  /* o2.70 (laporan #113, 2 Des 2026): pemain menempel link replay / kode log (MHRSIM1.…, bisa >10.000 karakter) di
+     pesan, lalu terpotong di batas pesan 4.000 karakter sehingga tidak bisa diputar ulang. Kode itu kini dipindahkan
+     otomatis dari pesan ke lampiran kode log (kolom log_code, batas 200.000), dan pesan hanya berisi penanda. */
+  const CODE_RE = /(?:https?:\/\/[^\s]*?(?:#sim\/replay\/|#replay=))?(MHRSIM1[.][A-Za-z0-9_-]{20,})/g;
+  const MSG_MAX = 4000, CODE_TAG = '[replay / log code attached]';
+  let pasted = '';
+  const isId = () => !!(window.MHRSimI18N && window.MHRSimI18N.lang === 'id');
+  function takeCodes(txt) {
+    return String(txt || '').replace(CODE_RE, (m, code) => { if (code.length > pasted.length) pasted = code; return CODE_TAG; });
+  }
+  function codeNote() {
+    const n = $('repCodeNote'); if (!n) return;
+    n.hidden = !pasted;
+    if (pasted) n.textContent = isId() ? '✓ Link replay / kode log di pesan Anda dilampirkan terpisah (' + pasted.length + ' karakter), jadi tidak terpotong.'
+      : '✓ Replay / log code found in your message: attached separately (' + pasted.length + ' characters), so it is not cut off.';
+  }
+  function onPaste(e) {
+    if (!e.target || e.target.id !== 'repMsg') return;
+    const t = e.clipboardData && e.clipboardData.getData('text');
+    if (!t || !/MHRSIM1[.]/.test(t)) return;
+    e.preventDefault();
+    const ta = e.target;
+    ta.setRangeText(takeCodes(t), ta.selectionStart, ta.selectionEnd, 'end');
+    codeNote();
+  }
+  function onInput(e) {   // cadangan: keyboard HP / isi otomatis yang tidak lewat event paste
+    if (!e.target || e.target.id !== 'repMsg' || !/MHRSIM1[.]/.test(e.target.value)) return;
+    e.target.value = takeCodes(e.target.value); codeNote();
+  }
 
   const online = () => window.MHRSimOnline && window.MHRSimOnline.host() ? window.MHRSimOnline : null;
   function gameInfo() {
@@ -40,12 +69,13 @@
     };
   }
   function open(k) {
-    kind = k === 'feedback' ? 'feedback' : 'bug';
+    kind = k === 'feedback' ? 'feedback' : 'bug'; pasted = '';
     const gi = gameInfo(), n = load().length;
     const html = '<div class="rep"><h2>Report a bug / Send feedback</h2>' +
       '<div class="seg" data-repseg>' + [['bug', '🐞 Bug'], ['feedback', '💬 Feedback']].map(([v, l]) => '<button data-rep="kind" data-v="' + v + '"' + (v === kind ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>' +
       '<label class="small muted" for="repMsg" id="repLbl">' + (kind === 'bug' ? 'What happened? What did you expect instead?' : 'Your feedback or idea') + '</label>' +
-      '<textarea id="repMsg" rows="5" maxlength="4000" placeholder="' + (kind === 'bug' ? 'e.g. I attacked the Weakness with Hulk but no Rush Point was added' : 'e.g. The hand cards are too small on my phone') + '"></textarea>' +
+      '<textarea id="repMsg" rows="5" placeholder="' + (kind === 'bug' ? 'e.g. I attacked the Weakness with Hulk but no Rush Point was added' : 'e.g. The hand cards are too small on my phone') + '"></textarea>' +
+      '<p class="small" id="repCodeNote" style="color:var(--gold);margin:4px 0" hidden></p>' +
       '<input id="repContact" maxlength="80" placeholder="Name / contact (optional)">' +
       (gi.inGame && gi.mode !== 'online' ? '<label class="small"><input type="checkbox" id="repLog" checked> Attach this game\'s log code (lets the team replay the game exactly)</label>' : '') +
       (gi.mode === 'online' ? '<p class="small muted">The server attaches the full log of this online game, so the team can replay it exactly (your opponent\'s hidden cards are only visible to the admins).</p>' : '') +
@@ -59,11 +89,12 @@
     setTimeout(() => { const t = $('repMsg'); if (t) t.focus(); }, 50);
   }
   function build() {
-    const msg = ($('repMsg').value || '').trim();
+    const msg = takeCodes($('repMsg').value).trim(); codeNote();
+    if (msg.length > MSG_MAX) { $('repErr').textContent = isId() ? 'Penjelasan terlalu panjang (' + msg.length + ' / ' + MSG_MAX + ' karakter). Mohon dipersingkat.' : 'The description is too long (' + msg.length + ' / ' + MSG_MAX + ' characters). Please shorten it.'; return null; }
     if (!msg) { $('repErr').textContent = 'Please write a short description first.'; if (window.MHRSimI18N) window.MHRSimI18N.apply(); return null; }
     const gi = gameInfo(), en = env(), withLog = !!($('repLog') && $('repLog').checked);
     const r = { id: 'r' + Date.now().toString(36), at: new Date().toISOString(), kind, msg, contact: ($('repContact').value || '').trim(),
-      engine: gi.engine, mode: gi.mode, turn: gi.turn, over: gi.over, code: withLog ? gi.code : '', view: en.view, screen: en.screen, lang: en.lang, ua: en.ua, sent: false };
+      engine: gi.engine, mode: gi.mode, turn: gi.turn, over: gi.over, code: pasted || (withLog ? gi.code : ''), view: en.view, screen: en.screen, lang: en.lang, ua: en.ua, sent: false };
     return r;
   }
   function text(r) {
@@ -120,5 +151,7 @@
     }
   }
   document.addEventListener('click', onClick, true);
-  window.MHRSimReport = { open, reports: load, text };
+  document.addEventListener('paste', onPaste, true);
+  document.addEventListener('input', onInput, true);
+  window.MHRSimReport = { open, reports: load, text, takeCodes: t => { const keep = pasted; pasted = ''; const msg = takeCodes(t), code = pasted; pasted = keep; return { msg, code }; } };
 })();
