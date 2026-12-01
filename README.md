@@ -613,6 +613,22 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v7.87 — Battle Sim reports bisa diunduh sebagai .json — 2 Desember 2026 *(`sim-host.js`, `index.html`)*
+
+Permintaan pemilik (riwayat simulator #172): laporan bug & feedback Battle Sim bisa dilampirkan langsung di chat
+Claude tanpa Claude membuka situs.
+- 🗼 Control Tower → 🐞 Battle Sim reports: tombol **⬇ Download reports (.json)** di atas daftar (SEMUA laporan sesuai
+  filter New & triaged / All, bukan hanya 100 yang tampil; per 200 baris sampai 2.000) dan tombol **⬇ Download** di tiap
+  laporan.
+- Isi berkas: `exported_at`, `site_version`, `filter`, `count`, `note`, lalu `reports[]` berisi id, waktu, status,
+  jenis, username, kontak, pesan, mode, room, match_id, mesin, perangkat, bahasa, `log_code`, `server_log`. `user_id`
+  tidak ikut. Status laporan tidak diubah oleh unduhan.
+- Nama berkas: `mhr-battle-sim-reports_<open|all|report-xxxxxxxx>_<tanggal_jam>.json`.
+- Ubah status massal: **✓ Mark all new as triaged** (semua `new` → `triaged`) dan **✕ Close all open** (semua `new` +
+  `triaged` → `closed`). Selalu minta konfirmasi dengan jumlahnya dulu. Hanya laporan yang masuk sampai laporan terbaru
+  di daftar yang sedang dibuka; laporan yang masuk sesudahnya tidak ikut. Daftar dimuat ulang sesudahnya.
+- `sim-host.js?v=7.87-sim70` (isi `sim/` tidak berubah); versi situs 7.87.
+
 ### v7.86 — Request baca Supabase yang identik disatukan — 1 Desember 2026 *(`auth.js`, `index.html`)*
 
 Riwayat simulator #169. Setelah v7.79, request "segarkan akun" turun ±50% tetapi masih ±55% dari semua request

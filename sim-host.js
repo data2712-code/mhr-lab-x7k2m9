@@ -140,21 +140,105 @@
     if (error) { w.innerHTML = '<p class="ev-warn">Reports could not be loaded: ' + esc(error.message) + '</p>'; return; }
     const ids = [...new Set((data || []).map(r => r.user_id).filter(Boolean))];
     let names = {};
+    const seen = (data && data[0] && data[0].created_at) || new Date().toISOString();
     if (ids.length) { const p = await c.from('profiles').select('id,username').in('id', ids); (p.data || []).forEach(x => { names[x.id] = x.username; }); }
-    w.innerHTML = '<div class="simrep-head"><select id="simRepFilter"><option value="open">New & triaged</option><option value="all">All</option></select> <span class="ev-muted">' + (data || []).length + ' report(s)</span></div>' +
+    w.innerHTML = '<div class="simrep-head"><select id="simRepFilter"><option value="open">New & triaged</option><option value="all">All</option></select> <span class="ev-muted">' + (data || []).length + ' report(s)</span>' +
+      ' <button class="nw-btn" data-simrep-dl="' + st + '" title="Download every report in this filter (with log codes) as one .json file to attach in the Claude chat">⬇ Download reports (.json)</button>' +
+      ' <button class="nw-btn" data-simrep-bulk="triaged" data-since="' + esc(seen) + '" title="Set every report with status new to triaged">✓ Mark all new as triaged</button>' +
+      ' <button class="nw-btn" data-simrep-bulk="closed" data-since="' + esc(seen) + '" title="Close every open report (new + triaged)">✕ Close all open</button></div>' +
       ((data || []).map(r => {
         const log = r.server_log || r.log_code;
         return '<div class="simrep" data-id="' + r.id + '"><div class="simrep-top"><b>' + (KIND[r.kind] || r.kind) + '</b> · ' + esc(new Date(r.created_at).toLocaleString()) + ' · ' + esc(names[r.user_id] || (r.user_id ? 'user' : 'guest')) +
           (r.contact ? ' · ' + esc(r.contact) : '') + ' <select data-simrep-st>' + ['new', 'triaged', 'closed'].map(s => '<option' + (s === r.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>' +
           '<div class="simrep-msg">' + esc(r.message) + '</div><div class="ev-muted">' + esc([r.mode, r.room ? 'room ' + r.room : '', r.engine ? 'engine v' + r.engine : '', r.device, r.lang].filter(Boolean).join(' · ')) + '</div>' +
-          (log ? '<button class="nw-btn" data-simrep-copy="' + esc(log) + '">Copy ' + (r.server_log ? 'server log (full)' : 'log code') + '</button>' : '') + '</div>';
+          (log ? '<button class="nw-btn" data-simrep-copy="' + esc(log) + '">Copy ' + (r.server_log ? 'server log (full)' : 'log code') + '</button>' : '') +
+          ' <button class="nw-btn" data-simrep-dl1="' + r.id + '" title="Download this report as a .json file">⬇ Download</button></div>';
       }).join('') || '<p class="ev-muted">No reports.</p>');
     q('#simRepFilter').value = st;
     q('#simRepFilter').onchange = renderReports;
   }
+  /* v7.87 — unduh laporan sebagai satu berkas .json untuk dilampirkan di chat Claude (permintaan pemilik 2 Des 2026),
+     jadi Claude tidak perlu membuka situs untuk membaca laporan. Berisi semua kolom yang dibutuhkan untuk memeriksa
+     bug: pesan, mode/room/mesin/perangkat, dan kode log (server_log = log lengkap dari server untuk permainan online).
+     user_id tidak ikut (cukup username). Tombol atas mengambil SEMUA laporan sesuai filter (bukan hanya 100 yang
+     tampil), per 200 baris sampai 2.000. Status laporan tidak diubah. */
+  const REP_COLS = 'id,created_at,user_id,kind,message,contact,log_code,server_log,match_id,room,engine,mode,device,lang,status';
+  async function reportRows(c, filter, id) {
+    const rows = [];
+    for (let from = 0; from < 2000; from += 200) {
+      let qq = c.from('sim_feedback').select(REP_COLS).order('created_at', { ascending: false }).range(from, from + 199);
+      if (id) qq = qq.eq('id', id); else if (filter === 'open') qq = qq.neq('status', 'closed');
+      const { data, error } = await qq;
+      if (error) throw error;
+      rows.push(...(data || []));
+      if (id || !data || data.length < 200) break;
+    }
+    const ids = [...new Set(rows.map(r => r.user_id).filter(Boolean))], names = {};
+    for (let i = 0; i < ids.length; i += 100) {
+      const p = await c.from('profiles').select('id,username').in('id', ids.slice(i, i + 100));
+      (p.data || []).forEach(x => { names[x.id] = x.username; });
+    }
+    return rows.map(r => ({ id: r.id, created_at: r.created_at, status: r.status, kind: r.kind,
+      username: names[r.user_id] || (r.user_id ? 'user' : 'guest'), contact: r.contact || null, message: r.message,
+      mode: r.mode || null, room: r.room || null, match_id: r.match_id || null, engine: r.engine || null,
+      device: r.device || null, lang: r.lang || null, log_code: r.log_code || null, server_log: r.server_log || null }));
+  }
+  function saveJson(name, obj) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  async function downloadReports(btn, filter, id) {
+    const c = window.MHRSimHost.client(); if (!c) return;
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing…';
+    try {
+      const reports = await reportRows(c, filter, id);
+      const now = new Date(), p = n => String(n).padStart(2, '0');
+      const stamp = now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate()) + '_' + p(now.getHours()) + p(now.getMinutes());
+      const ver = (q('meta[name="version"]') || {}).content || '';
+      saveJson('mhr-battle-sim-reports_' + (id ? 'report-' + String(id).slice(0, 8) : filter === 'open' ? 'open' : 'all') + '_' + stamp + '.json', {
+        app: 'MHR Deck Lab — Battle Sim reports', exported_at: now.toISOString(), site_version: ver,
+        filter: id ? 'single report' : filter === 'open' ? 'new & triaged' : 'all', count: reports.length,
+        note: 'Attach this file in the Claude chat. log_code = log code sent by the player; server_log = full log stored by the server for online games (prefer this one when present). Load either in Battle Sim → Load log code to replay.',
+        reports });
+      btn.textContent = '✓ ' + reports.length + ' report(s) downloaded';
+      setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 3000);
+    } catch (er) {
+      btn.textContent = label; btn.disabled = false;
+      alert('Reports could not be downloaded: ' + (er.message || er));
+    }
+  }
+  /* v7.87 — ubah status banyak laporan sekaligus (permintaan pemilik 2 Des 2026), supaya tidak menutup satu per satu.
+     "triaged": semua yang berstatus new → triaged. "closed": semua yang belum closed (new + triaged) → closed.
+     Hanya laporan yang masuk SAMPAI laporan terbaru di daftar yang sedang dibuka (data-since) — laporan baru yang masuk
+     sesudahnya tidak ikut tertutup tanpa terbaca. Selalu minta konfirmasi dengan jumlahnya dulu. */
+  async function bulkStatus(btn, to, since) {
+    const c = window.MHRSimHost.client(); if (!c) return;
+    const scope = qq => { qq = qq.lte('created_at', since); return to === 'triaged' ? qq.eq('status', 'new') : qq.neq('status', 'closed'); };
+    const cnt = await scope(c.from('sim_feedback').select('id', { count: 'exact', head: true }));
+    if (cnt.error) { alert('Reports could not be counted: ' + cnt.error.message); return; }
+    const n = cnt.count || 0;
+    if (!n) { alert(to === 'triaged' ? 'No reports with status new.' : 'No open reports.'); return; }
+    const msg = to === 'triaged' ? 'Mark ' + n + ' new report(s) as triaged?' :
+      'Close ' + n + ' open report(s) (new + triaged)?\n\nTip: download the reports (.json) first if you have not attached them in the Claude chat yet.';
+    if (!confirm(msg)) return;
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+    const { data, error } = await scope(c.from('sim_feedback').update({ status: to })).select('id');
+    btn.disabled = false; btn.textContent = label;
+    if (error) { alert('Status not saved: ' + error.message); return; }
+    alert((data || []).length + ' report(s) set to ' + to + '.');
+    renderReports();
+  }
   document.addEventListener('click', async e => {
+    const bk = e.target.closest('[data-simrep-bulk]');
+    if (bk) { bulkStatus(bk, bk.getAttribute('data-simrep-bulk'), bk.getAttribute('data-since')); return; }
     const cp = e.target.closest('[data-simrep-copy]');
-    if (cp) { const t = cp.getAttribute('data-simrep-copy'); try { await navigator.clipboard.writeText(t); cp.textContent = 'Copied'; } catch (er) { prompt('Copy', t); } }
+    if (cp) { const t = cp.getAttribute('data-simrep-copy'); try { await navigator.clipboard.writeText(t); cp.textContent = 'Copied'; } catch (er) { prompt('Copy', t); } return; }
+    const dl = e.target.closest('[data-simrep-dl]');
+    if (dl) { downloadReports(dl, dl.getAttribute('data-simrep-dl')); return; }
+    const d1 = e.target.closest('[data-simrep-dl1]');
+    if (d1) downloadReports(d1, null, d1.getAttribute('data-simrep-dl1'));
   });
   document.addEventListener('change', async e => {
     const s = e.target.closest('[data-simrep-st]'); if (!s) return;
