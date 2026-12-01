@@ -50,11 +50,31 @@
       return !error && !!data;
     }catch(e){ return false; }
   }
+  /* v7.82 — tower.js (Control Tower) dimuat HANYA untuk super-admin, saat status akun sudah dicek. Pengunjung lain
+     tidak mengunduhnya. Cache-buster tower.js ada di sini (TOWER_SRC), bukan lagi di index.html. */
+  const TOWER_SRC = 'tower.js?v=7.82';
+  let towerP = null;
+  function loadTower(){
+    if(window.refreshTower) return Promise.resolve(true);
+    if(towerP) return towerP;
+    towerP = new Promise(res=>{
+      const s = document.createElement('script');
+      s.src = TOWER_SRC;
+      s.onload = ()=>res(!!window.refreshTower);
+      s.onerror = ()=>{ towerP = null; res(false); };
+      document.head.appendChild(s);
+    });
+    return towerP;
+  }
   window.refreshAdminRoles = async function(){
     isSuper = await check();
     { const old = document.getElementById('labSuper'); if(old) old.remove(); }   // sisa menu lama (v7.33)
     window.MHRAdminRoles.isSuper = isSuper;
-    if(window.refreshTower) window.refreshTower();   // v7.44 — menu & halaman 🗼 Control Tower
+    window.MHRAdminRoles.checked = true;    // dipakai router index.html: #tower untuk bukan super-admin → Home
+    if(isSuper && !window.refreshTower) await loadTower();
+    if(window.refreshTower){ window.refreshTower(); return; }   // v7.44 — menu & halaman 🗼 Control Tower
+    /* tower.js belum dimuat (bukan super-admin): #tower tidak punya isi → ke Home, sama seperti leave() di tower.js */
+    if(!isSuper && typeof state !== 'undefined' && state.page === 'tower' && typeof setPage === 'function') setPage('beranda');
   };
 
   /* ---------------- layar Admin roles ---------------- */

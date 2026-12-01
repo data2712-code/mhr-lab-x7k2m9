@@ -44,6 +44,23 @@
   let tab = 'overview', checked = false;
   try{ const v = localStorage.getItem(KEY); if(TABS.some(t=>t[0] === v)) tab = v; }catch(e){}
 
+  /* v7.82 — tower.js sendiri dimuat admin-roles.js hanya untuk super-admin; sim-meta.js (±38 KB) baru dimuat saat
+     tab 🎮 Battle Sim stats dibuka. Cache-buster sim-meta.js ada di sini. */
+  const SIMMETA_SRC = 'sim-meta.js?v=7.82';
+  let simMetaP = null;
+  function loadSimMeta(){
+    if(window.MHRSimMeta) return Promise.resolve(true);
+    if(simMetaP) return simMetaP;
+    simMetaP = new Promise(res=>{
+      const s = document.createElement('script');
+      s.src = SIMMETA_SRC;
+      s.onload = ()=>res(!!window.MHRSimMeta);
+      s.onerror = ()=>{ simMetaP = null; res(false); };
+      document.head.appendChild(s);
+    });
+    return simMetaP;
+  }
+
   /* ---------- tombol nav (tersembunyi kecuali super-admin) ---------- */
   function navBtn(){ return q('#navTabs [data-page="tower"]'); }
   window.refreshTower = function(){
@@ -102,7 +119,10 @@
     }
     if(tab === 'simmeta'){
       p.innerHTML = '<div id="simMetaWrap"><p class="ct-mut">Loading…</p></div>';
-      if(window.MHRSimMeta) window.MHRSimMeta.render(q('#simMetaWrap'));
+      loadSimMeta().then(ok=>{
+        const el = q('#simMetaWrap'); if(!el) return;
+        if(ok) window.MHRSimMeta.render(el); else el.innerHTML = '<p class="ct-mut">Battle Sim stats could not be loaded. Check your connection and open this tab again.</p>';
+      });
       return;
     }
     if(tab === 'server'){ drawServer(p); return; }
