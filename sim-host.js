@@ -132,8 +132,9 @@
   async function renderReports() {
     const w = q('#simRepWrap'), c = window.MHRSimHost.client(); if (!w) return;
     if (!c) { w.innerHTML = '<p class="ev-warn">Not connected.</p>'; return; }
-    w.innerHTML = '<p class="ev-muted">Loading…</p>';
+    // v7.87 — baca filter SEBELUM daftar diganti "Loading…" (dulu terbalik: pilihan "All" hilang dan selalu kembali ke open)
     const st = (q('#simRepFilter') && q('#simRepFilter').value) || 'open';
+    w.innerHTML = '<p class="ev-muted">Loading…</p>';
     let qq = c.from('sim_feedback').select('id,created_at,user_id,kind,message,contact,log_code,server_log,match_id,room,engine,mode,device,lang,status').order('created_at', { ascending: false }).limit(100);
     if (st === 'open') qq = qq.neq('status', 'closed');
     const { data, error } = await qq;
