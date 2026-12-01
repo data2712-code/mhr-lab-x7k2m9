@@ -604,6 +604,17 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v7.79 — Hemat kuota Supabase: pindah tab tidak lagi memuat ulang data akun — 1 Desember 2026 *(`auth.js`, `index.html`)*
+
+Temuan pemeriksaan dashboard (riwayat simulator #156–#157): kuota **Log Ingestion** Supabase 206% (2,07 dari 1 GB).
+Penyebab utama: Supabase SDK mengirim ulang event `SIGNED_IN` **setiap kali tab situs kembali terlihat**, dan
+`TOKEN_REFRESHED` ±tiap jam. Semua listener `onAuthChange` ikut jalan → ±9 request dalam satu detik (profiles,
+admin_users, super_admins ×4, decks, …) tiap pindah tab/jendela.
+- `auth.js`: event `SIGNED_IN` / `TOKEN_REFRESHED` / `INITIAL_SESSION` tidak diteruskan ke listener bila akunnya sama
+  dengan event sebelumnya. Login, logout, ganti akun, `USER_UPDATED`, `PASSWORD_RECOVERY` tetap diteruskan. Sinkron
+  deck awan tetap jalan lewat penangan `visibilitychange`-nya sendiri (maks. sekali per 60 detik).
+- Cache-buster `auth.js?v=7.79`; versi situs 7.79.
+
 ### v7.78 — BP02 Doomsday: +2 kartu resmi (Marvel Girl, Heimdall) + 2 Rush Point BP02 — 1 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `cards/`, `sitemap.xml`, `index.html`, `sim/index.html`)*
 
 Pemilik (1 Des 2026): "cek update terbaru BP02 di IG marvelherorush.official lalu tambahkan di file pdf kita dan update juga di database mhrdecklab.com".

@@ -111,10 +111,22 @@
      callback (session) yang sudah dipakai onAuthChange() sejak v6.30. */
   const recoveryListeners = [];
 
+  /* v7.79 — saring event yang tidak mengganti akun. Supabase SDK mengirim ulang SIGNED_IN SETIAP KALI tab kembali
+     terlihat (pindah tab/jendela, HP dibuka lagi: _onVisibilityChanged → _recoverAndRefresh), dan TOKEN_REFRESHED
+     ±tiap jam. Dulu tiap event itu menjalankan semua listener → ±9 request sekaligus (profiles, admin_users,
+     super_admins, decks, …): penyumbang terbesar kuota Log Ingestion Supabase (pemeriksaan 1 Des 2026, riwayat
+     simulator #157). Listener hanya perlu tahu bila AKUN berganti (login, logout, ganti akun); token terbaru selalu
+     diambil lewat getSession() saat dipakai. SIGNED_OUT, USER_UPDATED dan PASSWORD_RECOVERY selalu diteruskan. */
+  const ECHO = ['SIGNED_IN', 'TOKEN_REFRESHED', 'INITIAL_SESSION'];
+  let lastUid;   // undefined = belum ada event sama sekali
   client.auth.onAuthStateChange((event, session)=>{
     if(event === 'PASSWORD_RECOVERY'){
       recoveryListeners.forEach(fn=>{ try{ fn(session); }catch(e){ console.error(e); } });
     }
+    const uid = (session && session.user && session.user.id) || null;
+    const same = uid === lastUid;
+    lastUid = uid;
+    if(same && ECHO.includes(event)) return;
     listeners.forEach(fn=>{ try{ fn(session); }catch(e){ console.error(e); } });
   });
 
