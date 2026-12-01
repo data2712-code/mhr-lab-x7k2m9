@@ -835,6 +835,24 @@
     'Contoh: 「Antimatter」Iron Man (Lv6) dengan Lv-3 kalah bertarung → 「Turn The Tide」Captain America ("Lv4 atau lebih rendah") tidak terpicu. Karakter Lv3 dengan Lv+3 tetap memicunya.',
     'Keputusan pemilik 30 Nov 2026 (laporan #110).'
   ]);
+  r('RS-088', 'cards', 'owner', ['SP01-006', 'SD03-004'], [
+    'Red Goblin counts the printed Lv of the pruned cards',
+    '「Spider-Archenemy」Red Goblin: X = the total PRINTED Lv of Red Goblin and the other card it prunes. Lv changes on the FIELD are not counted (for example 「Cold Shadow」New Black Panther gets Lv+1 in BASE, but still counts as Lv3). A face-down card counts as Lv1. The opponent\'s target still uses its current Lv.',
+    'Example: Red Goblin (Lv2) + 「Cold Shadow」New Black Panther in BASE → X = 5, not 6. Owner decision 2 Dec 2026 (report #113). Older replays keep the old rule.'
+  ], [
+    'Red Goblin menghitung Lv tercetak kartu yang di-prune',
+    '「Spider-Archenemy」Red Goblin: X = total Lv TERCETAK Red Goblin dan kartu lain yang di-prune. Perubahan Lv di FIELD tidak dihitung (mis. 「Cold Shadow」New Black Panther mendapat Lv+1 di BASE, tetapi tetap dihitung Lv3). Kartu tertutup dihitung Lv1. Target lawan tetap memakai Lv saat ini.',
+    'Contoh: Red Goblin (Lv2) + 「Cold Shadow」New Black Panther di BASE → X = 5, bukan 6. Keputusan pemilik 2 Des 2026 (laporan #113). Replay lama tetap memakai aturan lama.'
+  ]);
+  r('RS-089', 'cards', 'owner', ['SP01-050'], [
+    'Phage needs an empty BATTLE area for the stolen Character',
+    '「Spider-Archenemy」Phage places the opponent\'s Lv3 [Human] Character onto YOUR BATTLE. If Phage is CALLed into your last empty BATTLE area, there is no room, so its effect does nothing.',
+    'To use it, CALL Phage into your BASE (or keep another BATTLE area empty): the stolen Character then fills an empty BATTLE area and Phage attaches to it. Owner decision 2 Dec 2026 (report #114).'
+  ], [
+    'Phage butuh area BATTLE kosong untuk Karakter yang diambil',
+    '「Spider-Archenemy」Phage menaruh Karakter Lv3 [Human] lawan ke BATTLE ANDA. Bila Phage di-CALL ke area BATTLE kosong terakhir, tidak ada tempat, jadi efeknya tidak berbuat apa-apa.',
+    'Agar terpakai, CALL Phage ke BASE (atau sisakan area BATTLE lain kosong): Karakter yang diambil mengisi area BATTLE kosong lalu Phage dipasang padanya. Keputusan pemilik 2 Des 2026 (laporan #114).'
+  ]);
 
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;

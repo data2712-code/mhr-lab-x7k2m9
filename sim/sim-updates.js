@@ -16,6 +16,36 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-02', t: 'improve', v: 'o2.73', reports: [112],
+      en: { h: 'No more surprise Counter skips', b: [
+        'If your Counter prompts are set to OFF and you had a COUNTER CALL or ACTI you could use, you now see a message and the "Counter prompts" button flashes, so you know why the Counter was passed.',
+        'The PASS button in a Counter window ignores taps in the first moment after the window opens, so a tap meant for the previous step no longer skips your Counter.'
+      ] },
+      id: { h: 'Counter tidak lagi ter-skip tanpa sebab', b: [
+        'Bila Tanya Counter Anda OFF dan Anda punya COUNTER CALL atau ACTI yang bisa dipakai, kini muncul pesan dan tombol "Counter prompts" berkedip, jadi Anda tahu mengapa Counter di-Pass.',
+        'Tombol PASS di window Counter mengabaikan ketukan sesaat setelah window terbuka, jadi ketukan untuk langkah sebelumnya tidak lagi melewatkan Counter Anda.'
+      ] }
+    },
+    {
+      d: '2026-12-02', t: 'fix', v: 'o2.72', reports: [113, 114, 115, 116],
+      en: { h: 'Red Goblin uses printed Lv · Venom 2099 triggers every time · tap card names in the log', b: [
+        'Owner decision (report #113): 「Spider-Archenemy」Red Goblin counts the PRINTED Lv of the cards it prunes. 「Cold Shadow」New Black Panther in BASE (Lv+1) still counts as Lv3, so Red Goblin + it = X5, not X6.',
+        'Fix (report #115): 「Spider-Archenemy」Venom 2099 is not once per turn. It now also triggers when an opponent\'s Power- aura comes back (for example 「Ancestral Plane」New Black Panther Retreats and returns with 「Turn The Tide」Captain America).',
+        'Rule note (report #114): 「Spider-Archenemy」Phage needs an empty BATTLE area for the stolen Character. CALL it into your BASE (or keep a BATTLE area empty) to use its effect.',
+        'Play-by-play (report #116): tap a card name in the log to see that card and its effect text, even after it went back to the HAND or Deck.',
+        'Report form: a replay link or log code pasted in the message is attached separately, so it is no longer cut off (report #113).',
+        'Older replays keep the old rules.'
+      ] },
+      id: { h: 'Red Goblin memakai Lv tercetak · Venom 2099 selalu terpicu · nama kartu di log bisa diketuk', b: [
+        'Keputusan pemilik (laporan #113): 「Spider-Archenemy」Red Goblin menghitung Lv TERCETAK kartu yang di-prune. 「Cold Shadow」New Black Panther di BASE (Lv+1) tetap dihitung Lv3, jadi Red Goblin + kartu itu = X5, bukan X6.',
+        'Perbaikan (laporan #115): 「Spider-Archenemy」Venom 2099 tidak sekali per giliran. Kini juga terpicu saat aura Power- lawan kembali berlaku (mis. 「Ancestral Plane」New Black Panther Retreat lalu kembali lewat 「Turn The Tide」Captain America).',
+        'Catatan aturan (laporan #114): 「Spider-Archenemy」Phage butuh area BATTLE kosong untuk Karakter yang diambil. CALL ke BASE Anda (atau sisakan area BATTLE kosong) agar efeknya terpakai.',
+        'Play-by-play (laporan #116): ketuk nama kartu di log untuk melihat kartu dan teks efeknya, juga bila kartu itu sudah kembali ke HAND atau Deck.',
+        'Form laporan: link replay atau kode log yang ditempel di pesan dilampirkan terpisah, jadi tidak terpotong lagi (laporan #113).',
+        'Replay lama tetap memakai aturan lama.'
+      ] }
+    },
+    {
       d: '2026-11-30', t: 'fix', v: 'o2.70', reports: [110],
       en: { h: 'Lv checks on cards leaving the FIELD use the printed Lv', b: [
         'Owner decision: when an effect checks the Lv of a card that entered RETREAT from the FIELD or lost a fight, it uses the printed Lv. Lv changes on the FIELD (for example 「Spider-Archenemy」Venom 2099 Lv-3) are not counted (RS-087).',

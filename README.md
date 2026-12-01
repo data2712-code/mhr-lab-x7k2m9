@@ -613,6 +613,28 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v7.90 — Battle Sim o2.73: Counter tidak lagi ter-skip tanpa sebab — 2 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
+
+Laporan #112 (Counter "tiba-tiba ter-skip" di HP, online; riwayat simulator #175). Mesin tidak berubah (tetap 0.14.15).
+- Bila Counter di-Pass otomatis karena **Counter prompts OFF** padahal pemain punya COUNTER CALL / ACTI yang bisa dipakai,
+  muncul pesan dan tombol "Counter prompts" berkedip (online dan lawan bot).
+- Tombol **PASS** di window Counter mengabaikan ketukan dalam 0,6 detik pertama sesudah window terbuka (ghost touch / tombol
+  bulat HP yang berganti fungsi di tempat yang sama).
+- `sim/` o2.73 (`online/site-sim.js`), `SIM_URL ?v=o2.73`, `sim-host.js?v=7.90-sim73`, versi 7.90. Patch notes o2.73.
+
+### v7.89 — Battle Sim o2.72: Red Goblin Lv tercetak, Venom 2099 selalu terpicu, nama kartu di log bisa diketuk — 2 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
+
+Keputusan pemilik atas laporan #113–#116 (riwayat simulator #174). **Mesin berubah (0.14.15): server Battle Sim perlu
+di-deploy** (staging dulu, lalu produksi saat 0 permainan; lihat `mhr-simulator\online\BACA-SAYA.md`).
+- **#113 (RS-088):** 「Spider-Archenemy」Red Goblin menghitung X dari Lv **tercetak** kedua kartu yang di-prune
+  (「Cold Shadow」New Black Panther di BASE tetap Lv3). Target lawan tetap memakai Lv saat ini.
+- **#115:** 「Spider-Archenemy」Venom 2099 terpicu lagi saat aura Power- lawan kembali berlaku (mis. 「Ancestral Plane」New
+  Black Panther Retreat lalu kembali lewat 「Turn The Tide」). Dulu pengurangan kedua dianggap "tidak berubah".
+- **#114 (RS-089):** aturan Phage dicatat di Rules (butuh area BATTLE kosong; CALL ke BASE). Mesin tidak berubah.
+- **#116:** nama kartu di Play-by-play bisa diketuk → detail kartu cetakan (gambar, Lv/R/Power tercetak, trait, teks efek).
+- Log lama tetap diputar dengan aturan lama (`st.lg1415`). Patch notes o2.72 di tab Updates.
+- `sim/` disalin dengan `online/site-sim.js` (semua skrip `?v=o2.72`), `SIM_URL ?v=o2.72`, `sim-host.js?v=7.89-sim72`, versi 7.89.
+
 ### v7.88 — Form laporan Battle Sim: link replay / kode log di pesan tidak lagi terpotong — 2 Desember 2026 *(`sim/sim-report.js`, `sim-host.js`, `index.html`)*
 
 Laporan #113: pemain menempel link replay (±11.000 karakter) di pesan, lalu terpotong di batas pesan 4.000 karakter

@@ -29,7 +29,7 @@
 (function (root) {
   'use strict';
 
-  const VERSION = '0.14.14';   // o2.70 (keputusan pemilik 30 Nov 2026, laporan #110): efek yang memeriksa Lv kartu yang keluar dari FIELD / kalah bertarung memakai Lv tercetak, modifikasi Lv di FIELD tidak dihitung (RS-087) · o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
+  const VERSION = '0.14.15';   // o2.72 (keputusan pemilik 2 Des 2026): Red Goblin menghitung Lv tercetak kartu yang di-prune (RS-088, laporan #113); Venom 2099 terpicu lagi saat aura Power- lawan kembali sesudah Retreat (laporan #115) · o2.70 (keputusan pemilik 30 Nov 2026, laporan #110): efek yang memeriksa Lv kartu yang keluar dari FIELD / kalah bertarung memakai Lv tercetak, modifikasi Lv di FIELD tidak dihitung (RS-087) · o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
   const SLOTS = ['F', 'W1', 'W2', 'B'];
   const SLOT_NAME = { F: 'FRONT', W1: 'WING 1', W2: 'WING 2', B: 'BACK', BASE: 'BASE' };
   // Posisi pada garis serangan (303.2.a.4.3.1.1): BACK sendiri = 0, WING = 1,
@@ -1117,11 +1117,13 @@
   }
   // Pemeriksaan otomatis setelah setiap perubahan: Power 0 karena efek → Retreat (301.16.a.1),
   // kartu terpasang yang induknya bukan karakter lagi → RETREAT (301.25.l), event R/Power naik.
-  function settle(st) {
-    if (st.vanilla) { checkWin(st); return; }
-    stampZones(st); stampAutos(st); pruneMods(st);
-    // RS-001 (BP01-063 Time Abduction): Power "berkurang" = total pengurangan ± yang berlaku bertambah (efek sekali, aura
-    // yang baru berlaku, masuk FIELD di bawah aura), termasuk yang membuat Karakter retreat. Buff yang berakhir tidak dihitung.
+  // RS-001 (BP01-063 Time Abduction): Power "berkurang" = total pengurangan ± yang berlaku bertambah (efek sekali, aura
+  // yang baru berlaku, masuk FIELD di bawah aura), termasuk yang membuat Karakter retreat. Buff yang berakhir tidak dihitung.
+  // o2.72 (laporan #115, keputusan pemilik 2 Des 2026): dipanggil lagi sesudah Retreat karena Power 0 di settle(). Dulu catatan
+  // hanya dibuat di awal settle(): bila Karakter lawan yang memberi aura Power- Retreat lalu kembali (mis. 「Ancestral Plane」New
+  // Black Panther → Venom 2099 → Retreat → 「Turn The Tide」), pengurangan kedua dianggap "tidak berubah" dan Venom 2099 tidak
+  // terpicu lagi. Log < 0.14.15 memakai cara lama (st.lg1415).
+  function negCheck(st) {
     const neg = {}, negO = {};
     const srcCtrl = e => { const L = locate(st, e.src); return L ? L.p : st.inst[e.src].owner; };
     for (let p = 0; p < 2; p++) charsOnField(st, p).forEach(i => {
@@ -1134,6 +1136,11 @@
       if ((o === undefined && neg[i] < 0) || (o !== undefined && neg[i] < o)) emit(st, { k: 'STAT_DOWN', c: i, p, stat: 'p', byOpp });
     });
     st.negSnap = neg; st.negOSnap = negO;
+  }
+  function settle(st) {
+    if (st.vanilla) { checkWin(st); return; }
+    stampZones(st); stampAutos(st); pruneMods(st);
+    negCheck(st);
     for (let guard = 0; guard < 20; guard++) {
       let changed = false;
       for (let p = 0; p < 2; p++) {
@@ -1148,6 +1155,7 @@
         });
       }
       if (!changed) break;
+      if (!st.lg1415) negCheck(st);   // o2.72 (laporan #115): Retreat karena Power 0 bisa mengakhiri aura → catat sebelum lanjut
     }
     // event STAT_UP untuk karakter yang R/Power-nya naik sejak pemeriksaan terakhir
     const snap = {};
@@ -2679,6 +2687,7 @@
     if (o.e && verLt(o.e, '0.14.8')) { st.engine = o.e; st.lg148 = true; }
     if (o.e && o.e === '0.14.9') { st.engine = o.e; st.rs082 = true; }           // o2.62: RS-082 (dicabut o2.63) hanya untuk log 0.14.9
     if (o.e && verLt(o.e, '0.14.10')) { st.engine = o.e; st.lg1410 = true; }
+    if (o.e && verLt(o.e, '0.14.15')) { st.engine = o.e; st.lg1415 = true; }      // o2.72: Red Goblin X = Lv di FIELD; Power-berkurang hanya dicatat di awal settle (laporan #113/#115)
     if (o.e && verLt(o.e, '0.14.14')) { st.engine = o.e; st.lg1414 = true; }      // o2.70: Lv kartu yang keluar FIELD / kalah = Lv di FIELD (aturan lama, RS-087)
     if (o.e && verLt(o.e, '0.14.13')) { st.engine = o.e; st.lg1413 = true; }      // o2.68: Phage sendiri kebal Lv1, Pym Arrow terpicu oleh kartu yang dipasang (aturan lama)
     if (o.e && verLt(o.e, '0.14.12')) { st.engine = o.e; st.lg1412 = true; }      // o2.67: SD03-001 / SP01-003 bertanya seperti dulu

@@ -178,13 +178,17 @@
         run: A => {
           // o2.59 (laporan #84): teks pilihan menyebut Lv lawan di BATTLE, supaya jelas X mana yang punya target.
           const lvs = oppBattle(A).map(i => A.lv(i)).sort((a, b) => a - b);
+          // o2.72 (laporan #113, keputusan pemilik 2 Des 2026, RS-088): X = Lv TERCETAK dari kedua kartu yang di-prune; modifikasi
+          // Lv di FIELD (mis. 「Cold Shadow」New Black Panther Lv+1 di BASE) tidak dihitung. Kartu tertutup = Lv1. Lv target
+          // lawan tetap Lv saat ini. Log < 0.14.15 memakai Lv di FIELD (st.lg1415).
+          const plv = i => A.st.lg1415 ? A.lv(i) : A.isFd(i) ? 1 : A.origLv(i);
           // o2.61 (laporan #91): sesuai RS-076 Red Goblin tetap boleh Prune walau tidak ada target, tapi pertanyaannya kini menyebut
           // kartu mana yang memberi target — atau memperingatkan bahwa tidak ada pilihan yang memberi target.
-          const cand = fieldAll(A, A.p).filter(i => i !== A.self), good = cand.filter(i => oppBattle(A).some(t => A.lv(t) === A.lv(A.self) + A.lv(i)));
-          const gNames = [...new Set(good.map(i => A.name(i) + ' (Lv' + A.lv(i) + ')'))];
-          const o = A.ask('o', { text: 'Choose 1 other Character or attached card on your field to Prune. X = ' + A.lv(A.self) + ' + its Lv; opponent Characters in BATTLE have Lv ' + (lvs.length ? lvs.join(', ') : '— (none)') + '. ' +
+          const cand = fieldAll(A, A.p).filter(i => i !== A.self), good = cand.filter(i => oppBattle(A).some(t => A.lv(t) === plv(A.self) + plv(i)));
+          const gNames = [...new Set(good.map(i => A.name(i) + ' (Lv' + plv(i) + ')'))];
+          const o = A.ask('o', { text: 'Choose 1 other Character or attached card on your field to Prune. X = ' + plv(A.self) + ' + its printed Lv; opponent Characters in BATTLE have Lv ' + (lvs.length ? lvs.join(', ') : '— (none)') + '. ' +
             (gNames.length ? 'Gives a target: ' + gNames.join(', ') + '.' : '⚠ None of these gives a target: Red Goblin and the chosen card would be pruned for nothing (you can still Cancel effect).'), from: cand, prefer: 'low' });
-          const X = A.lv(A.self) + A.lv(o[0]);
+          const X = plv(A.self) + plv(o[0]);
           const t = A.ask('t', { text: "Choose 1 of your opponent's Characters with Lv" + X + ' in BATTLE to Prune', from: oppBattle(A).filter(i => A.lv(i) === X), prefer: 'high' });
           // Kalau kartu lain itu induk Red Goblin (Red Goblin terpasang), Red Goblin di-prune dulu supaya tidak ikut ke VOID.
           const first = A.host(A.self) === o[0] ? [A.self, o[0]] : [o[0], A.self];

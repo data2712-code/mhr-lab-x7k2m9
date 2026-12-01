@@ -349,7 +349,7 @@
   function step() {
     clearTimeout(ui.botTimer);
     if (net.on) { render(); return; }
-    let guard = 0;
+    let guard = 0, offTip = false;
     while (G && G.prompt && !ui.replay && guard++ < 50) {
       const pr = G.prompt;
       if (pr.type === 'counter' && G.vanilla && !ui.manualCounter && ui.ctrl[pr.p] === 'human') {
@@ -359,6 +359,7 @@
       // informasi yang bocor ke bot). Melawan manusia, window tetap selalu dibuka.
       if (pr.type === 'counter' && !G.vanilla && ui.ctrl[pr.p] === 'human' && ui.ctrl[1 - pr.p] === 'bot' && ui.autoPassBot !== false &&
           (confMode() === 'off' || (confMode() === 'auto' && S.legalActions(G, { limit: 5 }).every(x => x.t === 'pass')))) {
+        if (confMode() === 'off' && !S.legalActions(G, { limit: 5 }).every(x => x.t === 'pass')) offTip = true;
         const p = pr.p; S.apply(G, { t: 'pass' }); ui.hist.push({ p, auto: true }); continue;
       }
       // Jam giliran habis: sisa keputusan pemain giliran pada giliran ini dijalankan dengan aksi bawaan.
@@ -369,6 +370,7 @@
       break;
     }
     render();
+    if (offTip) counterOffTip();
     persist();
     if (G && G.prompt && !ui.replay && ui.ctrl[G.prompt.p] === 'bot') {
       ui.botTimer = setTimeout(() => {
@@ -459,6 +461,15 @@
     tip(on ? 'Hints ON: outcome previews and step-by-step guidance are shown.' : 'Hints OFF: previews and guidance are hidden. Buttons and glowing cards stay.');
     if (G) render();
   }
+  /* o2.73 (laporan #112, 2 Des 2026): pemain online melaporkan Counter "tiba-tiba ter-skip". Log menunjukkan semua window Counter
+     di-pass padahal ada COUNTER CALL yang bisa dipakai — cocok dengan Counter prompts OFF (tombol berputar ON → AUTO → OFF dengan
+     satu ketukan, tersimpan di perangkat). Kini pemain diberi tahu setiap kali Counter di-pass otomatis padahal ada yang bisa
+     dipakai, dan tombol Pass di window Counter mengabaikan ketukan yang terlalu cepat (ghost touch / tombol bergeser). */
+  const PASS_GUARD = 600;
+  function counterOffTip() {
+    tip('Counter auto-passed: Counter prompts are OFF, but you had a COUNTER CALL / ACTI. Tap "Counter prompts" to switch it back ON.');
+    const b = $('btnConf'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
+  }
   function confCycle() {
     if (!G || ui.replay || (!net.on && humans().length !== 1)) return;
     const v = CONF_NEXT[confMode()];
@@ -545,7 +556,9 @@
     const only = L.length > 0 && L.every(x => x && x.a && x.a.t === 'pass');
     if (!(cm === 'off' || (cm === 'auto' && only))) return;
     const k = promptKey();
-    net.autoT = setTimeout(() => { if (net.on && G && !G.result && promptKey() === k && !net.pending && confMode() !== 'on') netAct({ t: 'pass' }); }, 350);
+    net.autoT = setTimeout(() => {
+      if (net.on && G && !G.result && promptKey() === k && !net.pending && confMode() !== 'on' && netAct({ t: 'pass' }) && cm === 'off' && !only && L.length) counterOffTip();
+    }, 350);
   }
   function netError(m) { net.pending = false; ui.msg = String(m || 'Not allowed.'); if (window.MHRSound) MHRSound.play('error'); if (G) render(); }
   function netAct(a) {
@@ -761,6 +774,7 @@
   const narrow = () => innerWidth <= 820;
   function render() {
     if (!G) return;
+    { const pk = promptKey(); if (pk !== ui.pkSeen) { ui.pkSeen = pk; ui.pkAt = Date.now(); } }   // o2.73: waktu prompt muncul (PASS_GUARD)
     // o2.44: lanjutan tombol "Skip" di prompt urutan efek — begitu efek itu menanyakan "pakai?", jawab No.
     if (ui.autoNo != null) {
       const pr = G.prompt, j = ui.autoNo;
@@ -1865,7 +1879,12 @@
       case 'peek': ui.peek = !ui.peek; render(); return;
       case 'cList': ui.cList = !ui.cList; render(); return;
       case 'noAtk': act({ t: 'noAttack', a: ui.atk }); return;
-      case 'pass': act({ t: 'pass' }); return;
+      case 'pass':
+        // o2.73 (laporan #112, ghost touch): ketukan Pass < PASS_GUARD ms sesudah window Counter muncul diabaikan — tombol bulat
+        // PASS di HP berada di tempat yang sama dengan tombol sebelumnya, jadi ketukan yang ditujukan ke langkah lain tidak ikut
+        // melewatkan Counter.
+        if (G && G.prompt && G.prompt.type === 'counter' && Date.now() - (ui.pkAt || 0) < PASS_GUARD) return;
+        act({ t: 'pass' }); return;
       case 'mullDone': act({ t: 'mulligan', cards: ui.mullSel.slice() }); return;
       case 'discDone': act({ t: 'discard', cards: ui.discSel.slice() }); return;
     }
@@ -2190,6 +2209,34 @@
     return txt.startsWith(me) ? 'me' : txt.startsWith(op) ? 'op' : '';
   }
   const NAME_RE = /「[^」]+」[A-Z][\w'’.\-]*(?: [A-Z][\w'’.\-]*)*/g;
+  /* o2.72 (laporan #116, permintaan pemilik 2 Des 2026): nama kartu di Play-by-play bisa diketuk untuk melihat kartunya (teks efek),
+     juga bila kartu itu sudah kembali ke HAND / Deck. Yang tampil = kartu cetakan (gambar, Lv/R/Power tercetak, trait, teks),
+     bukan keadaan di meja, jadi tidak membuka info tersembunyi. Nama dicocokkan dengan kartu di kedua deck pertandingan ini. */
+  // Pola dibangun dari nama lengkap kartu di pertandingan ini (yang terpanjang dulu), jadi nama berhuruf kecil ("Kraven the
+  // Hunter") dan nama yang diikuti titik / kata kerja ("…Falcon Retreats") tetap cocok persis. Nama lain tetap disorot emas.
+  const LOG_NAMES = new WeakMap();
+  function logNames() {
+    let L = LOG_NAMES.get(G);
+    if (!L) {
+      const map = new Map();
+      for (const i in G.inst) { const no = G.inst[i].no, c = S.card(no); if (c && !map.has(esc(S.nameEn(c)))) map.set(esc(S.nameEn(c)), no); }
+      const alt = [...map.keys()].sort((a, b) => b.length - a.length).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      L = { map, re: new RegExp((alt.length ? '(' + alt.join('|') + ')|' : '') + NAME_RE.source, 'g') };
+      LOG_NAMES.set(G, L);
+    }
+    return L;
+  }
+  function logNamesHTML(t) {
+    const L = logNames();
+    return t.replace(L.re, (m, g) => g && L.map.has(g) ? '<span class="q ql" data-cn="' + esc(L.map.get(g)) + '" role="button" tabindex="0" title="Show card">' + g + '</span>' : '<span class="q">' + m + '</span>');
+  }
+  function cardNoHTML(no) {
+    const c = S.card(no); if (!c) return '';
+    return '<div class="cardinfo"><div class="big"><div class="card" style="cursor:default" title="' + esc(S.nameEn(c)) + '"><div class="ph">' + esc(S.nameEn(c)) + '</div>' + imgTag(no, null) +
+      '<div class="cbar" style="background:' + (COLOR[c.c] || '#888') + '"></div></div></div><div><div class="nm">' + esc(S.nameEn(c)) + '</div><div class="small muted">' + esc(c.no) + ' · printed card</div>' +
+      '<div class="small" style="margin-top:4px">Lv <b>' + c.l + '</b> · R <b>' + c.r + '</b> · Power <b>' + c.p + '</b></div><div class="small muted">' + esc(c.f || '') + '</div></div></div>' +
+      '<div class="eff">' + esc(cardText(c)) + (c.fan === 2 ? '<br>⚠ This English text is a fan translation of the Chinese text (no official English text yet).' : '') + '</div>';
+  }
   function renderLog(v) {
     const lg = S.logFor(G, v === null ? -1 : v), f = ui.logF, fresh = ui.logPrevN;
     ui.logPrevN = logEnd();
@@ -2214,7 +2261,7 @@
     $('log').innerHTML = lg.filter(keep).slice(-250).map(e => {
       const pcls = povCls(e.txt), isNew = e.n >= seen && !TL_SKIP.includes(e.k);
       const lab = TL_SKIP.includes(e.k) || e.k === 'turn' ? '' : '<i class="lk">' + (TL_LABEL[e.k] || String(e.k).toUpperCase()) + (isNew ? '<em>NEW</em>' : '') + '</i>';
-      return '<div class="k-' + e.k + ' ' + pcls + (isNew ? ' nw' : '') + (e.n >= fresh && fresh > 0 ? ' fresh' : '') + '">' + lab + esc(e.txt).replace(NAME_RE, m => '<span class="q">' + m + '</span>') + '</div>';
+      return '<div class="k-' + e.k + ' ' + pcls + (isNew ? ' nw' : '') + (e.n >= fresh && fresh > 0 ? ' fresh' : '') + '">' + lab + logNamesHTML(esc(e.txt)) + '</div>';
     }).join('');
     lg0.scrollTop = stick ? lg0.scrollHeight : top0;
     ui.logHid = !lg0.clientHeight;                     // lembar Log di HP tertutup: saat dibuka lagi mulai dari kejadian terbaru
@@ -2520,10 +2567,11 @@
   const CARD_SEL = '#board .card[data-iid],#handRow .card[data-iid],.plate .card[data-iid],#baseRow .card[data-iid]';
   // o2.37 (feedback pemain): kartu di RETREAT / VOID bisa diketuk untuk melihat detailnya (lapisan di atas jendela tumpukan)
   document.addEventListener('click', e => {
-    const z = e.target.closest('[data-zoom]'); if (!z || !G || !G.inst[z.dataset.zoom]) return;
+    const n = e.target.closest('[data-cn]'), z = n ? null : e.target.closest('[data-zoom]');
+    if (n ? !S.card(n.dataset.cn) : (!z || !G || !G.inst[z.dataset.zoom])) return;
     e.stopPropagation();
     const el = document.createElement('div'); el.className = 'czoom';
-    el.innerHTML = '<div class="czin">' + infoHTML(z.dataset.zoom, false) + '<div class="row"><button class="pri" data-czclose>Close</button></div></div>';
+    el.innerHTML = '<div class="czin">' + (n ? cardNoHTML(n.dataset.cn) : infoHTML(z.dataset.zoom, false)) + '<div class="row"><button class="pri" data-czclose>Close</button></div></div>';
     el.addEventListener('click', ev => { if (ev.target === el || ev.target.closest('[data-czclose]')) el.remove(); });
     document.body.appendChild(el);
     if (window.MHRSimI18N) window.MHRSimI18N.apply();

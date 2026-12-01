@@ -274,7 +274,8 @@
     ['Counter prompts', 'Tanya Counter'],
     ['Counter prompts ON: you are always asked in the Counter Step and Counter Phase.', 'Tanya Counter ON: Anda selalu ditanya di Counter Step dan Counter Phase.'],
     ['Counter prompts AUTO: you pass automatically when you have no COUNTER CALL or ACTI to use.', 'Tanya Counter AUTO: Pass otomatis bila Anda tidak punya COUNTER CALL atau ACTI yang bisa dipakai.'],
-    ['Counter prompts OFF: you always pass automatically. Switch back to ON or AUTO to answer attacks.', 'Tanya Counter OFF: Anda selalu Pass otomatis. Kembalikan ke ON atau AUTO untuk menanggapi serangan.']
+    ['Counter prompts OFF: you always pass automatically. Switch back to ON or AUTO to answer attacks.', 'Tanya Counter OFF: Anda selalu Pass otomatis. Kembalikan ke ON atau AUTO untuk menanggapi serangan.'],
+    ['Counter auto-passed: Counter prompts are OFF, but you had a COUNTER CALL / ACTI. Tap "Counter prompts" to switch it back ON.', 'Counter di-Pass otomatis: Tanya Counter sedang OFF, padahal Anda punya COUNTER CALL / ACTI. Ketuk "Counter prompts" untuk mengembalikannya ke ON.']
   ].forEach(([en, id]) => EXACT.set(en, id));
   const RULES = [
     [/^Unfinished game$/, 'Permainan belum selesai'],

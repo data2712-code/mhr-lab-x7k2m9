@@ -18,7 +18,7 @@
    =================================================================== */
 (function () {
   'use strict';
-  const SIM_URL = 'sim/index.html?v=o2.71';   // o2.71: hanya sim-report.js (kode log dari pesan laporan)
+  const SIM_URL = 'sim/index.html?v=o2.73';   // o2.73: pemberitahuan Counter di-Pass otomatis + jeda tombol Pass (laporan #112)
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const q = s => document.querySelector(s);
   const admin = () => (typeof isAccountAdmin !== 'undefined' && isAccountAdmin);
