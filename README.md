@@ -137,6 +137,15 @@ Sejak v5.2 data kartu ada di `cards.js`, terpisah dari aplikasi. Untuk menambah 
 ganti `cards.js` saja — `index.html` tidak perlu disentuh. Format tiap entri
 dijelaskan di komentar kepala berkas itu.
 
+**Sejak v7.81 — thumbnail kartu**: setiap kali menambah atau MENGGANTI gambar kartu (`images/`, `images/en/`), jalankan
+dari folder repo, sebelum push:
+
+    powershell -ExecutionPolicy Bypass -File tools\make_thumbs.ps1
+
+Skrip membuat versi kecil 240 px di `images/t/` dan `images/en/t/` (hanya yang baru / berubah). Kalau lupa, situs tetap
+tampil benar (otomatis memakai gambar penuh) — hanya tidak hemat. Gambar yang diganti tetap perlu `CACHE_VERSION` di
+`sw.js` dinaikkan seperti biasa.
+
 ### Dukungan sukarela (halaman "Dukung Kami" di dalam app)
 
 **Sejak v6.30**, tombol "☕ Dukung" di header/footer TIDAK LAGI mendirect keluar
@@ -572,7 +581,7 @@ di dekat akhir `<footer>` — tidak memengaruhi fungsi apa pun.
 
 Menambah gambar kartu: masuk ke folder `images` dulu, baru Upload files.
 Nama file harus persis nomor kartu, huruf besar (`BP01-004.jpg`) — GitHub Pages
-bersifat case-sensitive.
+bersifat case-sensitive. Lalu jalankan `tools\make_thumbs.ps1` (lihat § Cara menambah set kartu baru).
 
 ## Catatan teknis
 
@@ -603,6 +612,22 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.81 — Thumbnail kartu untuk tampilan kecil — 1 Desember 2026 *(`images/t/`, `images/en/t/`, `tools/make_thumbs.ps1`, `index.html`, `home-ui.js`, `perf-ui.js`)*
+
+Lanjutan optimasi (riwayat simulator #158–#160). Gambar kartu penuh rata-rata ±110 KB (450×620) padahal di banyak tempat
+tampil 24–105 px.
+- **1.125 thumbnail** lebar 240 px, JPEG kualitas 82, rata-rata **±28 KB** (`images/t/` 18 MB, `images/en/t/` 16 MB),
+  dibuat `tools/make_thumbs.ps1` (PowerShell + System.Drawing, tanpa instal apa pun).
+- `artThumb(no, rar)` di `index.html` = `artFile()` dengan folder `t/`. Dipakai di: kartu terkait di lightbox, versi
+  koleksi, daftar cetak proxy, sampul kecil daftar deck, kartu yang kurang / perbandingan, thumbnail Performance, dan
+  semua gambar kartu di Beranda (kipas kartu hero memakai `srcset` 240w/450w supaya layar Retina mendapat gambar penuh).
+- **Tetap gambar penuh**: grid kartu utama (234–348 px), grid koleksi, daftar deck (strip & grid), sampul deck besar,
+  lightbox, semua ekspor canvas/PDF/share.
+- Cadangan: penangan `error` fase capture — thumbnail yang belum ada langsung diganti gambar penuhnya (onerror bawaan
+  tidak ikut jalan untuk kegagalan thumbnail).
+- Cache-buster `home-ui.js?v=7.81`, `perf-ui.js?v=7.81`; versi situs 7.81. `sw.js` tidak berubah (berkas baru di
+  `images/**` otomatis cache-first).
 
 ### v7.80 — Halaman lebih ringan: logo header kecil, html2canvas saat dibutuhkan, cache papan Ranked — 1 Desember 2026 *(`icons/logo-header-sm.png`, `index.html`, `home-ui.js`)*
 

@@ -103,7 +103,7 @@
     const st = deckStats(deck); const cover = previewCards(deck, 1)[0] || null;
     return { cols:st.warna, cover: cover ? cover.no : '', tot:st.tot };
   }
-  const thumb = (no, cls) => no ? `<img class="${cls||'pf-th'}" alt="" loading="lazy" data-ext="0" src="${artFile(no)}" onerror="imgFallback(this,'${E(no)}')">` : `<span class="${cls||'pf-th'} pf-th-x">?</span>`;
+  const thumb = (no, cls) => no ? `<img class="${cls||'pf-th'}" alt="" loading="lazy" data-ext="0" src="${(typeof artThumb === 'function' ? artThumb : artFile)(no)}" onerror="imgFallback(this,'${E(no)}')">` : `<span class="${cls||'pf-th'} pf-th-x">?</span>`;
   const archById = id => (S.arch || []).find(a=>a.id === id) || null;
   /* kunci & tampilan deck sendiri / deck lawan */
   const myKey = l => l.deck_id || ('n:' + (l.deck_name || '').toLowerCase());

@@ -115,7 +115,7 @@
     const d = ev.top[0];
     const r = typeof decodeDeck === 'function' ? decodeDeck(d.cd) : null;
     const strip = (r && typeof previewCards === 'function') ? previewCards(r.deck, 4).map(c=>
-      `<img src="${E(artFile(c.no))}" alt="" loading="lazy">`).join('') : '';
+      `<img src="${E(artThumb(c.no))}" alt="" loading="lazy">`).join('') : '';
     return `<section class="hm-box">
       <div class="hm-box-h"><h3>🥇 Latest tournament champion</h3></div>
       <div class="hm-champ">
@@ -137,7 +137,7 @@
         const cards = DB.filter(d=>d.no.startsWith(s.kode)); if(!cards.length) return '';
         const c = cards.slice().sort((a,b)=>b.l-a.l)[0];
         return `<a class="hm-ser" href="#set/${E(s.kode)}">
-          <img src="${E(artFile(c.no))}" alt="" loading="lazy">
+          <img src="${E(artThumb(c.no))}" alt="" loading="lazy">
           <span><b>${E(s.kode)}</b><i>${E(s.nama||s.tipe||'')} · ${cards.length} cards${typeof setBelumRilis==='function' && setBelumRilis(s.kode) ? ' · pre-release' : ''}</i></span>
         </a>`; }).join('')}</div>
     </section>`;
@@ -168,7 +168,7 @@
     const cards = list.map(d=>{
       const r = decodeDeck(d.deck_code); if(!r) return '';
       const s = deckStats(r.deck);
-      const strip = previewCards(r.deck, 3).map(c=>`<img src="${E(artFile(c.no))}" alt="" loading="lazy">`).join('');
+      const strip = previewCards(r.deck, 3).map(c=>`<img src="${E(artThumb(c.no))}" alt="" loading="lazy">`).join('');
       const bar = Object.entries(s.col).map(([c,n])=>`<i style="width:${n/s.tot*100}%;background:${HEXC[c]||'#888'}"></i>`).join('');
       return `<a class="hm-deck" href="#d=${encodeURIComponent(d.deck_code)}">
         <div class="hm-strip">${strip}</div>
@@ -359,14 +359,17 @@
   const nDecks = () => (typeof DECK_KOMUNITAS !== 'undefined') ? DECK_KOMUNITAS.length : 0;
   const nSets = () => Array.isArray(window.SETS) ? window.SETS.filter(s=>s.status!=='spoiler').length : 0;
   /* gambar kartu: rarity diminta kalau ada (mis. SEC), kalau tidak cetakan dasar */
-  function cardImg(no, rar){
+  /* v7.81 — thumbnail 240 px; kipas kartu di hero (170 px di layar lebar, 96 px di <=920 px) memakai srcset supaya
+     layar besar / Retina tetap mendapat gambar penuh. */
+  function cardImg(no, rar, fan){
     if(typeof DB === 'undefined') return '';
     const c = DB.find(d=>d.no===no); if(!c) return '';
     const r = rar && c.ra.includes(rar) ? rar : c.ra[0];
-    return `<img src="${E(artFile(no, r))}" alt="" loading="lazy" onerror="imgFallback(this,'${E(no)}')">`;
+    const set = fan ? ` srcset="${E(artThumb(no, r))} 240w, ${E(artFile(no, r))} 450w" sizes="(max-width:920px) 96px, 170px"` : '';
+    return `<img src="${E(artThumb(no, r))}"${set} alt="" loading="lazy" onerror="imgFallback(this,'${E(no)}')">`;
   }
   const HERO_CARDS = [['SD06-001','SEC'],['SD02-001','SEC'],['SD05-001','SEC'],['BP01-001','SEC']];
-  const heroFan = () => `<div class="nh-fan" aria-hidden="true">${HERO_CARDS.map(([n,r])=>cardImg(n,r)).join('')}</div>`;
+  const heroFan = () => `<div class="nh-fan" aria-hidden="true">${HERO_CARDS.map(([n,r])=>cardImg(n,r,true)).join('')}</div>`;
 
   function heroHTML(){
     return `<section class="nh-hero nh-hero2">

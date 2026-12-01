@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ===================================================================
-     MHR DECK LAB  ·  versi 7.80  ·  1 Desember 2026
+     MHR DECK LAB  ·  versi 7.81  ·  1 Desember 2026
      Marvel Hero Rush TCG Deck Builder — fan-made, versi Indonesia
      Live: https://mhrdecklab.com/ (URL lama data2712-code.github.io tetap jalan, redirect otomatis)
      Riwayat update lengkap: lihat README.md di repository
@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="7.80">
+<meta name="version" content="7.81">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -3758,7 +3758,7 @@
 <script src="news.js?v=7.08"></script>
 <script src="news-ui.js?v=7.02"></script>
 <!-- v6.63 — halaman Beranda (#beranda). v7.17: teks My Lab. v7.16: home baru (perkenalan fitur, Welcome back untuk akun login) -->
-<script src="home-ui.js?v=7.80"></script>
+<script src="home-ui.js?v=7.81"></script>
 <!-- v6.64 — halaman Set & Spoiler (#set, #set/<kode>) -->
 <script src="spoilers.js?v=7.02"></script>
 <script src="set-ui.js?v=7.54-bp02a"></script>
@@ -3774,7 +3774,7 @@
      v7.14 (Tahap 2): tournament runs, import dari Events, share gambar run, grafik tren, detail matchup.
      v7.15 (Tahap 3): data matchup komunitas (opt-in, anonim), detail deck + statistik per versi deck. -->
 <script src="perf.js?v=7.34"></script>
-<script src="perf-ui.js?v=7.44"></script>
+<script src="perf-ui.js?v=7.81"></script>
 <script src="rules-faq.js?v=7.68"></script>   <!-- v7.63 — TD-13…19 (PB02) + catatan Vigil of Love; v7.56 — TD-12; v7.24 — Rules FAQ & Errata (window.MHRRules); v7.26 — FAQ versi Bahasa Indonesia; v7.27 — Copy link ke halaman statis faq/ & errata/; v7.28 — TD-11 -->
 <script src="sim-host.js?v=7.76-sim70"></script>   <!-- v7.29 — Battle Sim (menu: semua akun login sejak beta O3, iframe sim/, jembatan login/deck, laporan) -->
 <script src="sim-meta.js?v=7.76"></script>   <!-- v7.61 — 🎮 Battle Sim stats (Control Tower, super-admin) -->
@@ -3807,7 +3807,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v7.80</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v7.81</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -4270,6 +4270,23 @@ function altArtFile(no, rar){
   const r = (rar && c.ra.includes(rar)) ? rar : artOf(no);   // v7.58 — versi kartu per deck (data-rar)
   return (r === c.ra[0]) ? `${altDir}${no}.jpg` : `${altDir}${no}_${r}.jpg`;
 }
+
+/* v7.81 — thumbnail kartu (lebar 240 px, ±28 KB; gambar penuh ±110 KB) untuk tempat kartu tampil kecil (<= ~115 px):
+   images/t/<berkas> dan images/en/t/<berkas>, dibuat tools/make_thumbs.ps1. Grid kartu utama, grid koleksi, lightbox
+   dan semua ekspor canvas tetap memakai artFile() (gambar penuh). */
+function artThumb(no, rar){ return artFile(no, rar).replace(/^images\/(en\/)?/, (m, en)=>'images/' + (en || '') + 't/'); }
+/* Thumbnail belum ada (mis. kartu baru, skrip belum dijalankan) → pakai gambar penuh yang sama dulu. Ditangkap di fase
+   capture supaya onerror bawaan (imgFallback dkk.) tidak ikut jalan untuk kegagalan thumbnail ini. */
+document.addEventListener('error', e=>{
+  const im = e.target;
+  if(!im || im.tagName !== 'IMG' || im.dataset.tfull) return;
+  const s = im.getAttribute('src') || '';
+  if(!/(^|\/)images\/(en\/)?t\//.test(s)) return;
+  im.dataset.tfull = '1';
+  e.stopPropagation();
+  im.removeAttribute('srcset');   // srcset (kipas kartu Beranda) tidak boleh memilih thumbnail lagi
+  im.src =s.replace(/(^|\/)images\/(en\/)?t\//, (m, a, en)=>a + 'images/' + (en || ''));
+}, true);
 
 function imgFallback(img,no){
   const exts=['jpg','png','webp'];
@@ -6835,7 +6852,7 @@ function relatedHTML(c){
     <div class="t">${t('lbRelated')}</div>
     <div class="row">${rel.map(d=>`
       <button class="rc" data-zoom="${d.no}" title="${cardName(d)}">
-        <img src="${artFile(d.no)}" alt="" data-ext="0" loading="lazy" decoding="async"
+        <img src="${artThumb(d.no)}" alt="" data-ext="0" loading="lazy" decoding="async"
           onerror="dvImgFallback(this,'${d.no}')">
         <span>${cardName(d)}</span>
       </button>`).join('')}</div>
@@ -9693,7 +9710,7 @@ function collStepHTML(c, r, mini){
   const ctl = `<button class="qbtn" data-coll-dec="${k}"${q<=0?' disabled':''} aria-label="Remove one ${lbl}">−</button>
       <input class="coll-qty-input" type="number" inputmode="numeric" min="0" max="${COLL_MAX}" data-coll-input="${k}" value="${q}" aria-label="${lbl} copies">
       <button class="qbtn" data-coll-inc="${k}"${q>=COLL_MAX?' disabled':''} aria-label="Add one ${lbl}">+</button>`;
-  if(mini) return `<div class="coll-vrow"><img alt="" loading="lazy" src="${artFile(c.no, r)}" data-zoom="${c.no}" onerror="this.onerror=null;this.classList.add('failed')"><span title="${escHtml(rarTitle(r, c))}">${lbl}</span>${ctl}</div>`;
+  if(mini) return `<div class="coll-vrow"><img alt="" loading="lazy" src="${artThumb(c.no, r)}" data-zoom="${c.no}" onerror="this.onerror=null;this.classList.add('failed')"><span title="${escHtml(rarTitle(r, c))}">${lbl}</span>${ctl}</div>`;
   return `<div class="coll-stepper">${c.ra.length > 1 ? `<span class="coll-rl" title="${escHtml(rarTitle(r, c))}">${lbl}</span>` : ''}${ctl}</div>`;
 }
 /* data-zoom di gambar & nama → openLightbox() (sama dengan halaman Kartu). Listener klik
@@ -10593,7 +10610,7 @@ function renderPxList(){
 
   $('#pxList').innerHTML = entries.length ? entries.map(({c,q})=>`
     <div class="px-row">
-      <img alt="" data-ext="0" src="${artFile(c.no)}" loading="lazy"
+      <img alt="" data-ext="0" src="${artThumb(c.no)}" loading="lazy"
            onerror="pxRowImgFallback(this,'${c.no}')">
       <div class="nm"><b>${cardName(c).replace(/</g,'&lt;')}</b>
         <i>${c.no} · ${c.c} · Lv${c.l} · R-${c.r} / ${c.p}</i></div>
@@ -11793,7 +11810,7 @@ window.addEventListener('hashchange', ()=>{
     const acts = `<div class="dk-act"><button type="button" class="btn2 main" data-act="load" title="Open in Deck Builder">Open<span class="dk-ob"> in Builder</span></button>
         <button type="button" class="btn2 dk-more" data-act="menu" aria-label="More actions" aria-expanded="${dk.menu === r.id}">⋯</button></div>`;
     if(dk.view === 'list'){
-      const thumb = x.cover ? `<img class="dk-thumb" data-act="view" alt="" loading="lazy" data-ext="0" src="${artFile(x.cover.no)}" onerror="imgFallback(this,'${x.cover.no}')">` : '<span class="dk-thumb"></span>';
+      const thumb = x.cover ? `<img class="dk-thumb" data-act="view" alt="" loading="lazy" data-ext="0" src="${artThumb(x.cover.no)}" onerror="imgFallback(this,'${x.cover.no}')">` : '<span class="dk-thumb"></span>';
       return `<div class="dk" data-id="${r.id}">${pin}${thumb}<div class="dk-body"><b title="${escHtml(r.name)}">${escHtml(r.name)}${r.is_public ? ' <span title="Public">🌐</span>' : ''}</b>
         <span class="dk-cl">${x.cols.map(c=>`<i style="background:${CMAP[c]}" title="${escHtml(t(c))}"></i>`).join('')}</span>
         <span class="dk-meta">${cnt} · ${dkDate(r.updated_at)}</span>${acts}</div>${dkMenuHTML(x)}</div>`;
@@ -12031,7 +12048,7 @@ document.addEventListener('keydown', e=>{
   const m = $('#mxModal');
   if(m && !m.hidden && $('#lightbox').hidden) mxClose();
 });
-const mxThumb = no => `<img alt="" loading="lazy" data-ext="0" src="${artFile(no)}" onerror="imgFallback(this,'${no}')">`;
+const mxThumb = no => `<img alt="" loading="lazy" data-ext="0" src="${artThumb(no)}" onerror="imgFallback(this,'${no}')">`;
 function salinTeks(teks, btn){
   const ok = ()=>{ if(btn){ const a = btn.textContent; btn.textContent = t('mxCopied'); setTimeout(()=>btn.textContent = a, 1500); } };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(teks).then(ok, ()=>prompt(t('mxCopyManual'), teks));
