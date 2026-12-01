@@ -53,7 +53,55 @@
   const pairLabel = k => k === '?' ? 'Unknown' : k.split('/').map(c=>COL[c] ? COL[c][0] : c).join(' / ');
   const dots = k => '<span class="sm-dots">' + (k === '?' ? '<i></i>' : k.split('/').map(c=>'<i style="background:' + (COL[c] ? COL[c][1] : '#555') + '"></i>').join('')) + '</span>';
 
-  /* ---------------- data ---------------- */
+  /* ---------------- data ----------------
+     v7.84 — dulu setiap buka tab ini mengunduh SEMUA kolom termasuk kode log (±7,4 KB per pertandingan → ±20 MB untuk
+     2.485 pertandingan, ±8 detik, ikut egress Supabase). Pertandingan yang sudah tersimpan tidak pernah berubah, jadi:
+       1. unduh daftar id + winner saja (beberapa byte per pertandingan);
+       2. hasil digest() tiap pertandingan (sudah memuat semua kolom yang dipakai) disimpan di IndexedDB browser ini
+          (kunci = id pertandingan);
+       3. baris lengkap (termasuk log_code) hanya diunduh untuk pertandingan yang belum ada di simpanan (per 100 id,
+          4 permintaan sekaligus).
+     Ukur 1 Des 2026 (2.488 pertandingan): kunjungan pertama ±8 detik / ±19 MB seperti dulu; berikutnya ±0,5 detik.
+     Ubah DIG_V bila isi digest() berubah → simpanan lama diabaikan dan dibuat ulang. Tanpa IndexedDB (mode privat dll.)
+     semuanya tetap jalan seperti dulu (semua baris diunduh tiap kali). */
+  const DIG_V = '1';
+  const IDB_NAME = 'mhr_simmeta', IDB_STORE = 'games';
+  function idbOpen(){
+    return new Promise(res=>{
+      try{
+        const r = indexedDB.open(IDB_NAME, 1);
+        r.onupgradeneeded = ()=>{ const db = r.result; if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE); };
+        r.onsuccess = ()=>res(r.result); r.onerror = ()=>res(null); r.onblocked = ()=>res(null);
+      }catch(e){ res(null); }
+    });
+  }
+  function idbAll(db){
+    return new Promise(res=>{
+      try{
+        const out = {}, rq = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).openCursor();
+        rq.onsuccess = ()=>{ const cur = rq.result; if(cur){ out[cur.key] = cur.value; cur.continue(); } else res(out); };
+        rq.onerror = ()=>res({});
+      }catch(e){ res({}); }
+    });
+  }
+  function idbPut(db, items){
+    return new Promise(res=>{
+      try{
+        const tx = db.transaction(IDB_STORE, 'readwrite'), st = tx.objectStore(IDB_STORE);
+        items.forEach(([k, v])=>st.put(v, k));
+        tx.oncomplete = ()=>res(true); tx.onerror = ()=>res(false); tx.onabort = ()=>res(false);
+      }catch(e){ res(false); }
+    });
+  }
+  async function fetchRows(c, ids){
+    const out = {}, chunks = [];
+    for(let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
+    for(let i = 0; i < chunks.length; i += 4){
+      const part = await Promise.all(chunks.slice(i, i + 4).map(ch=>c.from('sim_matches').select(COLS).in('id', ch)));
+      part.forEach(r=>{ if(r.error) throw r.error; (r.data || []).forEach(x=>{ out[x.id] = x; }); });
+    }
+    return out;
+  }
   async function load(force){
     if(!force && D.rows && Date.now() - D.at < 5 * 60000) return;
     if(D.loading) return D.loading;
@@ -61,15 +109,30 @@
       D.err = null;
       try{
         const c = client(); if(!c) throw new Error('Not connected.');
-        const rows = [];
+        const rows = [];                       // hanya id + winner, urut terbaru dulu
         for(let from = 0; from < 50000; from += 1000){
-          const r = await c.from('sim_matches').select(COLS).order('ended_at', { ascending:false }).range(from, from + 999);
+          const r = await c.from('sim_matches').select('id,winner').order('ended_at', { ascending:false }).range(from, from + 999);
           if(r.error) throw r.error;
           rows.push(...(r.data || []));
           if(!r.data || r.data.length < 1000) break;
         }
         await loadSim();
-        D.rows = rows; D.games = rows.map(digest).filter(Boolean); D.at = Date.now();
+        const db = await idbOpen(), cache = db ? await idbAll(db) : {};
+        const hit = id => cache[id] && cache[id].v === DIG_V && cache[id].g;
+        const need = rows.filter(r=>r.winner != null && !hit(r.id)).map(r=>r.id);   // winner null → digest() melewatinya
+        const full = need.length ? await fetchRows(c, need) : {};
+        const fresh = [];
+        const games = rows.map(r=>{
+          if(hit(r.id)) return cache[r.id].g;
+          if(!full[r.id]) return null;
+          const g = digest(full[r.id]);
+          if(g && D.S && full[r.id].log_code) fresh.push([r.id, { v:DIG_V, g }]);   // hanya hasil lengkap yang disimpan
+          return g;
+        }).filter(Boolean);
+        if(db && fresh.length) await idbPut(db, fresh);
+        if(db) try{ db.close(); }catch(e){}
+        D.rows = rows; D.games = games; D.at = Date.now();
+        D.src = { cached: rows.length - need.length, fetched: need.length, idb: !!db };
       }catch(e){ D.err = e; }
       finally{ D.loading = null; }
     })();
@@ -198,7 +261,7 @@
       <select data-smf="per">${[['7','Last 7 days'],['14','Last 14 days'],['30','Last 30 days'],['90','Last 90 days'],['all','All time']].map(([v, l])=>`<option value="${v}"${F.per === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <select data-smf="mode">${[['all','All online modes'],['queue','Find a match only'],['room','Private rooms only']].map(([v, l])=>`<option value="${v}"${F.mode === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <button type="button" data-sm="reload">↻ Reload</button><button type="button" data-sm="csv">⬇ CSV (per game)</button>
-      <span class="ct-mut">${G.length} match(es) · ${(D.games || []).length} in total · loaded ${new Date(D.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</span></div>`;
+      <span class="ct-mut">${G.length} match(es) · ${(D.games || []).length} in total · loaded ${new Date(D.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}${D.src ? (D.src.idb ? ` · ${D.src.fetched} downloaded, ${D.src.cached} from this browser` : ' · browser cache unavailable') : ''}</span></div>`;
     if(D.simErr) h += '<p class="ct-mut">⚠ The simulator engine could not be loaded, so decks, colours and cards are missing.</p>';
     if(!G.length){ el.innerHTML = h + '<p class="ct-mut">No matches in this period.</p>'; return; }
     h += secSummary(G, R);

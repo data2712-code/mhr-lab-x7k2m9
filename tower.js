@@ -46,7 +46,7 @@
 
   /* v7.82 — tower.js sendiri dimuat admin-roles.js hanya untuk super-admin; sim-meta.js (±38 KB) baru dimuat saat
      tab 🎮 Battle Sim stats dibuka. Cache-buster sim-meta.js ada di sini. */
-  const SIMMETA_SRC = 'sim-meta.js?v=7.82';
+  const SIMMETA_SRC = 'sim-meta.js?v=7.84';
   let simMetaP = null;
   function loadSimMeta(){
     if(window.MHRSimMeta) return Promise.resolve(true);

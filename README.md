@@ -613,6 +613,17 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v7.84 — Battle Sim stats: simpanan browser, tidak lagi mengunduh semua log tiap kali — 1 Desember 2026 *(`sim-meta.js`, `tower.js`, `admin-roles.js`, `index.html`)*
+
+Riwayat simulator #166. Tab 🗼 Control Tower → 🎮 Battle Sim stats dulu mengunduh semua baris `sim_matches`
+TERMASUK kode log setiap kali dibuka (2.488 pertandingan ≈ 19 MB, ±8 detik, ikut egress Supabase).
+- `sim-meta.js`: hasil olahan tiap pertandingan disimpan di **IndexedDB** browser (`mhr_simmeta` / `games`, kunci = id
+  pertandingan; ±4 KB per pertandingan). Tiap buka: unduh daftar `id,winner` saja, lalu baris lengkap + log hanya untuk
+  pertandingan baru (per 100 id, 4 permintaan sekaligus). Kunjungan pertama di browser baru tetap ±8 detik; berikutnya
+  ±0,5 detik + pertandingan baru. Baris info menampilkan "N downloaded, M from this browser".
+- Isi `digest()` diubah → naikkan `DIG_V` di `sim-meta.js` supaya simpanan lama dibuat ulang.
+- Rantai cache-buster: `SIMMETA_SRC` (tower.js) 7.84 → `TOWER_SRC` (admin-roles.js) 7.84 → `admin-roles.js?v=7.84`.
+
 ### v7.83 — BP02 Doomsday: +2 kartu poster China (Blink, Psylocke), Spider-Man 「Web-Lock」 dinomori ulang ke BP02-014 — 1 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `sw.js`, `index.html`, `sim/index.html`)*
 
 Pemilik (1 Des 2026): "tambahkan update kartu BP02 ke file pdf dan juga database web" (2 poster "BP02 新卡预览" China).
