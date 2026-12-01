@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.77** · 30 November 2026
+**Versi saat ini: v7.78** · 1 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -603,6 +603,20 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.78 — BP02 Doomsday: +2 kartu resmi (Marvel Girl, Heimdall) + 2 Rush Point BP02 — 1 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `cards/`, `sitemap.xml`, `index.html`, `sim/index.html`)*
+
+Pemilik (1 Des 2026): "cek update terbaru BP02 di IG marvelherorush.official lalu tambahkan di file pdf kita dan update juga di database mhrdecklab.com".
+- Sumber: post IG @marvelherorush.official 30 Nov (instagram.com/p/DgY9ujGG73P/, 4 slide), teks & gambar resmi Inggris. PDF spoiler BP02 diperbarui
+  ke versi 1 Des (77 kartu; `MHR_BP02_Doomsday_English (1 Des).pdf` di Downloads).
+- **Baru (teks resmi EN, `fan:1`, teks Indonesia terjemahan penggemar)**: BP02-004 「Phoenix Host」Marvel Girl (GR/MR, Merah) ·
+  BP02-051 「Bifrost Crossing」Heimdall (SR/MR, UNIQUE, Orange). Total BP02 di situs: 68 kartu.
+- **Rush Point BP02 pertama** di `window.RUSH_POINTS`: BP02-119 (SOUL) dan BP02-120 (POWER), masing-masing C + SEC (`images/<no>.jpg` = C,
+  `_SEC` = SEC). Tanpa `id` (belum ada versi Indonesia), jadi labelnya "EN".
+- Gambar: tangkapan post IG → 500×698, watermark SAMPLE tetap. Karakter di `images/` + `images/en/` (versi biasa + MR); Rush Point di `images/`.
+- `cards/` +4 halaman (BP02-004, 051, 119, 120); `sitemap.xml` +4 URL (lastmod 2026-12-01 hanya untuk halaman tersebut + halaman utama).
+- `api/v1` tidak berubah (BP02 masih pre-release). Battle Sim: `sim/index.html` memakai `cards.js?v=7.78-bp02e`; mesin tidak berubah.
+- `cards.js?v=7.78-bp02e`, footer, komentar versi & `<meta name="version">` 7.78.
 
 ### Dokumentasi — penanda versi `index.html` disamakan ke 7.77 — 30 November 2026 *(`index.html`)*
 
