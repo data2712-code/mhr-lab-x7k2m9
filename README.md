@@ -613,6 +613,16 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v7.86 — Request baca Supabase yang identik disatukan — 1 Desember 2026 *(`auth.js`, `index.html`)*
+
+Riwayat simulator #169. Setelah v7.79, request "segarkan akun" turun ±50% tetapi masih ±55% dari semua request
+Supabase. Diukur dengan akun login: satu kali muat Beranda = 24 request, 9 jenis terkirim 2× (status login dicek dua
+kali saat halaman dibuka, lalu tiap bagian ikut memuat ulang).
+- `auth.js`: Supabase client memakai `dedupFetch` (opsi `global.fetch`). GET ke `/rest/v1/` (bukan RPC / auth / storage)
+  yang identik — URL + header Authorization/Range/Prefer/Accept — dan sedang berjalan atau selesai < 2 detik lalu dipakai
+  bersama (tiap pemanggil dapat salinan respons). Request selain GET mengosongkan simpanan; respons gagal tidak disimpan.
+- `auth.js?v=7.86`; versi situs 7.86.
+
 ### v7.85 — Control Tower: alamat tab langsung (#tower/…) jalan lagi + Battle Sim stats kunjungan pertama lebih cepat — 1 Desember 2026 *(`tower.js`, `sim-meta.js`, `admin-roles.js`, `index.html`)*
 
 Hasil uji v7.84 di situs tayang (riwayat simulator #167).

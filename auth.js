@@ -98,7 +98,38 @@
     return;
   }
 
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  /* v7.86 — satukan permintaan BACA yang identik. Saat halaman dibuka, beberapa bagian situs memuat data yang sama
+     hampir bersamaan (status login dicek dua kali: getSession() + event INITIAL_SESSION → profil, admin, super-admin,
+     daftar deck, berita, koleksi … masing-masing terkirim 2×; diukur 1 Des 2026: 24 request per muat Beranda, 9 jenis
+     ganda — riwayat simulator #169). Aturan:
+       - hanya GET ke /rest/v1/ (bukan auth/storage/RPC); kunci = URL + header Authorization/Range/Prefer/Accept;
+       - permintaan yang sedang berjalan atau selesai < 2 detik lalu dipakai bersama (setiap pemanggil dapat salinan);
+       - SETIAP permintaan selain GET (simpan, hapus, RPC) mengosongkan simpanan → tidak ada data basi setelah menulis;
+       - respons gagal (status bukan 2xx) tidak disimpan. */
+  const DEDUP_MS = 2000;
+  const dedup = new Map();      // kunci → { at, p: Promise<Response> }
+  function hdr(h, k){
+    if(!h) return '';
+    if(typeof Headers !== 'undefined' && h instanceof Headers) return h.get(k) || '';
+    if(Array.isArray(h)){ const x = h.find(e => String(e[0]).toLowerCase() === k); return x ? x[1] : ''; }
+    for(const n in h) if(n.toLowerCase() === k) return h[n];
+    return '';
+  }
+  function dedupFetch(input, init){
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    if(method !== 'GET'){ dedup.clear(); return fetch(input, init); }
+    if(url.indexOf('/rest/v1/') < 0 || url.indexOf('/rest/v1/rpc/') >= 0) return fetch(input, init);
+    const h = init && init.headers;
+    const key = url + '|' + hdr(h, 'authorization') + '|' + hdr(h, 'range') + '|' + hdr(h, 'prefer') + '|' + hdr(h, 'accept');
+    const now = Date.now(), hit = dedup.get(key);
+    if(hit && now - hit.at < DEDUP_MS) return hit.p.then(r => r.clone());
+    const p = fetch(input, init).then(r => { if(!r.ok) dedup.delete(key); return r; }, e => { dedup.delete(key); throw e; });
+    dedup.set(key, { at: now, p });
+    if(dedup.size > 200) for(const [k, v] of dedup) if(now - v.at >= DEDUP_MS) dedup.delete(k);
+    return p.then(r => r.clone());
+  }
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: dedupFetch } });
 
   /* daftar listener UI yang mau tahu tiap kali status login berubah
      (dipanggil dengan (session) — null kalau logout) */
