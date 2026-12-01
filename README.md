@@ -627,7 +627,7 @@ Claude tanpa Claude membuka situs.
 - Ubah status massal: **✓ Mark all new as triaged** (semua `new` → `triaged`) dan **✕ Close all open** (semua `new` +
   `triaged` → `closed`). Selalu minta konfirmasi dengan jumlahnya dulu. Hanya laporan yang masuk sampai laporan terbaru
   di daftar yang sedang dibuka; laporan yang masuk sesudahnya tidak ikut. Daftar dimuat ulang sesudahnya.
-- `sim-host.js?v=7.87-sim70` (isi `sim/` tidak berubah); versi situs 7.87.
+- `sim-host.js?v=7.87b-sim70` (7.87b: alamat 7.87-sim70 sempat tersimpan isi lama di cache Cloudflare) (isi `sim/` tidak berubah); versi situs 7.87.
 
 ### v7.86 — Request baca Supabase yang identik disatukan — 1 Desember 2026 *(`auth.js`, `index.html`)*
 
