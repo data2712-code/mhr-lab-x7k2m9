@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.78** · 1 Desember 2026
+**Versi saat ini: v7.83** · 1 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -612,6 +612,33 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.83 — BP02 Doomsday: +2 kartu poster China (Blink, Psylocke), Spider-Man 「Web-Lock」 dinomori ulang ke BP02-014 — 1 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `sw.js`, `index.html`, `sim/index.html`)*
+
+Pemilik (1 Des 2026): "tambahkan update kartu BP02 ke file pdf dan juga database web" (2 poster "BP02 新卡预览" China).
+- **Baru (`fan:2`, terjemahan penggemar ID & EN dari teks China)**: BP02-016 「Tactical Teleport」Blink (SR/MR, Kuning, UNIQUE) ·
+  BP02-078 「Psychic Foresight」Psylocke (GR/MR, Purple). Judul 「」 diterjemahkan sendiri (战术传送, 灵能见切). Total BP02 di situs: 70 kartu.
+- **Dinomori ulang**: 「Web-Lock」Spider-Man (post IG 27 Nov) BP02-016 → **BP02-014**. Nomor di post resmi buram (dulu dibaca 016);
+  poster China jelas menunjukkan BP02-016 = Blink. Gambar Spider-Man disalin ke `images/(en/)(t/)BP02-014.jpg`; `BP02-016.jpg` di keempat
+  folder kini Blink. Deck pra-rilis yang sempat memakai BP02-016 otomatis berisi Blink.
+- Gambar: tangkapan poster (467×652) → 500×698 + thumbnail 240 px (`images/t/`, sesuai v7.81), watermark SAMPLE tetap. Versi MR untuk keduanya.
+- `sw.js` `CACHE_VERSION` **v14 → v15** (gambar BP02-016 ditimpa; `images/**` cache-first).
+- `cards/` +2 halaman (BP02-014, 078) + 1 diperbarui (BP02-016); `sitemap.xml` +2 URL (lastmod 2026-12-01 hanya untuk 3 halaman itu + halaman utama).
+- PDF spoiler BP02 diperbarui (79 kartu; `MHR_BP02_Doomsday_English (1 Des).pdf` di Downloads). `api/v1` tidak berubah (BP02 pre-release).
+- `cards.js?v=7.83-bp02f`, versi situs 7.83.
+
+### v7.82 — Control Tower & Battle Sim stats hanya dimuat untuk super-admin — 1 Desember 2026 *(`admin-roles.js`, `tower.js`, `index.html`)*
+
+Lanjutan optimasi (riwayat simulator #158, #165).
+- `tower.js` (🗼 Control Tower, ±18 KB) dan `sim-meta.js` (🎮 Battle Sim stats, ±38 KB) dihapus dari tag `<script>`
+  `index.html`. `admin-roles.js` memuat `tower.js` hanya bila akun terbukti super-admin; `tower.js` memuat
+  `sim-meta.js` saat tab Battle Sim stats dibuka. Pengunjung biasa tidak mengunduh keduanya.
+- **Cache-buster pindah**: `tower.js` → konstanta `TOWER_SRC` di `admin-roles.js`; `sim-meta.js` → `SIMMETA_SRC` di
+  `tower.js`. Mengubah salah satu berkas itu = naikkan angka di konstanta tersebut (dan `admin-roles.js?v=` di
+  `index.html` bila `TOWER_SRC` berubah).
+- Router `index.html`: `#tower` untuk akun yang sudah dicek dan bukan super-admin → Home (dulu dilakukan `tower.js`).
+  `window.MHRAdminRoles.checked` menandai status sudah dicek.
+- `admin-roles.js?v=7.82`; versi situs 7.82.
 
 ### v7.81 — Thumbnail kartu untuk tampilan kecil — 1 Desember 2026 *(`images/t/`, `images/en/t/`, `tools/make_thumbs.ps1`, `index.html`, `home-ui.js`, `perf-ui.js`)*
 

@@ -26,7 +26,7 @@
    supaya versi baru langsung dipakai tanpa perlu semua tab ditutup dulu.
    =================================================================== */
 
-const CACHE_VERSION = 'v14'; // 30 Nov 2026 — gambar resmi Indonesia images/SD06-018.jpg menimpa gambar China (v13: 17 Nov 2026 — 39 gambar resmi Indonesia SD05/SD06 menimpa images/SD05-*.jpg & SD06-*.jpg (v12: 2 Nov 2026 — gambar images/BP01-043.jpg dilengkapi (errata V.1) (v11: 29 Okt images/SP01-061.jpg & _MR untuk errata V.2; v10: images/en/SP01-026.jpg; v9: v6.92 gambar BP01-061; v8: v6.65 tournaments.js)). Gambar cache-first, jadi wajib naik supaya HP lama ambil ulang
+const CACHE_VERSION = 'v15'; // 1 Des 2026 — images/(en/)(t/)BP02-016.jpg kini Blink, Spider-Man pindah ke BP02-014 (v14: 30 Nov 2026 — gambar resmi Indonesia images/SD06-018.jpg menimpa gambar China; v13: 17 Nov 2026 — 39 gambar resmi Indonesia SD05/SD06 menimpa images/SD05-*.jpg & SD06-*.jpg (v12: 2 Nov 2026 — gambar images/BP01-043.jpg dilengkapi (errata V.1) (v11: 29 Okt images/SP01-061.jpg & _MR untuk errata V.2; v10: images/en/SP01-026.jpg; v9: v6.92 gambar BP01-061; v8: v6.65 tournaments.js)). Gambar cache-first, jadi wajib naik supaya HP lama ambil ulang
 const CACHE_STATIC = `mhr-shell-${CACHE_VERSION}`;
 const CACHE_IMAGES = `mhr-images-${CACHE_VERSION}`;
 
