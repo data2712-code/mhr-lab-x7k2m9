@@ -61,7 +61,8 @@
           (kunci = id pertandingan);
        3. baris lengkap (termasuk log_code) hanya diunduh untuk pertandingan yang belum ada di simpanan (per 100 id,
           4 permintaan sekaligus).
-     Ukur 1 Des 2026 (2.488 pertandingan): kunjungan pertama ±8 detik / ±19 MB seperti dulu; berikutnya ±0,5 detik.
+     Uji 1 Des 2026 (2.491 pertandingan): kunjungan pertama ±8 detik / ±19 MB seperti dulu (v7.85: halaman besar bila
+     > 300 belum tersimpan); berikutnya 0,5 detik, 0 log diunduh.
      Ubah DIG_V bila isi digest() berubah → simpanan lama diabaikan dan dibuat ulang. Tanpa IndexedDB (mode privat dll.)
      semuanya tetap jalan seperti dulu (semua baris diunduh tiap kali). */
   const DIG_V = '1';
@@ -120,7 +121,18 @@
         const db = await idbOpen(), cache = db ? await idbAll(db) : {};
         const hit = id => cache[id] && cache[id].v === DIG_V && cache[id].g;
         const need = rows.filter(r=>r.winner != null && !hit(r.id)).map(r=>r.id);   // winner null → digest() melewatinya
-        const full = need.length ? await fetchRows(c, need) : {};
+        /* v7.85 — banyak yang belum tersimpan (kunjungan pertama, DIG_V baru): halaman besar 1.000 baris jauh lebih cepat
+           daripada batch .in('id') (uji 1 Des: ±8 detik vs ±25 detik untuk 2.491 pertandingan). */
+        let full = {};
+        if(need.length > 300){
+          const want = new Set(need);
+          for(let from = 0; from < 50000; from += 1000){
+            const r = await c.from('sim_matches').select(COLS).order('ended_at', { ascending:false }).range(from, from + 999);
+            if(r.error) throw r.error;
+            (r.data || []).forEach(x=>{ if(want.has(x.id)) full[x.id] = x; });
+            if(!r.data || r.data.length < 1000) break;
+          }
+        } else if(need.length) full = await fetchRows(c, need);
         const fresh = [];
         const games = rows.map(r=>{
           if(hit(r.id)) return cache[r.id].g;

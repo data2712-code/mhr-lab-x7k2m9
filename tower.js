@@ -46,7 +46,7 @@
 
   /* v7.82 — tower.js sendiri dimuat admin-roles.js hanya untuk super-admin; sim-meta.js (±38 KB) baru dimuat saat
      tab 🎮 Battle Sim stats dibuka. Cache-buster sim-meta.js ada di sini. */
-  const SIMMETA_SRC = 'sim-meta.js?v=7.84';
+  const SIMMETA_SRC = 'sim-meta.js?v=7.85';
   let simMetaP = null;
   function loadSimMeta(){
     if(window.MHRSimMeta) return Promise.resolve(true);
@@ -66,7 +66,10 @@
   window.refreshTower = function(){
     checked = true;
     const b = navBtn(); if(b) b.hidden = !isSuper();
-    if(typeof state !== 'undefined' && state.page === 'tower') window.renderTower();
+    /* v7.85 — tower.js dimuat belakangan (v7.82), jadi tab dari alamat (#tower/simmeta) dibaca di sini; dulu router
+       sudah memanggil renderTower(sub) sebelum berkas ini ada dan tab-nya hilang (selalu jatuh ke Overview). */
+    const m = /^#tower\/([a-z]+)/.exec(location.hash || '');
+    if(typeof state !== 'undefined' && state.page === 'tower') window.renderTower(m ? m[1] : undefined);
   };
   /* v7.44 — selain super-admin, Control Tower tidak ada sama sekali: tanpa tombol nav, tanpa isi halaman,
      dan #tower dialihkan ke Home begitu status akun sudah dicek (juga saat logout di halaman ini). */

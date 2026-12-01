@@ -613,6 +613,16 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v7.85 — Control Tower: alamat tab langsung (#tower/…) jalan lagi + Battle Sim stats kunjungan pertama lebih cepat — 1 Desember 2026 *(`tower.js`, `sim-meta.js`, `admin-roles.js`, `index.html`)*
+
+Hasil uji v7.84 di situs tayang (riwayat simulator #167).
+- **Regresi v7.82 diperbaiki**: membuka alamat seperti `#tower/simmeta` selalu jatuh ke tab Overview, karena `tower.js`
+  kini dimuat belakangan dan router sudah lewat. `refreshTower()` sekarang membaca tab dari `location.hash`.
+- `sim-meta.js`: bila > 300 pertandingan belum tersimpan di browser (kunjungan pertama / `DIG_V` baru), baris lengkap
+  diambil dengan halaman 1.000 baris (±8 detik) alih-alih batch per 100 id (±25 detik). Sedikit pertandingan baru tetap
+  lewat batch id.
+- Rantai cache-buster: `SIMMETA_SRC` 7.85 → `TOWER_SRC` 7.85 → `admin-roles.js?v=7.85`; versi situs 7.85.
+
 ### v7.84 — Battle Sim stats: simpanan browser, tidak lagi mengunduh semua log tiap kali — 1 Desember 2026 *(`sim-meta.js`, `tower.js`, `admin-roles.js`, `index.html`)*
 
 Riwayat simulator #166. Tab 🗼 Control Tower → 🎮 Battle Sim stats dulu mengunduh semua baris `sim_matches`
