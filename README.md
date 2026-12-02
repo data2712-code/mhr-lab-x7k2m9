@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.83** · 1 Desember 2026
+**Versi saat ini: v7.91** · 2 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -612,6 +612,18 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.91 — BP02 Doomsday: +2 kartu resmi (Wolverine UR, Storm SR) — 2 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `sw.js`, `index.html`, `sim/index.html`)*
+
+Pemilik (2 Des 2026): "update BP02 di pdf kita dan update juga database di website" (gambar post resmi Inggris).
+- **Baru (teks resmi EN, `fan:1`, teks Indonesia terjemahan penggemar)**: BP02-011 「Berserker Rage」Wolverine (UR/MR, Kuning, ASSAULT) ·
+  BP02-085 「Tempest Surge」Storm (SR/MR, Purple). Total BP02 di situs: 72 kartu.
+- Nomor 085 dulu dipakai Gambit terjemahan penggemar (tersembunyi sejak v7.60). `images/(t/)BP02-085.jpg` dan `cards/BP02-085.html` kini milik
+  Storm, jadi `sw.js` `CACHE_VERSION` **v15 → v16**.
+- Gambar: post resmi (552×772) → 500×698 + thumbnail 240 px, di `images/` dan `images/en/` (versi biasa + MR).
+- `cards/` +1 halaman (BP02-011) + 1 diperbarui (BP02-085); `sitemap.xml` +2 URL (lastmod 2026-12-02).
+- PDF spoiler BP02 diperbarui (81 kartu; `MHR_BP02_Doomsday_English (2 Des).pdf` di Downloads). `api/v1` tidak berubah (BP02 pre-release).
+- `cards.js?v=7.91-bp02g` (juga di `sim/index.html`; mesin Battle Sim tidak berubah), versi situs 7.91.
 
 ### v7.90 — Battle Sim o2.73: Counter tidak lagi ter-skip tanpa sebab — 2 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
 

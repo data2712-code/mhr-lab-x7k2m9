@@ -25,7 +25,9 @@
   const loggedIn = () => (typeof isLoggedIn !== 'undefined' && isLoggedIn);
   const canPlay = () => loggedIn();        // beta O3: semua akun login (server: AUTH = "user"). Uji O2 dulu: admin()
   // sim #82: beta berakhir 18 Nov 2026 (#96: diperpanjang sampai 22 Nov) — sesudahnya tag BETA di tab menu ikut hilang (Battle Sim tetap bisa dimainkan).
-  if (Date.now() > new Date('2026-11-22T23:59:59+07:00').getTime()) {
+  // v7.91 (keputusan pemilik 2 Des 2026, riwayat simulator #176): tag BETA di tab menu TETAP sampai Season 0 berakhir (31 Des 2026).
+  // Catatan: sebelumnya tag tetap tampil karena CSS .sim-beta{display:inline-block} mengalahkan atribut hidden (diperbaiki di index.html).
+  if (Date.now() > new Date('2026-12-31T23:59:59+07:00').getTime()) {
     const hideTag = () => document.querySelectorAll('[data-page="sim"] .sim-beta').forEach(e => { e.hidden = true; });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideTag); else hideTag();
   }
