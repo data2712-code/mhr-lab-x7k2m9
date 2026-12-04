@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mhrdecklab.com/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -931,6 +931,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://mhrdecklab.com/cards/BP02-006.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://mhrdecklab.com/cards/BP02-007.html</loc>
     <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
@@ -961,6 +967,18 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://mhrdecklab.com/cards/BP02-012.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://mhrdecklab.com/cards/BP02-013.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://mhrdecklab.com/cards/BP02-014.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
@@ -974,7 +992,7 @@
   </url>
   <url>
     <loc>https://mhrdecklab.com/cards/BP02-016.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1003,8 +1021,32 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://mhrdecklab.com/cards/BP02-023.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://mhrdecklab.com/cards/BP02-024.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://mhrdecklab.com/cards/BP02-025.html</loc>
     <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://mhrdecklab.com/cards/BP02-026.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://mhrdecklab.com/cards/BP02-027.html</loc>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1071,6 +1113,12 @@
   <url>
     <loc>https://mhrdecklab.com/cards/BP02-040.html</loc>
     <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://mhrdecklab.com/cards/BP02-042.html</loc>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1189,6 +1237,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://mhrdecklab.com/cards/BP02-062.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://mhrdecklab.com/cards/BP02-063.html</loc>
     <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
@@ -1243,6 +1297,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://mhrdecklab.com/cards/BP02-072.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://mhrdecklab.com/cards/BP02-075.html</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
@@ -1262,7 +1322,7 @@
   </url>
   <url>
     <loc>https://mhrdecklab.com/cards/BP02-078.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

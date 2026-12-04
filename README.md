@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.92** · 4 Desember 2026
+**Versi saat ini: v7.93** · 4 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -612,6 +612,20 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.93 — BP02 Doomsday: +10 kartu resmi, Blink & Psylocke jadi teks resmi — 4 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `sw.js`, `index.html`, `sim/index.html`)*
+
+Pemilik (4 Des 2026): "cek IG marvelherorush.official untuk spoiler terbaru BP02, lalu update di file PDF dan update juga database di mhrdecklab.com".
+- **Baru (teks resmi EN, `fan:1`, teks Indonesia terjemahan penggemar)**: BP02-006 「Ability Drain」Sentinels (SR) · 012 「Genesis Awakening」Ultron (UR) ·
+  013 「Ultron Reconstructed」Jocasta (GR) · 023 「Time Traveler」Captain America (GR) · 024 「Boulder Bash」The Thing (GR) · 026 「Flame Burst」Human Torch (SR) ·
+  027 「Multiversal Calculation」Mr.Fantastic (SR) · 062 「Through The Storm」Mighty Thor (R) · 042 「Sniper Beam」Cyclops (UR) · 072 「Hidden Strategist」Professor X (UR).
+  042 dan 072 sebenarnya sudah rilis di post 2 Des tetapi belum masuk situs. Total BP02 di situs: **82 kartu**.
+- **Naik dari `fan:2` ke `fan:1`**: BP02-016 Blink (dulu 「Tactical Teleport」 → resmi 「Tactical Transmission」) dan BP02-078 Psylocke (dulu 「Psychic Foresight」 →
+  resmi 「Psychic Riposte」); teks Inggris resmi, gambar reguler resmi menggantikan gambar China (`images/` dan `images/en/`). Varian `_MR` keduanya masih gambar lama.
+- Varian MR kartu baru **belum ada gambarnya**, jadi `ra` hanya berisi rarity utama (tambahkan `"MR"` + `_MR.jpg` begitu potongan MR tersedia).
+- Gambar: post resmi → 500×698 + thumbnail 240 px di `images/`, `images/en/`, `images/t/`, `images/en/t/`. Karena gambar 016 & 078 ditimpa, `sw.js` `CACHE_VERSION` **v16 → v17**.
+- `cards/` +10 halaman, 2 diperbarui (016, 078); `sitemap.xml` +10 URL (lastmod 2026-12-04). `api/v1` tidak berubah (BP02 pre-release). PDF spoiler BP02 diperbarui (91 kartu).
+- `cards.js?v=7.93-bp02h` (juga di `sim/index.html`; mesin Battle Sim tidak berubah), versi situs 7.93.
 
 ### v7.92 — Battle Sim o2.74: penalti keluar lebih awal, jam lebih ramah, Silk & Echo of Fate (laporan #117–#122) — 4 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; server Battle Sim; SQL v7.92)*
 
