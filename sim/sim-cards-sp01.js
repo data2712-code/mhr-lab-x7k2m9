@@ -1075,7 +1075,9 @@
       }, {
         id: 'void', zone: 'FIELD', optional: true, label: 'Sense of Multiverse (VOID)', text: 'Prune Silk to place that Character from VOID onto your BATTLE?',
         when: (e, self, A) => e.k === 'VOIDED' && e.c !== self && A.owner(e.c) === A.p && isWeb(A, e.c),
-        can: A => { const s = A.slot(A.self); return (weak(A) || !!s) && A.zone(ev(A).c) === 'VOID'; },
+        // o2.74 (laporan #118): Silk harus masih di FIELD untuk di-Prune (biaya); kalau sudah keluar (mis. Silk dipakai untuk Karakter
+        // lain dari Prune yang sama), efek sisanya mati dan tidak ditanyakan lagi. Log < 0.14.16: aturan lama (st.lg1416).
+        can: A => { const s = A.slot(A.self); return (A.st.lg1416 || inField(A, A.self)) && (weak(A) || !!s) && A.zone(ev(A).c) === 'VOID'; },
         run: A => {
           const c = ev(A).c;
           const to = A.pick('to', 'Choose an empty area in your BATTLE', slotOpts(A, battleSpots(A, [A.slot(A.self)])));

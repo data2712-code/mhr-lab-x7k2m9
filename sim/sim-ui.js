@@ -337,8 +337,11 @@
     const p = a.t === 'arm' ? a.p : G.prompt.p, vk = annKey(viewer());
     // o2.35 Learn to Play: pelajaran bisa menahan aksi yang keluar dari jalur (pesan dari pelatih)
     if (ui.lesson && ui.lesson.allow && !auto) { const why = ui.lesson.allow(G, a); if (why) { ui.msg = why; if (window.MHRSound) MHRSound.play('error'); render(); return false; } }
+    // o2.74 (laporan #121): +5 dtk jam giliran untuk tiap jawaban pilihan efek di giliran sendiri (maks. sisa 3:00), sama dengan server.
+    const bonus = !auto && ui.clk && clockActive() && CHOICE_T.includes(a.t) && clockKind(G.prompt) === 'turn' && G.prompt.p === G.tp;
     const r = S.apply(G, a);
     if (!r.ok) { ui.msg = r.err; if (window.MHRSound) MHRSound.play('error'); render(); return false; }
+    if (bonus) ui.clk.turnLeft = Math.max(ui.clk.turnLeft, Math.min(TURN_CAP, ui.clk.turnLeft + CHOICE_BONUS));
     ui.hist.push({ p, auto: !!auto });
     if (!auto) ui.seenN[vk] = logEnd();          // Timeline: kejadian setelah langkah ini ditandai "baru"
     ui.msg = ''; resetSel(); ui.pickClosed = false;
@@ -363,9 +366,13 @@
         const p = pr.p; S.apply(G, { t: 'pass' }); ui.hist.push({ p, auto: true }); continue;
       }
       // Jam giliran habis: sisa keputusan pemain giliran pada giliran ini dijalankan dengan aksi bawaan.
-      if (ui.clk && ui.clk.hurry === G.turn && pr.p === G.tp && ui.ctrl[pr.p] === 'human' && clockKind(pr) === 'turn') {
+      if (ui.clk && ui.clk.hurry === G.turn && pr.p === G.tp && ui.ctrl[pr.p] === 'human' && clockKind(pr) === 'turn' && (!ui.clk.hurryPh || G.phase === ui.clk.hurryPh)) {
         const p = pr.p, a = defaultAction();
-        if (a && S.apply(G, a).ok) { ui.hist.push({ p, auto: true }); continue; }
+        if (a && S.apply(G, Object.assign({}, a, { auto: 1 })).ok) { ui.hist.push({ p, auto: true }); continue; }
+      }
+      // o2.74 (laporan #121): waktu giliran habis di Action Phase → Battle Phase mendapat 0:45 untuk menyerang.
+      if (ui.clk && ui.clk.hurryPh === 'action' && ui.clk.hurry === G.turn && G.phase !== 'action') {
+        ui.clk.hurry = null; ui.clk.hurryPh = null; ui.clk.turnLeft = Math.max(ui.clk.turnLeft, BATTLE_GRACE);
       }
       break;
     }
@@ -2387,6 +2394,7 @@
   // o2.45 (keputusan pemilik 23 Nov 2026, opsi B): Standar 2:30 / 0:45 + cadangan 1:00 per pemain per game (sama dengan sim-server.js).
   const CLOCK = { standard: [150, 45], relaxed: [300, 60], long: [600, 120], off: null };
   const BANK = { standard: 60 };
+  const CHOICE_BONUS = 5, TURN_CAP = 180, BATTLE_GRACE = 45, CHOICE_T = ['choose', 'opt', 'order', 'pick'];   // o2.74 (laporan #121), sama dengan server
   const mmss = s => Math.floor(s / 60) + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
   // o2.45 (laporan #50): peringatan jam yang lebih terlihat — kuning ≤30 dtk, merah berdenyut ≤10 dtk, getar sekali di 10 dtk,
   // dan pita besar di bawah layar saat giliran/respons Anda hampir habis atau cadangan waktu sedang dipakai.
@@ -2404,9 +2412,10 @@
     el.classList.add('on'); el.classList.toggle('bank', !!inBank && sec > 10);
     const id = !!(window.MHRSimI18N && window.MHRSimI18N.lang === 'id');
     el.setAttribute('data-noi18n', '');
-    el.textContent = inBank && sec > 10 ? (id ? '⏳ Memakai cadangan waktu · sisa ' + mmss(sec) + ' untuk game ini' : '⏳ Using your time bank · ' + mmss(sec) + ' left this game')
-      : '⚠ ' + sec + (id ? ' detik lagi' : 's left') + (inBank ? (id ? ' (cadangan)' : ' (time bank)') : '') +
-        (kind === 'turn' ? (id ? ' — lalu giliranmu berakhir otomatis' : ' — then your turn ends automatically') : (id ? ' — lalu jawaban bawaan dipakai' : ' — then the default answer is used'));
+    // o2.74 (laporan #121): teks dipersingkat untuk pita satu baris di tepi atas
+    el.textContent = inBank && sec > 10 ? (id ? '⏳ Cadangan waktu · sisa ' + mmss(sec) : '⏳ Time bank · ' + mmss(sec) + ' left')
+      : '⚠ ' + sec + (id ? ' dtk' : 's') + (inBank ? (id ? ' (cadangan)' : ' (bank)') : '') +
+        (kind === 'turn' ? (id ? ' · lalu giliran berakhir otomatis' : ' · then your turn ends') : (id ? ' · lalu jawaban bawaan' : ' · then the default answer'));
     if (sec <= 10 && sec > 0 && clkVib !== key) { clkVib = key; try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) { /* abaikan */ } }
   }
   // O-14 (keputusan pemilik 7 Nov 2026): satu jam pertandingan bersama 30 menit, tanpa batas waktu per giliran/respons.
@@ -2530,11 +2539,11 @@
     const r = S.apply(G, { t: 'timeout', p, kind });
     if (!r.ok) return;
     ui.hist.push({ p, auto: true });
-    if (kind === 'turn') ui.clk.hurry = G.turn;
+    if (kind === 'turn') { ui.clk.hurry = G.turn; ui.clk.hurryPh = G.phase === 'action' ? 'action' : null; }
     resetSel(); closePop();
     if (ui.pileOpen) { ui.pileOpen = false; closeOv(); }
     const a = defaultAction();
-    if (a) act(a, true); else render();
+    if (a) act(Object.assign({}, a, { auto: 1 }), true); else render();
   }
 
   /* ---------- drag & drop (permintaan pemilik 6 Nov 2026): klik/tap lalu tahan, seret ke BATTLE/BASE ---------- */

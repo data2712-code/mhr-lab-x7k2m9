@@ -213,6 +213,14 @@
       acti: [{
         id: 'echo', zone: 'HAND', label: 'Prune 5 [Web] Characters in RETREAT: place this card into BATTLE and retreat 1 opponent Character',
         can: A => A.emptySlots(A.p).length > 0 && A.ret(A.p).filter(i => isWeb(A, i)).length >= 5 && A.canPlace(A.self, A.p),
+        // o2.74 (laporan #120): sebutkan syarat yang belum terpenuhi (Weakness, 5 Karakter [Web] di RETREAT, UNIQUE)
+        why: A => {
+          const web = A.ret(A.p).filter(i => isWeb(A, i)).length, out = [];
+          if (!A.emptySlots(A.p).length) out.push('you have no Weakness (all 4 BATTLE areas are filled)');
+          if (web < 5) out.push('only ' + web + ' of the 5 Characters with the [Web] trait are in your RETREAT (cards in VOID and Characters without the [Web] trait do not count)');
+          if (A.emptySlots(A.p).length && !A.canPlace(A.self, A.p)) out.push('another 「Echo of Fate」Spider-Man is already on your FIELD (UNIQUE; an attached copy counts too)');
+          return out.length ? 'cannot be activated now: ' + out.join('; ') + '.' : '';
+        },
         run: A => {
           const c = A.ask('c', { text: 'Choose 5 [Web] Characters in your RETREAT to Prune', from: A.ret(A.p).filter(i => isWeb(A, i)), min: 5, max: 5 });
           const to = A.pick('to', 'Choose an empty area in your BATTLE', slotOpts(A, A.emptySlots(A.p)));

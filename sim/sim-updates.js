@@ -16,6 +16,38 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-04', t: 'patch', v: 'o2.74', reports: [117, 121, 122],
+      en: { h: 'Online: fair play for early quits, a friendlier clock', b: [
+        'Ranked: if you concede, leave or time out before turn 4, it now counts as a normal loss for you. Your opponent gets ±0 and the game does not count for them. A real win before turn 4 still counts for both.',
+        'A player who never makes a single move loses on their 2nd timeout (shown as "left without a move"), so you are no longer kept waiting for minutes. Players who have played keep the 3-timeout rule.',
+        'Standard clock: each effect choice you answer on your own turn adds 5 seconds to your turn clock (up to 3:00 left).',
+        'If your turn time runs out in the Action Phase, you still get 0:45 to attack in the Battle Phase (before, every attack was skipped).',
+        'The time warning is now a thin bar at the top edge of the screen, so it no longer covers the board on phones.'
+      ] },
+      id: { h: 'Online: main adil untuk yang keluar lebih awal, jam lebih ramah', b: [
+        'Ranked: bila Anda menyerah, keluar, atau kehabisan waktu sebelum giliran ke-4, kini dihitung kalah biasa untuk Anda. Lawan Anda ±0 dan pertandingan tidak dihitung untuknya. Kemenangan sah sebelum giliran ke-4 tetap dihitung untuk keduanya.',
+        'Pemain yang tidak pernah bertindak sama sekali kalah pada timeout ke-2 (tampil "keluar tanpa bertindak"), jadi Anda tidak lagi menunggu bermenit-menit. Pemain yang sudah bermain tetap memakai aturan 3 timeout.',
+        'Jam Standar: tiap pilihan efek yang Anda jawab di giliran sendiri menambah 5 detik ke jam giliran (sisa maks. 3:00).',
+        'Bila waktu giliran habis di Action Phase, Anda tetap mendapat 0:45 untuk menyerang di Battle Phase (dulu semua serangan langsung batal).',
+        'Peringatan waktu kini berupa pita tipis di tepi atas layar, jadi tidak lagi menutupi papan di HP.'
+      ] }
+    },
+    {
+      d: '2026-12-04', t: 'fix', v: 'o2.74', reports: [118, 119, 120],
+      en: { h: 'Silk, Echo of Fate and Peni Parker', b: [
+        '「Sense of Multiverse」Silk: after you use it once, its other triggers from the same moment no longer ask you to prune Silk and pick an area (Silk is already in VOID, so they could do nothing). Rules RS-090.',
+        '「Echo of Fate」Spider-Man: when its ACTI from the HAND cannot be used, tapping the card now says which condition is missing (no Weakness, fewer than 5 [Web] Characters in RETREAT, or another copy on your FIELD). Rules RS-091.',
+        '「Driving Mecha」Peni Parker: no change. Its Power-1000 applies only to a [Machine] Character it is attached to (Rules RS-092).',
+        'Older replays keep the old rules.'
+      ] },
+      id: { h: 'Silk, Echo of Fate, dan Peni Parker', b: [
+        '「Sense of Multiverse」Silk: sesudah dipakai sekali, trigger lainnya dari saat yang sama tidak lagi menanyakan prune Silk dan pilihan area (Silk sudah di VOID, jadi tidak bisa berbuat apa-apa). Rules RS-090.',
+        '「Echo of Fate」Spider-Man: bila ACTI dari HAND tidak bisa dipakai, mengetuk kartu kini menyebut syarat yang belum terpenuhi (tidak ada Weakness, kurang dari 5 Karakter [Web] di RETREAT, atau salinan lain di FIELD Anda). Rules RS-091.',
+        '「Driving Mecha」Peni Parker: tidak berubah. Power-1000 hanya berlaku untuk Karakter [Machine] yang dipasanginya (Rules RS-092).',
+        'Replay lama tetap memakai aturan lama.'
+      ] }
+    },
+    {
       d: '2026-12-02', t: 'improve', v: 'o2.73', reports: [112],
       en: { h: 'No more surprise Counter skips', b: [
         'If your Counter prompts are set to OFF and you had a COUNTER CALL or ACTI you could use, you now see a message and the "Counter prompts" button flashes, so you know why the Counter was passed.',

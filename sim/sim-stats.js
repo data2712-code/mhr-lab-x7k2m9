@@ -23,7 +23,7 @@
   const BASE = window.MHRSIM_BASE || '../';
   const COL = { Merah: ['Red', 'Merah', '#E4442E'], Kuning: ['Yellow', 'Kuning', '#F2B01E'], Biru: ['Blue', 'Biru', '#3B87E8'], Hijau: ['Green', 'Hijau', '#33A45C'], Orange: ['Orange', 'Orange', '#E8821E'], Purple: ['Purple', 'Ungu', '#8B5CF6'] };
   const COL_ORDER = ['Merah', 'Kuning', 'Biru', 'Hijau', 'Orange', 'Purple'];
-  const END = { rp: ['9 Rush Points', '9 Rush Point'], deck: ['Deck out', 'Deck habis'], time: ['Time up', 'Waktu habis'], timeouts: ['3 timeouts', '3 kali timeout'], claim: ['Opponent left', 'Lawan keluar'], conceded: ['Conceded', 'Menyerah'], draw: ['Draw', 'Seri'], other: ['Other', 'Lainnya'] };
+  const END = { rp: ['9 Rush Points', '9 Rush Point'], deck: ['Deck out', 'Deck habis'], time: ['Time up', 'Waktu habis'], timeouts: ['3 timeouts', '3 kali timeout'], abandon: ['Left without a move', 'Keluar tanpa bertindak'], claim: ['Opponent left', 'Lawan keluar'], conceded: ['Conceded', 'Menyerah'], draw: ['Draw', 'Seri'], other: ['Other', 'Lainnya'] };
   const COLS = 'id,p1,p2,names,deck_names,first,winner,end_cause,cause,turns,rp,log_code,ended_at,mode';
   const MIN_N = 3;                         // di bawah ini win rate diberi tanda "sedikit data"
 
@@ -51,7 +51,7 @@
     if (seat == null || r.winner == null) return null;
     const res = r.winner < 0 ? 'd' : r.winner === seat ? 'w' : 'l';
     const names = r.names || [], dn = r.deck_names || [];
-    let end = r.end_cause || 'other'; if (/ conceded$/.test(r.cause || '')) end = 'conceded';
+    let end = r.end_cause || 'other'; if (/ conceded$/.test(r.cause || '')) end = 'conceded'; else if (/\(abandon\)$/.test(r.cause || '')) end = 'abandon';   // o2.74
     const g = { id: r.id, at: r.ended_at, t: Date.parse(r.ended_at) || 0, res, seat, first: r.first == null ? null : r.first === seat, turns: r.turns || 0, end,
       opp: names[1 - seat] || '', myDeckName: dn[seat] || 'Deck', oppDeckName: dn[1 - seat] || '', rp: Array.isArray(r.rp) ? [r.rp[seat] | 0, r.rp[1 - seat] | 0] : null,
       code: r.log_code || '', myList: null, oppList: null, myCols: [], oppCols: [], deckKey: 'n:' + (dn[seat] || 'Deck'), cards: null, delta: null };

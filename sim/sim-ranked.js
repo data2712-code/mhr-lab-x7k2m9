@@ -273,8 +273,8 @@
       '</table><p class="small muted" style="margin:0 0 6px">' + T('After placement. A win always gives at least +1.', 'Setelah placement. Menang selalu memberi minimal +1.') + '</p>' +
       h4('Fair play', 'Main adil') +
       '<ul class="small">' +
-      li('A game that ends before <b>turn 4</b> by a concede, a leave, time or timeouts gives no points and does not count as a game. A real win before turn 4 (9 Rush Points or deck out, with no timeouts by the loser) counts as normal.',
-         'Pertandingan yang berakhir sebelum <b>giliran ke-4</b> karena menyerah, keluar, waktu habis, atau timeout tidak memberi poin dan tidak dihitung. Kemenangan sah sebelum giliran ke-4 (9 Rush Point atau deck habis, tanpa timeout dari yang kalah) dihitung normal.') +
+      li('<b>Quitting early costs points:</b> if a game ends before <b>turn 4</b> because a player concedes, leaves or runs out of time (timeouts, or no move at all), that player <b>loses points as a normal loss</b> and the game counts for them. Their opponent gets ±0 and the game does not count for the opponent. A real win before turn 4 (9 Rush Points or deck out, with no timeouts by the loser) counts as normal for both.',
+         '<b>Keluar lebih awal mengurangi poin:</b> bila pertandingan berakhir sebelum <b>giliran ke-4</b> karena seorang pemain menyerah, keluar, atau kehabisan waktu (timeout, atau tidak bertindak sama sekali), pemain itu <b>kehilangan poin seperti kalah biasa</b> dan pertandingan dihitung untuknya. Lawannya ±0 dan pertandingan tidak dihitung untuk lawan. Kemenangan sah sebelum giliran ke-4 (9 Rush Point atau deck habis, tanpa timeout dari yang kalah) dihitung normal untuk keduanya.') +
       li('The net points you can win from the <b>same opponent</b> are limited to <b>+75 per day</b> (WIB) and <b>+200 per season</b>. After that, wins against that player give fewer or no points, and their losses cost them fewer or none. Playing each other often with mixed results never reaches the limit.',
          'Poin bersih yang bisa Anda dapat dari <b>lawan yang sama</b> dibatasi <b>+75 per hari</b> (WIB) dan <b>+200 per season</b>. Setelah itu, menang melawan pemain itu memberi poin lebih sedikit atau 0, dan kekalahannya juga mengurangi lebih sedikit atau 0. Sering bertemu dengan hasil yang saling bergantian tidak akan menyentuh batas ini.') +
       li('<b>Daily limit:</b> you can gain at most <b>+' + DAY_CAP + ' net points per day</b> (00:00–23:59 WIB), so players with less time to play are not left behind. After that, your games that day still count, but a win gives at most +5 and a loss costs at most −5. Losses earlier in the day free up room again. Your opponent\'s points are counted normally.',
@@ -333,6 +333,10 @@
      'zero' = poin dikurangi (bisa sampai 0) tetapi pertandingan tetap dihitung. */
   const NOTE = {
     short: ['Not counted: the game ended before turn 4 without a real win (concede, leave, time or timeouts).', 'Tidak dihitung: pertandingan berakhir sebelum giliran ke-4 tanpa kemenangan sah (menyerah, keluar, waktu, atau timeout).'],
+    // o2.74 (SQL v7.92, keputusan pemilik 4 Des 2026, laporan #117/#122): yang keluar/menyerah/timeout sebelum giliran ke-4 kalah poin normal,
+    // lawannya ±0 dan tidak dihitung.
+    early_quit: ['Quit early: you conceded, left or timed out before turn 4, so this counts as a normal loss.', 'Keluar lebih awal: Anda menyerah, keluar, atau kehabisan waktu sebelum giliran ke-4, jadi dihitung kalah biasa.'],
+    quit_opp: ['Not counted for you: your opponent quit before turn 4 (they lose points).', 'Tidak dihitung untuk Anda: lawan keluar sebelum giliran ke-4 (lawan kehilangan poin).'],
     pair_day: ['Limited: you reached today\'s +75 limit against this opponent.', 'Dibatasi: batas +75 poin dari lawan ini hari ini sudah tercapai.'],
     pair_season: ['Limited: you reached this season\'s +200 limit against this opponent.', 'Dibatasi: batas +200 poin dari lawan ini di season ini sudah tercapai.'],
     zero: ['Limited: your opponent had no more points to lose.', 'Dibatasi: poin lawan sudah habis.'],
@@ -342,7 +346,7 @@
   function resultHTML(x) {
     if (!x) return '';
     const n = x.note ? (NOTE[x.note] || ['Limited by the fair-play rules.', 'Dibatasi aturan main adil.']) : null;
-    if (x.note === 'short') return '<div class="rkres"><span class="rktag">RANKED</span><b data-noi18n>±0</b> <span>' + T(n[0], n[1]) + '</span></div>';
+    if (x.note === 'short' || x.note === 'quit_opp') return '<div class="rkres"><span class="rktag">RANKED</span><b data-noi18n>±0</b> <span>' + T(n[0], n[1]) + '</span></div>';
     const t = tier(x.after, x.games), up = x.delta > 0;
     return '<div class="rkres' + (up ? ' up' : x.delta < 0 ? ' down' : '') + '"><span class="rktag">RANKED</span><b data-noi18n>' + (up ? '+' : x.delta === 0 ? '±' : '') + x.delta + '</b> <span>' + T('points', 'poin') + '</span> → <b data-noi18n>' + fmt(x.after) + '</b> ' + badge(t, true) +
       (x.games < PLACEMENT ? ' <span class="small">placement ' + x.games + '/' + PLACEMENT + '</span>' : '') +

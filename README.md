@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.91** · 2 Desember 2026
+**Versi saat ini: v7.92** · 4 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -612,6 +612,22 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.92 — Battle Sim o2.74: penalti keluar lebih awal, jam lebih ramah, Silk & Echo of Fate (laporan #117–#122) — 4 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; server Battle Sim; SQL v7.92)*
+
+Keputusan pemilik atas laporan Battle Sim #117–#122 (riwayat simulator #177). **Mesin berubah (0.14.16): server Battle Sim perlu
+di-deploy** (staging dulu, lalu produksi saat 0 permainan) **dan SQL `mhr_decklab_v792_sim_ranked_early_quit.sql` dijalankan** sesudahnya.
+- **#117/#122 Ranked — keluar lebih awal:** menyerah / keluar / timeout sebelum giliran ke-4 = kalah poin biasa untuk yang keluar
+  (dihitung, catatan `early_quit`), lawannya ±0 dan tidak dihitung (`quit_opp`). Dulu ±0 untuk keduanya. Hanya untuk pertandingan
+  sesudah SQL dijalankan. Teks "Cara kerja ranked" diperbarui.
+- **#122 AFK sejak awal:** pemain yang belum pernah bertindak kalah pada timeout ke-2 (abandon) dan tidak memakai cadangan waktu;
+  AFK pemain pertama selesai ±4:00 (dulu ±5:45). Aksi otomatis server ditandai `auto:1` di log. Pemain yang sudah bertindak tetap 3 timeout.
+- **#121 jam:** +5 dtk per jawaban pilihan efek di giliran sendiri (maks. sisa 3:00); waktu giliran habis di Action Phase → Battle
+  Phase mendapat 0:45 (dulu semua serangan otomatis batal). Peringatan waktu = pita tipis satu baris di tepi atas (dulu kotak besar di atas HAND).
+- **#118 Silk:** sesudah dipakai sekali, trigger Silk lain dari Prune yang sama tidak ditanyakan lagi (RS-090). **#120 Echo of Fate:**
+  alasan ACTI dari HAND tidak bisa dipakai disebutkan (RS-091). **#119 Peni Parker:** bukan bug, -1000 Groot dari Gwen Stacy (RS-092).
+- Log lama tetap diputar dengan aturan lama (`st.lg1416`). Patch notes o2.74.
+- `sim/` o2.74 (`online/site-sim.js`), `SIM_URL ?v=o2.74`, `sim-host.js?v=7.92-sim74`, versi 7.92. `cards.js` tidak berubah.
 
 ### v7.91 — BP02 Doomsday: +2 kartu resmi (Wolverine UR, Storm SR) — 2 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `sw.js`, `index.html`, `sim/index.html`)*
 

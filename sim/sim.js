@@ -29,7 +29,7 @@
 (function (root) {
   'use strict';
 
-  const VERSION = '0.14.15';   // o2.72 (keputusan pemilik 2 Des 2026): Red Goblin menghitung Lv tercetak kartu yang di-prune (RS-088, laporan #113); Venom 2099 terpicu lagi saat aura Power- lawan kembali sesudah Retreat (laporan #115) · o2.70 (keputusan pemilik 30 Nov 2026, laporan #110): efek yang memeriksa Lv kartu yang keluar dari FIELD / kalah bertarung memakai Lv tercetak, modifikasi Lv di FIELD tidak dihitung (RS-087) · o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
+  const VERSION = '0.14.16';   // o2.74 (keputusan pemilik 4 Des 2026, laporan #117–#122): online — 2 timeout tanpa satu aksi pun = keluar (abandon), aksi otomatis server ditandai {auto:1}; 「Sense of Multiverse」Silk tidak lagi bertanya bila Silk sudah keluar FIELD (laporan #118) · o2.72 (keputusan pemilik 2 Des 2026): Red Goblin menghitung Lv tercetak kartu yang di-prune (RS-088, laporan #113); Venom 2099 terpicu lagi saat aura Power- lawan kembali sesudah Retreat (laporan #115) · o2.70 (keputusan pemilik 30 Nov 2026, laporan #110): efek yang memeriksa Lv kartu yang keluar dari FIELD / kalah bertarung memakai Lv tercetak, modifikasi Lv di FIELD tidak dihitung (RS-087) · o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
   const SLOTS = ['F', 'W1', 'W2', 'B'];
   const SLOT_NAME = { F: 'FRONT', W1: 'WING 1', W2: 'WING 2', B: 'BACK', BASE: 'BASE' };
   // Posisi pada garis serangan (303.2.a.4.3.1.1): BACK sendiri = 0, WING = 1,
@@ -1926,6 +1926,8 @@
     if (e.once && st.inst[iid].once[e.id] === st.turn) return nm + ': already used this turn (once per turn).';
     if (e.times) { const w = st.inst[iid].tw[e.id]; if (w && w.t === st.turn && w.n >= e.times) return nm + ': already used ' + e.times + 'x this turn.'; }
     if (e.needHost && !st.inst[iid].host) return nm + ': only works while this card is attached to a Character. It is not attached right now.';   // o2.40 (laporan #34)
+    // o2.74 (laporan #120): efek boleh menyebut syarat mana yang belum terpenuhi (e.why → teks, atau kosong bila tidak tahu).
+    if (e.why) { let w = ''; try { w = e.why(api(st, { p, ans: {}, c: iid }, iid)) || ''; } catch (x) { w = ''; } if (w) return nm + ': ' + w; }
     return nm + ': the condition or cost written on the card is not met right now (304.2.b). Read the card text: ' + textEn(card(st.inst[iid].no)).replace(/\s+/g, ' ').slice(0, 220);
   }
   /* o2.40 (laporan #34): ACTI milik kartu ini yang berada di zona yang benar tetapi tidak bisa diaktifkan sekarang, beserta
@@ -2375,11 +2377,23 @@
   }
   // Batas waktu (UI v3, keputusan pemilik 6 Nov 2026): jam habis dicatat sebagai aksi bebas (tidak mengubah prompt),
   // lalu tampilan menjalankan aksi bawaan untuk pemain itu. Tidak ada kekalahan karena waktu.
+  const ABANDON_TO = 2;
+  // o2.74: sudah pernah bertindak sendiri? Dihitung di apply() (aksi dengan {auto:1} dari server / jam tidak dihitung).
+  function acted(st, p) { return !!(st.ac && st.ac[p] > 0); }
   function applyTimeout(st, a) {
     if (st.result || !st.prompt) return { ok: false, err: 'No decision is pending.' };
     if (a.p !== st.prompt.p) return { ok: false, err: 'Only the player who must act can run out of time.' };
     st.actions.push(JSON.parse(JSON.stringify(a)));
     st.to = st.to || [0, 0]; st.to[a.p] += 1;
+    // o2.74 (keputusan pemilik 4 Des 2026, laporan #122): online, pemain yang belum melakukan SATU aksi pun (st.ac; aksi otomatis
+    // {auto:1} tidak dihitung) dan kena timeout ke-2 dianggap meninggalkan permainan (abandon) dan langsung kalah.
+    if (st.toLimit && !st.lg1416 && st.to[a.p] >= ABANDON_TO && !acted(st, a.p)) {
+      log(st, 'timeout', plabel(st, a.p) + ' ran out of ' + (a.kind === 'resp' ? 'response' : 'turn') + ' time (timeout ' + st.to[a.p] + '/' + st.toLimit + ') without making any move this game.');
+      st.result = { winner: opp(a.p), cause: plabel(st, a.p) + ' left the game: ' + st.to[a.p] + ' timeouts without making any move (abandon)', timeouts: true, abandon: true };
+      st.phase = 'over'; st.prompt = null;
+      log(st, 'over', plabel(st, opp(a.p)) + ' WINS — ' + st.result.cause + '.');
+      return { ok: true };
+    }
     // O-19 (keputusan pemilik 9 Nov 2026): di versi online, timeout ke-n (n = toLimit, 3) = langsung kalah.
     if (st.toLimit && st.to[a.p] >= st.toLimit) {
       log(st, 'timeout', plabel(st, a.p) + ' ran out of ' + (a.kind === 'resp' ? 'response' : 'turn') + ' time (timeout ' + st.to[a.p] + '/' + st.toLimit + ').');
@@ -2459,6 +2473,7 @@
     if (err) return { ok: false, err };
     const pr = st.prompt, p = pr.p, P = st.P[p];
     st.actions.push(JSON.parse(JSON.stringify(a)));
+    if (!a.auto) { st.ac = st.ac || [0, 0]; st.ac[p] += 1; }   // o2.74: aksi pemain sendiri (aturan abandon)
     st.prompt = null;
     st.curB = ++st.bseq;
     switch (pr.type) {
@@ -2687,6 +2702,7 @@
     if (o.e && verLt(o.e, '0.14.8')) { st.engine = o.e; st.lg148 = true; }
     if (o.e && o.e === '0.14.9') { st.engine = o.e; st.rs082 = true; }           // o2.62: RS-082 (dicabut o2.63) hanya untuk log 0.14.9
     if (o.e && verLt(o.e, '0.14.10')) { st.engine = o.e; st.lg1410 = true; }
+    if (o.e && verLt(o.e, '0.14.16')) { st.engine = o.e; st.lg1416 = true; }      // o2.74: tanpa aturan abandon (2 timeout tanpa aksi); Silk SP01-070 bertanya walau sudah keluar FIELD (laporan #118)
     if (o.e && verLt(o.e, '0.14.15')) { st.engine = o.e; st.lg1415 = true; }      // o2.72: Red Goblin X = Lv di FIELD; Power-berkurang hanya dicatat di awal settle (laporan #113/#115)
     if (o.e && verLt(o.e, '0.14.14')) { st.engine = o.e; st.lg1414 = true; }      // o2.70: Lv kartu yang keluar FIELD / kalah = Lv di FIELD (aturan lama, RS-087)
     if (o.e && verLt(o.e, '0.14.13')) { st.engine = o.e; st.lg1413 = true; }      // o2.68: Phage sendiri kebal Lv1, Pym Arrow terpicu oleh kartu yang dipasang (aturan lama)
@@ -2806,7 +2822,7 @@
     testDeck, uniqueBlocked, hasAbility, handTriggerCards, placeSpots, bbmDests,
     lostEffects, abilityCount, costBanned, actiWhy, actiBlocked, noCallWhy,
     HIDDEN_SETS, HIDDEN_MSG, hiddenList, isHiddenNo, parseArt, artSegment, hiddenCount, encodeDeckCode,
-    viewFor, visibleTo, cancelPoint, previewCall
+    viewFor, visibleTo, cancelPoint, previewCall, acted, ABANDON_TO
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.MHRSim = API;

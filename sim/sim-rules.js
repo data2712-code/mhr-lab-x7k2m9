@@ -853,6 +853,33 @@
     '「Spider-Archenemy」Phage menaruh Karakter Lv3 [Human] lawan ke BATTLE ANDA. Bila Phage di-CALL ke area BATTLE kosong terakhir, tidak ada tempat, jadi efeknya tidak berbuat apa-apa.',
     'Agar terpakai, CALL Phage ke BASE (atau sisakan area BATTLE lain kosong): Karakter yang diambil mengisi area BATTLE kosong lalu Phage dipasang padanya. Keputusan pemilik 2 Des 2026 (laporan #114).'
   ]);
+  r('RS-090', 'cards', 'owner', ['SP01-070'], [
+    'Silk can be used only once for a group of [Web] Characters entering VOID',
+    '「Sense of Multiverse」Silk triggers once for EACH of your [Web] Characters that enters VOID. To use it you prune Silk from the FIELD, so after you use it once, Silk is in VOID and its other triggers from the same moment do nothing. The simulator no longer asks about them.',
+    'Example: 「Echo of Fate」Spider-Man prunes 5 [Web] Characters → Silk triggers 5 times; choose the one Character you want back. If that Character cannot be placed (for example UNIQUE: a copy is already on your FIELD), Silk is still pruned, so pick another one. Report #118.'
+  ], [
+    'Silk hanya bisa dipakai sekali untuk sekelompok Karakter [Web] yang masuk VOID',
+    '「Sense of Multiverse」Silk terpicu sekali untuk SETIAP Karakter [Web] Anda yang masuk VOID. Untuk memakainya Silk di-prune dari FIELD, jadi sesudah dipakai sekali Silk sudah di VOID dan trigger lainnya dari saat yang sama tidak berbuat apa-apa. Simulator tidak lagi menanyakannya.',
+    'Contoh: 「Echo of Fate」Spider-Man mem-prune 5 Karakter [Web] → Silk terpicu 5 kali; pilih satu Karakter yang ingin dikembalikan. Bila Karakter itu tidak bisa ditaruh (mis. UNIQUE: salinannya sudah ada di FIELD Anda), Silk tetap di-prune, jadi pilih yang lain. Laporan #118.'
+  ]);
+  r('RS-091', 'cards', 'owner', ['SP01-065', 'EB01-014'], [
+    'Echo of Fate from the HAND: what must be true',
+    'The ACTI【HAND】 of 「Echo of Fate」Spider-Man needs all of these: (1) you have a Weakness = at least one of your 4 BATTLE areas is empty; (2) at least 5 Characters with the [Web] trait in your RETREAT (cards in VOID do not count, and many Spider cards such as Spider-Man 2099 villains or Anti-Hero cards do not have [Web]); (3) no other 「Echo of Fate」Spider-Man on your FIELD, including a copy attached to a Character (UNIQUE). It is used in your Action Phase, not during a Counter.',
+    'If one is missing, tapping the card shows which one. Report #120.'
+  ], [
+    'Echo of Fate dari HAND: syarat yang harus terpenuhi',
+    'ACTI【HAND】「Echo of Fate」Spider-Man membutuhkan semua ini: (1) Anda punya Weakness = minimal satu dari 4 area BATTLE Anda kosong; (2) minimal 5 Karakter dengan trait [Web] di RETREAT Anda (kartu di VOID tidak dihitung, dan banyak kartu Spider tidak punya trait [Web]); (3) tidak ada 「Echo of Fate」Spider-Man lain di FIELD Anda, termasuk salinan yang terpasang pada Karakter (UNIQUE). Dipakai di Action Phase Anda, bukan saat Counter.',
+    'Bila ada yang belum terpenuhi, mengetuk kartu menampilkan syarat yang mana. Laporan #120.'
+  ]);
+  r('RS-092', 'cards', 'owner', ['SP01-024'], [
+    'Driving Mecha Peni Parker: Power-1000 only on a [Machine] Character',
+    'The AUTO of 「Driving Mecha」Peni Parker gives Power-1000 only to the Character it is attached to, and only if that Character has the [Machine] trait. Attached to any other Character (for example a GOTG Character without [Machine], like 「I Am Groot」Groot), it changes nothing. 「Ace Rescue」The Milano is Machine/GOTG, so it does get -1000.',
+    'Check the play-by-play for other Power changes in the same turn (for example 「Spider-Companion」Gwen Stacy entering VOID gives an opponent Character Power-1000). Report #119.'
+  ], [
+    'Driving Mecha Peni Parker: Power-1000 hanya untuk Karakter [Machine]',
+    'AUTO 「Driving Mecha」Peni Parker memberi Power-1000 hanya kepada Karakter yang dipasanginya, dan hanya bila Karakter itu punya trait [Machine]. Dipasang ke Karakter lain (mis. Karakter GOTG tanpa [Machine] seperti 「I Am Groot」Groot) tidak mengubah apa pun. 「Ace Rescue」The Milano bertrait Machine/GOTG, jadi tetap terkena -1000.',
+    'Periksa Play-by-play untuk perubahan Power lain di giliran yang sama (mis. 「Spider-Companion」Gwen Stacy yang masuk VOID memberi Power-1000 ke satu Karakter lawan). Laporan #119.'
+  ]);
 
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;

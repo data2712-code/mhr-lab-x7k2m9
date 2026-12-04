@@ -391,11 +391,14 @@ button.str{cursor:pointer}button.str:hover{border-color:#5a4a1a}.str.on,.stm.on{
 #clock.warn{animation:clkp 1s infinite;color:#ff5a45;font-size:13px}
 #clock.low{color:#ffd24a}#clock.bank{color:#ffd24a}
 #clockBar.bank{background:#ffd24a}
-/* o2.45 — peringatan jam (laporan #50) */
-#clkWarn{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:85;max-width:min(92vw,560px);
-  background:#3a0f0a;border:2px solid #ff5a45;color:#ffe1db;font-weight:800;font-size:15px;padding:10px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.55);text-align:center;transition:opacity .2s,transform .2s}
+/* o2.45 — peringatan jam (laporan #50). o2.74 (laporan #121): pita tipis satu baris di tepi ATAS layar (dulu kotak besar di atas
+   HAND yang menutupi papan di HP); tidak bisa disentuh (pointer-events:none), tanpa bayangan besar, tidak berdenyut. */
+#clkWarn{position:fixed;left:50%;top:calc(2px + env(safe-area-inset-top));transform:translate(-50%,-6px);opacity:0;pointer-events:none;z-index:85;max-width:min(94vw,520px);
+  background:rgba(58,15,10,.9);border:1px solid #ff5a45;color:#ffe1db;font-weight:700;font-size:12px;line-height:16px;padding:2px 10px;border-radius:999px;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s,transform .2s}
 #clkWarn.on{opacity:1;transform:translate(-50%,0);animation:clkw 1s infinite}
-#clkWarn.bank{background:#3a2d08;border-color:#ffd24a;color:#fff1c2;animation:none}
+#clkWarn.bank{background:rgba(58,45,8,.9);border-color:#ffd24a;color:#fff1c2;animation:none}
+@media (min-width:821px){#clkWarn{top:calc(6px + env(safe-area-inset-top));font-size:13px;padding:3px 12px}}
 @keyframes clkw{50%{border-color:#ffd7cf}}
 @keyframes clkp{50%{color:#ff5a45}}
 .cbarw{width:120px;height:3px;border-radius:2px;background:#2a313b;overflow:hidden;margin-top:2px}
@@ -1387,27 +1390,27 @@ window.MHRSIM_BASE = '../';
 </script>
 <script src="../cards.js?v=7.91-bp02g" onerror="window.MHRSIM_CARDS_FAIL=true"></script>
 <script src="../data.js?v=7.55-cb01" onerror="window.MHRSIM_DATA_FAIL=true"></script>
-<script src="sim.js?v=o2.73"></script>
-<script src="sim-cards.js?v=o2.73"></script>
-<script src="sim-cards-bp01.js?v=o2.73"></script>
-<script src="sim-cards-s4.js?v=o2.73"></script>
-<script src="sim-cards-sp01.js?v=o2.73"></script>
-<script src="sim-cards-t6.js?v=o2.73"></script>
-<script src="sim-cards-bp02.js?v=o2.73"></script>
-<script src="sim-cards-cb01.js?v=o2.73"></script>
-<script src="sim-bot.js?v=o2.73"></script>
-<script src="sim-sound.js?v=o2.73"></script>
-<script src="sim-shadow.js?v=o2.73"></script>
-<script src="sim-ui.js?v=o2.73"></script>
-<script src="sim-sandbox.js?v=o2.73"></script>
-<script src="sim-report.js?v=o2.73"></script>
-<script src="sim-modes.js?v=o2.73"></script>
-<script src="sim-i18n.js?v=o2.73"></script>
-<script src="sim-online.js?v=o2.73"></script>
-<script src="sim-ranked.js?v=o2.73"></script>
-<script src="sim-stats.js?v=o2.73"></script>
-<script src="sim-updates.js?v=o2.73"></script>
-<script src="sim-rules.js?v=o2.73"></script>
-<script src="sim-learn.js?v=o2.73"></script>
+<script src="sim.js?v=o2.74"></script>
+<script src="sim-cards.js?v=o2.74"></script>
+<script src="sim-cards-bp01.js?v=o2.74"></script>
+<script src="sim-cards-s4.js?v=o2.74"></script>
+<script src="sim-cards-sp01.js?v=o2.74"></script>
+<script src="sim-cards-t6.js?v=o2.74"></script>
+<script src="sim-cards-bp02.js?v=o2.74"></script>
+<script src="sim-cards-cb01.js?v=o2.74"></script>
+<script src="sim-bot.js?v=o2.74"></script>
+<script src="sim-sound.js?v=o2.74"></script>
+<script src="sim-shadow.js?v=o2.74"></script>
+<script src="sim-ui.js?v=o2.74"></script>
+<script src="sim-sandbox.js?v=o2.74"></script>
+<script src="sim-report.js?v=o2.74"></script>
+<script src="sim-modes.js?v=o2.74"></script>
+<script src="sim-i18n.js?v=o2.74"></script>
+<script src="sim-online.js?v=o2.74"></script>
+<script src="sim-ranked.js?v=o2.74"></script>
+<script src="sim-stats.js?v=o2.74"></script>
+<script src="sim-updates.js?v=o2.74"></script>
+<script src="sim-rules.js?v=o2.74"></script>
+<script src="sim-learn.js?v=o2.74"></script>
 </body>
 </html>
