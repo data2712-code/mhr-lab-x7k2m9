@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.93** · 4 Desember 2026
+**Versi saat ini: v7.94** · 5 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -612,6 +612,16 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.94 — BP02 Doomsday: +2 kartu resmi (Hawkeye SR, Sentry UR) — 5 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `index.html`, `sim/index.html`)*
+
+Pemilik (5 Des 2026): "cek IG marvelherorush.official untuk spoiler BP02 terbaru, update pdf dan database website" (post IG 4 Des malam, `DgjQ4EhElT9`).
+- **Baru (teks resmi EN, `fan:1`, teks Indonesia terjemahan penggemar, + versi MR)**: BP02-035 「Grapple Arrow」Hawkeye (SR/MR, Hijau, UNIQUE) ·
+  BP02-041 「The Void」Sentry (UR/MR, Orange, UNIQUE). Total BP02 di situs: **84 kartu**.
+- Gambar: post resmi → 500×698 + thumbnail 240 px di `images/`, `images/en/`, `images/t/`, `images/en/t/` (versi biasa + `_MR`). Hanya berkas baru, jadi `sw.js` tidak berubah (`CACHE_VERSION` tetap v17).
+- `cards/` +2 halaman; `sitemap.xml` +2 URL (lastmod 2026-12-05). `api/v1` tidak berubah (BP02 pre-release).
+- PDF spoiler BP02 diperbarui (93 kartu; `MHR_BP02_Doomsday_English (5 Des siang).pdf`).
+- `cards.js?v=7.94-bp02i` (juga di `sim/index.html`; mesin Battle Sim tidak berubah), versi situs 7.94.
 
 ### v7.93 — BP02 Doomsday: +10 kartu resmi, Blink & Psylocke jadi teks resmi — 4 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `sw.js`, `index.html`, `sim/index.html`)*
 
