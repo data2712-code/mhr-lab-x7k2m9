@@ -880,6 +880,16 @@
     'AUTO 「Driving Mecha」Peni Parker memberi Power-1000 hanya kepada Karakter yang dipasanginya, dan hanya bila Karakter itu punya trait [Machine]. Dipasang ke Karakter lain (mis. Karakter GOTG tanpa [Machine] seperti 「I Am Groot」Groot) tidak mengubah apa pun. 「Ace Rescue」The Milano bertrait Machine/GOTG, jadi tetap terkena -1000.',
     'Periksa Play-by-play untuk perubahan Power lain di giliran yang sama (mis. 「Spider-Companion」Gwen Stacy yang masuk VOID memberi Power-1000 ke satu Karakter lawan). Laporan #119.'
   ]);
+  // Riwayat #178 (5 Des 2026): bacaan untuk efek BP02 cicilan 2. BP02 masih disembunyikan (HIDDEN_SETS) — belum bisa dimainkan.
+  r('RS-093', 'cards', 'owner', ['BP02-051', 'BP02-059', 'BP02-082', 'BP02-005', 'BP02-034'], [
+    'BP02 Doomsday (not playable yet): how the simulator reads some effects',
+    'BP02 is still hidden in the Battle Sim. These readings follow the official English text and existing rulings, and may change when BP02 opens. "Different name" means the full card name including the title in 「」 (CR 101.1.d). A TRIG without "may" always resolves when it can (for example 「Mirror Dimension」Doctor Strange must prune 3 cards from RETREAT when your opponent attacks).',
+    '「Bifrost Crossing」Heimdall: placing the [Asgard] Character and turning Heimdall face-down are one choice; if you place nothing, Heimdall stays face-up. 「Red Iron Curtain」Red Guardian: X is the printed Power of the pruned attached card. 「Hazareth Blast」Doombot: the attacked Character moves only if your opponent\'s BACK is empty. 「Behind Enemy Lines」Ghost attached to an opponent\'s Character: "your opponent" is the player who does not control Ghost.'
+  ], [
+    'BP02 Doomsday (belum bisa dimainkan): cara simulator membaca beberapa efek',
+    'BP02 masih disembunyikan di Battle Sim. Bacaan ini mengikuti teks Inggris resmi dan ruling yang ada, dan bisa berubah saat BP02 dibuka. "Different name" = nama kartu lengkap termasuk julukan 「」 (CR 101.1.d). TRIG tanpa "may" selalu dijalankan bila bisa (mis. 「Mirror Dimension」Doctor Strange wajib mem-prune 3 kartu RETREAT saat lawan menyerang).',
+    '「Bifrost Crossing」Heimdall: menaruh Karakter [Asgard] dan menutup Heimdall adalah satu pilihan; bila tidak menaruh, Heimdall tetap terbuka. 「Red Iron Curtain」Red Guardian: X = Power cetak kartu terpasang yang di-prune. 「Hazareth Blast」Doombot: Karakter yang diserang hanya pindah bila BACK lawan kosong. 「Behind Enemy Lines」Ghost yang terpasang di Karakter lawan: "your opponent" = pemain yang tidak mengendalikan Ghost.'
+  ]);
 
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;

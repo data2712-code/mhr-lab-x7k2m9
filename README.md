@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.94** · 5 Desember 2026
+**Versi saat ini: v7.95** · 6 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -612,6 +612,25 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.95 — Battle Sim o2.75: efek BP02 cicilan 2 (BP02 tetap tersembunyi) — 6 Desember 2026 *(`sim/sim-cards-bp02.js`, `sim/sim-rules.js`, `sim/sim-updates.js`, `sim/index.html`, `sim-host.js`, `index.html`)*
+
+Pemilik (5 Des 2026): "lanjut kerjakan dulu 57 kartu, Q1-Q5 akan saya jawab nanti" (riwayat simulator #178).
+- **Efek BP02: 70 dari 84 kartu yang tampil** (cicilan 1: 12, cicilan 2: +58 = 57 kartu dari audit + 009 & 013 karena TWICE PER TURN ternyata sudah
+  didukung mesin). Belum: 003, 025, 041, 048, 058 (menunggu keputusan aturan Q1–Q5), 011, 020, 026, 031, 044, 081, 083, 086, 097 (butuh tambahan mesin).
+- ⚠ **fan:2 (belum resmi, cek ulang saat teks Inggris resmi terbit):** BP02-008 Red Guardian, 009 U.S. Agent, 010 Shang-Chi, 018 Bruce Banner (+019 Sentinel dari cicilan 1).
+- **BP02 tetap disembunyikan** (`HIDDEN_SETS = ['BP02']` di `sim.js` tidak diubah). Tidak ada pola uji internal lewat parameter URL untuk set
+  tersembunyi; efek diuji di Node (`tests/bp02.js` membuka BP02 hanya di proses uji).
+- Rules **RS-093** (bacaan "different name", TRIG tanpa "may", Heimdall, Red Guardian, Hazareth Blast, Ghost). Updates o2.75 (EN/ID).
+- Uji: `tests/bp02.js` 259 lulus (tes per kartu + kasus tepi: BATTLE penuh, target tidak ada, UNIQUE); 210 permainan bot dengan deck BP02 dari
+  7 pasangan warna (termasuk Orange & Purple): 0 aksi ilegal, 0 error, replay identik, 65/65 judul efek muncul di log. Suite lain tetap lulus.
+- `sim.js` (mesin 0.14.16) **tidak berubah**. `sim/` disalin manual dari `mhr-simulator\app` (CRLF, hash isi dicek sama; generator tidak dijalankan):
+  `sim-cards-bp02.js`, `sim-rules.js`, `sim-updates.js` `?v=o2.75`; skrip lain tetap `?v=o2.74`. `SIM_URL ?v=o2.75`, `sim-host.js?v=7.95-sim75`, versi 7.95.
+  `cards.js` tidak berubah (`?v=7.94-bp02i`); `sw.js` tidak berubah.
+- **Server Battle Sim:** belum wajib di-deploy (mesin sama dan BP02 masih tersembunyi). Tetapi `sim-cards-bp02.js` ikut dimuat server, jadi
+  **sebelum BP02 dibuka** server harus di-deploy dengan berkas ini: **staging dulu**, lalu **produksi hanya saat 0 pertandingan berjalan**
+  (lihat `mhr-simulator\online\BACA-SAYA.md`).
+- PDF spoiler BP02 terbaru tidak ditemukan di komputer saat audit (6 Des 2026), jadi pencocokan daftar kartu dengan PDF belum dilakukan.
 
 ### v7.94 — BP02 Doomsday: +2 kartu resmi (Hawkeye SR, Sentry UR) — 5 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `index.html`, `sim/index.html`)*
 

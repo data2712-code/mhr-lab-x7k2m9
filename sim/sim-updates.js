@@ -16,6 +16,17 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-05', t: 'news', v: 'o2.75',
+      en: { h: 'BP02 Doomsday: card effects in progress', b: [
+        '70 of the 84 BP02 cards shown on MHR Deck Lab now have effects in the simulator. BP02 stays hidden in the Battle Sim until the set opens.',
+        'How some BP02 effects are read: Rules RS-093.'
+      ] },
+      id: { h: 'BP02 Doomsday: efek kartu sedang dikerjakan', b: [
+        '70 dari 84 kartu BP02 yang tampil di MHR Deck Lab kini sudah punya efek di simulator. BP02 tetap disembunyikan di Battle Sim sampai set dibuka.',
+        'Cara membaca beberapa efek BP02: Rules RS-093.'
+      ] }
+    },
+    {
       d: '2026-12-04', t: 'patch', v: 'o2.74', reports: [117, 121, 122],
       en: { h: 'Online: fair play for early quits, a friendlier clock', b: [
         'Ranked: if you concede, leave or time out before turn 4, it now counts as a normal loss for you. Your opponent gets ±0 and the game does not count for them. A real win before turn 4 still counts for both.',
