@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.95** · 6 Desember 2026
+**Versi saat ini: v7.96** · 6 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -612,6 +612,17 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.96 — BP02 Doomsday: +4 kartu resmi (Doctor Doom UR, Captain Marvel GR, Thanos GR, Clea R) + koreksi nomor 099 — 6 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `sw.js`, `index.html`, `sim/index.html`)*
+
+Pemilik (6 Des 2026): "cek IG marvelherorush.official untuk spoiler BP02 terbaru, update pdf dan database website" (post IG `DgkA8cIElso`, `Dgl1pogkgsH`).
+- **Baru (teks resmi EN, `fan:1`, teks Indonesia terjemahan penggemar, + versi MR)**: BP02-032 「Sovereign of Battleworld」Doctor Doom (UR/MR, Hijau, UNIQUE) ·
+  073 「Binary Form」Captain Marvel (GR/MR, Purple) · 074 「Legion Commander」Thanos (GR/MR, Purple, UNIQUE) · 099 「Dimensional Interference」Clea (R/MR, Purple).
+- **Koreksi**: nomor BP02-099 ternyata milik Clea. Kartu Spectrum 「Photonic Relay」 yang sebelumnya terbaca 099 dihapus dari situs; nomor resminya belum diketahui (BP02-0??, disembunyikan). Nomor 097, 098, 100 berasal dari poster buram dan belum dicek ulang.
+- Total BP02 di situs: **87 kartu**. Gambar baru 500×698 + thumbnail 240 px di `images/`, `images/en/`, `images/t/`, `images/en/t/` (biasa + `_MR`). `images/(en/)(t/)BP02-099.jpg` menimpa gambar Spectrum, jadi `sw.js` `CACHE_VERSION` v17 → v18.
+- `cards/` +3 halaman baru, 099 diperbarui; `sitemap.xml` +3 URL (lastmod 2026-12-06). `api/v1` tidak berubah (BP02 pre-release).
+- PDF spoiler BP02 diperbarui (97 kartu; `MHR_BP02_Doomsday_English (6 Des siang).pdf`).
+- `cards.js?v=7.96-bp02j` (juga di `sim/index.html`; mesin Battle Sim tidak berubah, BP02 tetap tersembunyi di sim), versi situs 7.96.
 
 ### v7.95 — Battle Sim o2.75: efek BP02 cicilan 2 (BP02 tetap tersembunyi) — 6 Desember 2026 *(`sim/sim-cards-bp02.js`, `sim/sim-rules.js`, `sim/sim-updates.js`, `sim/index.html`, `sim-host.js`, `index.html`)*
 
