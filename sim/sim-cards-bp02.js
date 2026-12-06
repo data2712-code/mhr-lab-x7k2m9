@@ -199,7 +199,7 @@
      CICILAN 2 (5 Des 2026, riwayat #178) — 58 kartu, tanpa perubahan mesin. Dibuat dari e_en cards.js v7.94-bp02i.
      ⚠ fan:2 (teks terjemahan penggemar dari spoiler China, BELUM RESMI — cek ulang saat teks Inggris resmi terbit):
        BP02-008 Red Guardian, 009 U.S. Agent, 010 Shang-Chi, 018 Bruce Banner (juga 019 Sentinel di cicilan 1).
-     Belum dibuat (lihat RS-093): 003, 011, 020, 025, 026, 031, 041, 044, 048, 058, 081, 083, 086, 097 — butuh tambahan mesin
+     Belum dibuat (lihat RS-093): 011, 020, 026, 031, 044, 081, 083, 086, 097 (003, 025, 041, 048, 058: cicilan 3) — butuh tambahan mesin
      atau keputusan aturan pemilik.
      Bacaan yang dipakai (RS-093):
        - "different name" = nama kartu lengkap termasuk julukan 「」 (CR 101.1.d, sama seperti RS Rocket Raccoon).
@@ -1192,14 +1192,151 @@
         }
       }]
     },
-    /* 「Photonic Relay」Spectrum — UNIQUE */
-    'BP02-099': {
+  });
+
+
+  /* ===================================================================
+     CICILAN 3 (6 Des 2026, riwayat #179) — mesin 0.14.17 (o2.76). Dibuat dari e_en cards.js v7.96-bp02j (dicocokkan dengan
+     PDF "MHR_BP02_Doomsday_English (6 Des siang)": teks, stat, dan fitur 87 kartu bernomor sama).
+     Keputusan pemilik 6 Des 2026 (RS-094):
+       Q1 003 "activation+1" = batas ONCE/TWICE PER TURN efek ACTI itu +1 giliran ini (COUNTER·ACTI juga; COUNTER CALL tidak).
+       Q2 041 Sentry di BASE lawan dikendalikan lawan ("your" = pengendali); keluar FIELD → ke zona pemilik asli (seperti BP01-028).
+       Q3 025 per efek pengurangan Power (aura AUTO juga) +1000, untuk Karakter mana pun di FRONT lawan sepanjang giliran itu.
+       Q4 048 Counter Step dilewati: tidak ada COUNTER, COUNTER CALL, maupun BLOCK.
+       Q5 058 jarak 3 hanya untuk serangan dari FRONT lawan.
+     Kartu baru v7.96: 032 Doctor Doom, 073 Captain Marvel, 074 Thanos, 099 Clea. Nomor 099 dulu dibaca Spectrum (resolver lama
+     dibuang; Spectrum kini BP02-0?? dan tidak ada di cards.js).
+     =================================================================== */
+  const isTB = (A, i) => hasTrait(A, i, 'Thunderbolts');
+  const isBOC = (A, i) => hasTrait(A, i, 'Black Order') || hasTrait(A, i, 'The Cabal');
+  const fieldLv = (A, p) => A.chars(p).reduce((n, i) => n + A.lv(i), 0);
+  const rebootTargets = A => A.chars(A.p).filter(i => isTB(A, i) && diffName(A, i, A.self) && A.limitedActis(i).length > 0);
+
+  Object.assign(DEFS, {
+    /* 「Reboot」New Black Widow — Q1: activation+1 */
+    'BP02-003': {
+      acti: [{
+        id: 'reboot', zone: 'FIELD', once: true, label: 'Reboot: the ACTI effect of 1 of your [Thunderbolts] Characters with a different name gets activation+1 this turn',
+        can: A => rebootTargets(A).length > 0,
+        why: A => 'you need another [Thunderbolts] Character with a different name on your FIELD that has a ONCE/TWICE PER TURN ACTI effect.',
+        run: A => {
+          const c = A.ask('c', { text: 'Choose 1 of your [Thunderbolts] Characters with a different name on the FIELD (its ACTI effect gets activation+1 this turn)', from: rebootTargets(A), prefer: 'high' });
+          if (!c.length) return;
+          const L = A.limitedActis(c[0]);
+          const eff = A.pick('e', 'Choose the ACTI effect of ' + A.name(c[0]) + ' that gets activation+1', L.map(x => ({ v: x.id, label: x.label })));
+          if (eff && A.loc(c[0])) A.actiPlus(c[0], eff, 'Reboot');
+        }
+      }]
+    },
+    /* 「Chaos Calamity」Scarlet Witch — UNIQUE; Q3 */
+    'BP02-025': {
+      unique: true,
+      acti: [{
+        id: 'chaos', zone: 'FIELD', counter: true, once: true, label: "Chaos Calamity: prune 1 Character in your RETREAT; Power-reductions to your opponent's Character on FRONT are increased by 1000 this turn",
+        can: A => A.ret(A.p).length > 0,
+        why: A => 'your RETREAT has no Character to prune.',
+        run: A => {
+          const c = A.ask('c', { text: 'Choose 1 of your Characters in RETREAT to prune', from: A.ret(A.p), prefer: 'low' });
+          if (!c.length || A.prune(c[0], 'Chaos Calamity') === false) return;
+          A.redPlus(A.opp(A.p), 'Chaos Calamity');
+        }
+      }]
+    },
+    /* 「Sovereign of Battleworld」Doctor Doom — UNIQUE; AUTO【BASE】 Lv+2 */
+    'BP02-032': {
+      unique: true,
+      auto: [{ stat: 'lv', zone: 'BASE', value: (A, src, tgt) => tgt === src ? 2 : 0 }],
+      acti: [{
+        id: 'sovereign', zone: 'FIELD', counter: true, once: true, label: 'Sovereign of Battleworld: attach 1 [Doombot] Character from your HAND to 1 of your [Doctor Doom] Characters, then draw 1 card',
+        can: A => A.hand(A.p).some(i => nameHas(A, i, 'Doombot')) && A.chars(A.p).some(i => nameHas(A, i, 'Doctor Doom')),
+        why: A => 'you need a Character with Doombot in its name in your HAND and a Character with Doctor Doom in its name on your FIELD.',
+        run: A => {
+          const d = A.ask('d', { text: 'Choose 1 Character with Doombot in its name in your HAND to attach', from: A.hand(A.p).filter(i => nameHas(A, i, 'Doombot')), prefer: 'high' });
+          const h = A.ask('h', { text: 'Choose 1 of your Characters with Doctor Doom in its name on the FIELD to attach it to', from: A.chars(A.p).filter(i => nameHas(A, i, 'Doctor Doom')), prefer: 'high' });
+          if (!d.length || !h.length) return;
+          if (A.attach(d[0], h[0]) !== false && A.host(d[0]) === h[0]) A.draw(A.p, 1);
+        }
+      }]
+    },
+    /* 「The Void」Sentry — UNIQUE; Q2 (pola BP01-028: A.p = pengendali, kartu kembali ke pemiliknya saat keluar FIELD) */
+    'BP02-041': {
+      unique: true,
+      acti: [{
+        id: 'void', zone: 'HAND', counter: true, label: "The Void: place this card from your HAND into your opponent's BASE",
+        can: A => { const op = A.opp(A.p); return A.setCount(op) === 0 && A.baseRoom(op) > 0 && A.canPlace(A.self, op); },
+        why: A => 'your opponent must have 0 Face-Down Cards in BASE and room in BASE (and no card with the same name on their FIELD).',
+        run: A => { A.placeOnto(A.self, 'BASE', A.opp(A.p), 'The Void'); }
+      }],
+      trig: [{
+        id: 'start', zone: 'FIELD', label: 'The Void',
+        when: (e, self, A) => e.k === 'TURN_START' && e.p === A.opp(A.p),
+        can: A => fieldLv(A, A.p) > fieldLv(A, A.opp(A.p)),
+        run: A => {
+          const top = Math.max(...A.chars(A.p).map(i => A.lv(i)));
+          const t = A.ask('t', { text: "Choose 1 of your opponent's Characters with the highest Lv on their FIELD: it is pruned (The Void)", from: A.chars(A.p).filter(i => A.lv(i) === top), p: A.opp(A.p), prefer: 'high' });
+          t.forEach(i => A.prune(i, 'The Void'));
+        }
+      }]
+    },
+    /* 「Instant Strike」Wolverine — UNIQUE; Q4 */
+    'BP02-048': {
+      unique: true,
+      noCounter: (A, self) => A.tp === A.ctrl(self)
+    },
+    /* 「Deflect Counter」Shang-Chi — Q5: jarak 3 hanya untuk serangan dari FRONT lawan */
+    'BP02-058': {
+      distIn: (A, self, atk, aslot) => A.phase === 'battle' && A.tp === A.opp(A.ctrl(self)) && aslot === 'F' ? 3 : null
+    },
+    /* 「Binary Form」Captain Marvel */
+    'BP02-073': {
+      trig: [{
+        id: 'binary', zone: 'HAND', optional: true, label: 'Binary Form',
+        text: 'Binary Form: discard this card from your HAND to place 1 Character with Captain Marvel in its name from your RETREAT onto your BATTLE?',
+        when: (e, self, A) => e.k === 'RETREATED' && e.from === 'field' && e.fromZone === 'bat' && !e.fd && e.ctrl === A.p && A.owner(e.c) === A.p && nameHas(A, e.c, 'Captain Marvel') &&
+          (e.cause === 'lost the fight' || e.cause === 'BOTH LOSE' || e.by === A.opp(A.p)),
+        // Pilihan dibuat sebelum membuang; kartu ini sendiri ikut dihitung (sesudah dibuang ia ada di RETREAT).
+        can: A => A.emptySlots(A.p).length > 0 && A.ret(A.p).concat([A.self]).some(i => nameHas(A, i, 'Captain Marvel')),
+        run: A => {
+          const c = A.ask('c', { text: 'Choose 1 Character with Captain Marvel in its name in your RETREAT to place onto your BATTLE (this card counts: it is discarded first)', from: A.ret(A.p).concat([A.self]).filter(i => nameHas(A, i, 'Captain Marvel')), prefer: 'high' });
+          const to = A.pick('to', 'Choose an empty area in your BATTLE', slotOpts(A, A.emptySlots(A.p)));
+          if (!c.length || !to || A.discard(A.self, 'Binary Form') === false) return;
+          if (A.zone(c[0]) === 'RETREAT') A.place(c[0], to, 'Binary Form');
+        }
+      }]
+    },
+    /* 「Legion Commander」Thanos — UNIQUE */
+    'BP02-074': {
       unique: true,
       trig: [{
-        id: 'up', zone: 'BATTLE', label: 'Photonic Relay',
-        when: (e, self) => e.k === 'STAT_UP' && e.c === self && !!e.p,
-        can: A => A.battleChars(A.p).some(i => A.pw(i) >= 3000),
-        run: A => { A.battleChars(A.p).filter(i => A.pw(i) >= 3000).forEach(i => A.mod(i, 'r', 1, 'Photonic Relay')); }
+        id: 'legion', zone: 'HAND', optional: true, label: 'Legion Commander',
+        text: 'Legion Commander: place this card from your HAND onto your FIELD and draw 1 card?',
+        when: (e, self, A) => e.k === 'ENTER' && !e.att && e.p === A.p && e.c !== self && isBOC(A, e.c),
+        can: A => A.canPlace(A.self, A.p),
+        run: A => {
+          const to = askSpot(A, 'to', A.self, A.spots(A.p));
+          if (to && A.place(A.self, to, 'Legion Commander')) A.draw(A.p, 1);
+        }
+      }, {
+        id: 'cmd', zone: 'FIELD', once: true, optional: true, label: 'Legion Commander',
+        text: 'Legion Commander: place that Character from VOID onto your BATTLE?',
+        when: (e, self, A) => e.k === 'VOIDED' && e.c !== self && A.owner(e.c) === A.p && isBOC(A, e.c),
+        can: A => A.emptySlots(A.p).length > 0 && A.zone(ev(A).c) === 'VOID',
+        run: A => {
+          const c = ev(A).c;
+          const to = A.pick('to', 'Choose an empty area in your BATTLE for ' + A.name(c), slotOpts(A, A.emptySlots(A.p)));
+          if (to && A.zone(c) === 'VOID') A.place(c, to, 'Legion Commander');
+        }
+      }]
+    },
+    /* 「Dimensional Interference」Clea */
+    'BP02-099': {
+      acti: [{
+        id: 'dim', zone: 'HAND', label: 'Dimensional Interference: place this card into your BASE, then you may return 1 Lv3 Character from your VOID to your HAND',
+        can: A => A.baseRoom(A.p) > 0 && A.canPlace(A.self, A.p),
+        run: A => {
+          const v = A.ask('v', { text: 'You may choose 1 of your Lv3 Characters in VOID to return to your HAND', from: A.voidOf(A.p).filter(i => A.origLv(i) === 3), min: 0, prefer: 'high' });
+          if (A.place(A.self, 'BASE', 'Dimensional Interference') && v.length && A.zone(v[0]) === 'VOID') A.toHand(v[0], 'Dimensional Interference');
+        }
       }]
     }
   });

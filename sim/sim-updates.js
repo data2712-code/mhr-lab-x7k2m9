@@ -16,6 +16,17 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-06', t: 'news', v: 'o2.76',
+      en: { h: 'BP02 Doomsday: 78 of 87 cards have effects', b: [
+        '78 of the 87 BP02 cards shown on MHR Deck Lab now have effects in the simulator, including the new Doctor Doom, Captain Marvel, Thanos and Clea. BP02 stays hidden in the Battle Sim until the set opens.',
+        'New rulings for New Black Widow, Sentry, Scarlet Witch, Wolverine and Shang-Chi: Rules RS-094.'
+      ] },
+      id: { h: 'BP02 Doomsday: 78 dari 87 kartu sudah punya efek', b: [
+        '78 dari 87 kartu BP02 yang tampil di MHR Deck Lab kini sudah punya efek di simulator, termasuk Doctor Doom, Captain Marvel, Thanos dan Clea yang baru. BP02 tetap disembunyikan di Battle Sim sampai set dibuka.',
+        'Ruling baru untuk New Black Widow, Sentry, Scarlet Witch, Wolverine dan Shang-Chi: Rules RS-094.'
+      ] }
+    },
+    {
       d: '2026-12-05', t: 'news', v: 'o2.75',
       en: { h: 'BP02 Doomsday: card effects in progress', b: [
         '70 of the 84 BP02 cards shown on MHR Deck Lab now have effects in the simulator. BP02 stays hidden in the Battle Sim until the set opens.',

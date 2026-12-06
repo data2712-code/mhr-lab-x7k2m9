@@ -18,7 +18,7 @@
    =================================================================== */
 (function () {
   'use strict';
-  const SIM_URL = 'sim/index.html?v=o2.75';   // o2.75: efek BP02 cicilan 2 (BP02 tetap tersembunyi), RS-093 · o2.74: laporan #117–#122 — abandon 2 timeout tanpa aksi, +5 dtk per pilihan efek, Battle Phase 0:45, peringatan jam tipis, Silk, Echo of Fate · o2.73: pemberitahuan Counter di-Pass otomatis + jeda tombol Pass (laporan #112)
+  const SIM_URL = 'sim/index.html?v=o2.76';   // o2.76: efek BP02 cicilan 3 (78/87, BP02 tetap tersembunyi), mesin 0.14.17, RS-094 · o2.75: efek BP02 cicilan 2 (BP02 tetap tersembunyi), RS-093 · o2.74: laporan #117–#122 — abandon 2 timeout tanpa aksi, +5 dtk per pilihan efek, Battle Phase 0:45, peringatan jam tipis, Silk, Echo of Fate · o2.73: pemberitahuan Counter di-Pass otomatis + jeda tombol Pass (laporan #112)
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const q = s => document.querySelector(s);
   const admin = () => (typeof isAccountAdmin !== 'undefined' && isAccountAdmin);

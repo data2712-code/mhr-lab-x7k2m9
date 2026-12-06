@@ -29,7 +29,7 @@
 (function (root) {
   'use strict';
 
-  const VERSION = '0.14.16';   // o2.74 (keputusan pemilik 4 Des 2026, laporan #117–#122): online — 2 timeout tanpa satu aksi pun = keluar (abandon), aksi otomatis server ditandai {auto:1}; 「Sense of Multiverse」Silk tidak lagi bertanya bila Silk sudah keluar FIELD (laporan #118) · o2.72 (keputusan pemilik 2 Des 2026): Red Goblin menghitung Lv tercetak kartu yang di-prune (RS-088, laporan #113); Venom 2099 terpicu lagi saat aura Power- lawan kembali sesudah Retreat (laporan #115) · o2.70 (keputusan pemilik 30 Nov 2026, laporan #110): efek yang memeriksa Lv kartu yang keluar dari FIELD / kalah bertarung memakai Lv tercetak, modifikasi Lv di FIELD tidak dihitung (RS-087) · o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
+  const VERSION = '0.14.17';   // o2.76 (keputusan pemilik 6 Des 2026, BP02 Q1–Q5, RS-094): "activation+1" (BP02-003), Power-reduction +1000 di FRONT lawan (BP02-025), lewati Counter Step (def.noCounter, BP02-048), jarak dari FRONT lawan diubah oleh kartu yang diserang (def.distIn, BP02-058) · o2.74 (keputusan pemilik 4 Des 2026, laporan #117–#122): online — 2 timeout tanpa satu aksi pun = keluar (abandon), aksi otomatis server ditandai {auto:1}; 「Sense of Multiverse」Silk tidak lagi bertanya bila Silk sudah keluar FIELD (laporan #118) · o2.72 (keputusan pemilik 2 Des 2026): Red Goblin menghitung Lv tercetak kartu yang di-prune (RS-088, laporan #113); Venom 2099 terpicu lagi saat aura Power- lawan kembali sesudah Retreat (laporan #115) · o2.70 (keputusan pemilik 30 Nov 2026, laporan #110): efek yang memeriksa Lv kartu yang keluar dari FIELD / kalah bertarung memakai Lv tercetak, modifikasi Lv di FIELD tidak dihitung (RS-087) · o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
   const SLOTS = ['F', 'W1', 'W2', 'B'];
   const SLOT_NAME = { F: 'FRONT', W1: 'WING 1', W2: 'WING 2', B: 'BACK', BASE: 'BASE' };
   // Posisi pada garis serangan (303.2.a.4.3.1.1): BACK sendiri = 0, WING = 1,
@@ -360,8 +360,11 @@
       const ds = defOf(st, src);
       if (ds && ds.redCut && inZone(st, src, ds.redCut.zone)) { try { cut += ds.redCut.value(readApi(st, src), src, iid) || 0; } catch (e) { /* abaikan */ } }
     });
-    if (mul === 1 && !cut) return null;
-    return v => Math.min(0, v + cut) * mul;          // K-37: dikurangi (Tony) dulu, lalu dilipatgandakan (Scream)
+    // o2.76 (RS-094, BP02-025): "Power-reductions … on FRONT are increased by 1000" — per efek pengurangan (aura AUTO juga),
+    // untuk Karakter mana pun yang berada di FRONT selama giliran itu. Urutan: diperbesar, lalu dikurangi (Tony), lalu dilipatgandakan (Scream).
+    const inc = L && L.zone === 'bat' && L.slot === 'F' && st.redUp && st.redUp.t === st.turn ? 1000 * (st.redUp['n' + L.p] || 0) : 0;
+    if (mul === 1 && !cut && !inc) return null;
+    return v => Math.min(0, v - inc + cut) * mul;          // K-37: dikurangi (Tony) dulu, lalu dilipatgandakan (Scream)
   }
   function adjEntries(st, iid, stat) {
     const ents = statEntries(st, iid, stat);
@@ -1356,6 +1359,11 @@
       abilities: i => abilityCount(st, i),
       callsMade: p => (st.tp === p ? st.cnt.call : 0) + st.cnt.cc[p] + st.cnt.ccp[p],
       noEffectText: i => { const t = textEn(cardOf(st, i)).trim(); return !t || /has no effect text/i.test(t); },
+      // o2.76 (RS-094): ACTI terbatas (ONCE/TWICE PER TURN) milik kartu i, dan "activation+1" untuk salah satunya.
+      limitedActis: i => { const d = defOf(st, i); return (d && d.acti || []).filter(e => e.once || e.times).map(e => ({ id: e.id, label: e.label || 'Activate', counter: !!e.counter })); },
+      actiPlus(i, eff, why) { A.mark(); const x = st.inst[i]; if (!x.ap) x.ap = {}; const w = x.ap[eff]; x.ap[eff] = { t: st.turn, n: (w && w.t === st.turn ? w.n : 0) + 1 }; const e = actiDef(st, i, eff); log(st, 'mod', nameOf(st, i) + ': ' + (e && e.label ? e.label.split(':')[0] : 'its ACTI effect') + ' gets activation+1 this turn' + (why ? ' (' + why + ')' : '') + '.'); },
+      // o2.76 (RS-094, BP02-025): setiap pengurangan Power pada Karakter di FRONT pemain p diperbesar 1000 giliran ini.
+      redPlus(p, why) { A.mark(); if (!st.redUp || st.redUp.t !== st.turn) st.redUp = { t: st.turn, n0: 0, n1: 0 }; st.redUp['n' + p] += 1; st.mver = (st.mver || 0) + 1; log(st, 'mod', 'This turn, any Power-reductions to ' + plabel(st, p) + "'s Character on FRONT are increased by 1000" + (why ? ' (' + why + ')' : '') + '.'); },
       setNoCost(i, why) { A.mark(); st.inst[i].gr.nocost = st.turn; log(st, 'mod', nameOf(st, i) + ' cannot be retreated to call a Character this turn' + (why ? ' (' + why + ')' : '') + '.'); },
       noCost5(p, why) { A.mark(); st.cnt.noCost5 = st.cnt.noCost5 || [false, false]; st.cnt.noCost5[p] = true; log(st, 'eff', plabel(st, p) + ' cannot retreat Characters with Lv5 or above to call a Character this turn' + (why ? ' (' + why + ')' : '') + '.'); },
       borrow(i, no, why) { A.mark(); st.inst[i].gr.borrow = no; st.inst[i].gr.borrowT = st.turn; st.mver = (st.mver || 0) + 1; log(st, 'mod', nameOf(st, i) + ' gets the effects of ' + nameEn(card(no)) + ' this turn' + (why ? ' (' + why + ')' : '') + '.'); },
@@ -1474,6 +1482,9 @@
     const dist = s => {
       let d = distance(L.slot, s);
       if (def && def.dist && inZone(st, iid, 'BATTLE')) { try { const v = def.dist(readApi(st, iid), iid, s); if (v != null) d = v; } catch (e) { /* abaikan */ } }
+      // o2.76 (RS-094, BP02-058): kartu yang diserang mengubah jarak dari penyerang (def.distIn di kartu bertahan).
+      const t = O.bat[s], dt = t && !st.vanilla ? defOf(st, t) : null;
+      if (dt && dt.distIn && inZone(st, t, 'BATTLE')) { try { const v = dt.distIn(readApi(st, t), t, iid, L.slot); if (v != null) d = v; } catch (e) { /* abaikan */ } }
       return d;
     };
     // Laporan #19 (14 Nov 2026): serangan yang sedang berjalan tidak dihitung, jadi batas "serangan kedua hanya ke Karakter"
@@ -1890,6 +1901,11 @@
   }
 
   /* ---------------- ACTI & COUNTER CALL ---------------- */
+  // o2.76 (RS-094, BP02-003): "activation+1" = batas ONCE/TWICE PER TURN efek ACTI itu bertambah 1 giliran ini (x.ap).
+  // Pemakaian dihitung di x.tw (juga untuk ONCE PER TURN); x.once tetap diisi seperti dulu.
+  function actiSpent(st, iid, e) { const x = st.inst[iid], w = x.tw[e.id]; if (w && w.t === st.turn) return w.n; return e.once && x.once[e.id] === st.turn ? 1 : 0; }
+  function actiCap(st, iid, e) { const x = st.inst[iid], b = x.ap && x.ap[e.id] && x.ap[e.id].t === st.turn ? x.ap[e.id].n : 0; return (e.times || 1) + b; }
+  function actiUsedUp(st, iid, e) { return !!(e.once || e.times) && actiSpent(st, iid, e) >= actiCap(st, iid, e); }
   // Daftar efek ACTI yang bisa diaktifkan pemain p sekarang (inCounter = di window Counter).
   function actiOptions(st, p, inCounter) {
     if (st.vanilla) return [];
@@ -1900,8 +1916,7 @@
       def.acti.forEach(e => {
         if (inCounter && !e.counter) return;
         if (!inZone(st, iid, e.zone)) return;
-        if (e.once && st.inst[iid].once[e.id] === st.turn) return;
-        if (e.times) { const w = st.inst[iid].tw[e.id]; if (w && w.t === st.turn && w.n >= e.times) return; }
+        if (actiUsedUp(st, iid, e)) return;
         let ok = true;
         try { ok = !e.can || e.can(api(st, { p, ans: {}, c: iid }, iid)); } catch (x) { ok = false; }   // 304.2.b
         if (ok) out.push({ c: iid, eff: e.id, label: e.label || 'Activate' });
@@ -1923,8 +1938,7 @@
     const nm = nameOf(st, iid) + (e.label ? ' — ' + e.label : '');
     if (inCounter && !e.counter) return nm + ': this effect cannot be activated during a Counter (304.2.b).';
     if (!inZone(st, iid, e.zone)) return nm + ': this effect can only be activated from the ' + ({ HAND: 'HAND', FIELD: 'FIELD', BATTLE: 'BATTLE area', BASE: 'BASE', RETREAT: 'RETREAT', VOID: 'VOID' }[e.zone] || e.zone) + '.';
-    if (e.once && st.inst[iid].once[e.id] === st.turn) return nm + ': already used this turn (once per turn).';
-    if (e.times) { const w = st.inst[iid].tw[e.id]; if (w && w.t === st.turn && w.n >= e.times) return nm + ': already used ' + e.times + 'x this turn.'; }
+    if (actiUsedUp(st, iid, e)) { const n = actiSpent(st, iid, e); return nm + ': already used ' + (n === 1 ? 'this turn (once per turn).' : n + 'x this turn.'); }
     if (e.needHost && !st.inst[iid].host) return nm + ': only works while this card is attached to a Character. It is not attached right now.';   // o2.40 (laporan #34)
     // o2.74 (laporan #120): efek boleh menyebut syarat mana yang belum terpenuhi (e.why → teks, atau kosong bila tidak tahu).
     if (e.why) { let w = ''; try { w = e.why(api(st, { p, ans: {}, c: iid }, iid)) || ''; } catch (x) { w = ''; } if (w) return nm + ': ' + w; }
@@ -2520,7 +2534,7 @@
             (air ? "the opponent's " + SLOT_NAME[a.tg] + ' as a Weakness with AIR STRIKE (305.5)' : tg ? nameOf(st, tg) + " (opponent's " + SLOT_NAME[a.tg] + ', Power ' + getPower(st, tg) + ')' : "the Weakness at the opponent's " + SLOT_NAME[a.tg]) + '.');
           st.win = { kind: 'step', next: opp(p), passes: 0 };
           emit(st, { k: 'ATTACK', a: a.a, tg: tg || null, slot: a.tg, air, lv: getLv(st, a.a) });
-          log(st, 'step', 'Counter Step.');
+          counterStepStart(st, a.a);
         }
         break;
       }
@@ -2530,7 +2544,7 @@
         markTarget(st, tg);
         log(st, 'attack', plabel(st, p) + ': ' + nameOf(st, pr.a) + ' selects a new Attack Target: ' + (air ? "the opponent's " + SLOT_NAME[a.tg] + ' as a Weakness (AIR STRIKE)' : tg ? nameOf(st, tg) : "the Weakness at the opponent's " + SLOT_NAME[a.tg]) + ' (303.2.a.4.3.2.2).');
         st.win = { kind: 'step', next: opp(p), passes: 0 };
-        log(st, 'step', 'Counter Step.');
+        counterStepStart(st, pr.a);
         break;
       }
       case 'counter': {
@@ -2622,10 +2636,18 @@
     emit(st, { k: 'ENTER', c: a.c, p, how: counter ? 'ccall' : 'call', from: 'hand' });
     settle(st);
   }
+  // o2.76 (RS-094, BP02-048): "you skip the Counter Step of this card's Fight Flow" — tidak ada COUNTER, COUNTER CALL, maupun BLOCK.
+  function counterStepStart(st, atk) {
+    const d = st.vanilla ? null : defOf(st, atk);
+    let skip = false;
+    if (d && d.noCounter && inZone(st, atk, 'BATTLE')) { try { skip = !!d.noCounter(readApi(st, atk), atk); } catch (e) { skip = false; } }
+    if (skip) { st.win.passes = 2; st.win.skip = true; log(st, 'step', 'Counter Step skipped (' + nameOf(st, atk) + '). No COUNTER, COUNTER CALL or BLOCK.'); }
+    else log(st, 'step', 'Counter Step.');
+  }
   function activate(st, p, a) {
     const e = actiDef(st, a.c, a.eff);
     if (e.once) st.inst[a.c].once[e.id] = st.turn;
-    if (e.times) { const x = st.inst[a.c], w = x.tw[e.id]; x.tw[e.id] = { t: st.turn, n: (w && w.t === st.turn ? w.n : 0) + 1 }; }
+    if (e.times || (e.once && e.id !== '$block')) { const x = st.inst[a.c], w = x.tw[e.id]; x.tw[e.id] = { t: st.turn, n: (w && w.t === st.turn ? w.n : 0) + 1 }; }
     const job = { id: ++st.jid, c: a.c, p, kind: 'acti', eff: e.id, opt: false, ans: {}, born: st.log.length, ai: st.actions.length - 1, lg: st.log.length, k0: cancelKey(st, p) };
     log(st, 'acti', plabel(st, p) + ' activates ' + jobLabel(st, job) + '.');
     st.job = job;

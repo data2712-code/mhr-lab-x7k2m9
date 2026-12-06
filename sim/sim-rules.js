@@ -890,6 +890,15 @@
     'BP02 masih disembunyikan di Battle Sim. Bacaan ini mengikuti teks Inggris resmi dan ruling yang ada, dan bisa berubah saat BP02 dibuka. "Different name" = nama kartu lengkap termasuk julukan 「」 (CR 101.1.d). TRIG tanpa "may" selalu dijalankan bila bisa (mis. 「Mirror Dimension」Doctor Strange wajib mem-prune 3 kartu RETREAT saat lawan menyerang).',
     '「Bifrost Crossing」Heimdall: menaruh Karakter [Asgard] dan menutup Heimdall adalah satu pilihan; bila tidak menaruh, Heimdall tetap terbuka. 「Red Iron Curtain」Red Guardian: X = Power cetak kartu terpasang yang di-prune. 「Hazareth Blast」Doombot: Karakter yang diserang hanya pindah bila BACK lawan kosong. 「Behind Enemy Lines」Ghost yang terpasang di Karakter lawan: "your opponent" = pemain yang tidak mengendalikan Ghost.'
   ]);
+  r('RS-094', 'cards', 'owner', ['BP02-003', 'BP02-041', 'BP02-025', 'BP02-048', 'BP02-058'], [
+    'BP02 Doomsday (not playable yet): owner decisions of 6 Dec 2026',
+    '「Reboot」New Black Widow: "activation+1" lets the chosen ACTI effect be used one more time this turn (a ONCE PER TURN effect can be used twice). COUNTER·ACTI effects count; COUNTER CALL is not affected. 「The Void」Sentry in your opponent\'s BASE is controlled by your opponent, so "your" on Sentry means that player. When Sentry leaves the field (RETREAT, prune, back to the Deck or HAND), it goes to its original owner, like 「Behind Enemy Lines」Ghost (BP01-028).',
+    '「Chaos Calamity」Scarlet Witch: every Power-reduction effect on your opponent\'s Character on FRONT is increased by 1000, AUTO auras included, for any Character that is on FRONT during that turn. 「Instant Strike」Wolverine: skipping the Counter Step means no COUNTER, no COUNTER CALL and no BLOCK in that fight. 「Deflect Counter」Shang-Chi: the distance changes to 3 only for attacks from your opponent\'s FRONT.'
+  ], [
+    'BP02 Doomsday (belum bisa dimainkan): keputusan pemilik 6 Des 2026',
+    '「Reboot」New Black Widow: "activation+1" membuat efek ACTI yang dipilih bisa dipakai 1 kali lagi giliran ini (efek ONCE PER TURN bisa dipakai 2x). Efek COUNTER·ACTI ikut terhitung; COUNTER CALL tidak terpengaruh. 「The Void」Sentry di BASE lawan dikendalikan lawan, jadi "your" pada Sentry = pemain itu. Saat Sentry keluar FIELD (RETREAT, prune, kembali ke Deck atau HAND), kartu itu kembali ke pemilik aslinya, seperti 「Behind Enemy Lines」Ghost (BP01-028).',
+    '「Chaos Calamity」Scarlet Witch: setiap efek pengurangan Power pada Karakter lawan di FRONT diperbesar 1000, termasuk aura AUTO, untuk Karakter mana pun yang berada di FRONT sepanjang giliran itu. 「Instant Strike」Wolverine: Counter Step yang dilewati berarti tidak ada COUNTER, COUNTER CALL, maupun BLOCK dalam pertarungan itu. 「Deflect Counter」Shang-Chi: jarak menjadi 3 hanya untuk serangan dari FRONT lawan.'
+  ]);
 
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;
