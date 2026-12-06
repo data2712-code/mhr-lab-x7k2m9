@@ -1033,6 +1033,19 @@
           const h = A.ask('h', { text: 'Choose 1 Character in the field (either player) to attach Anti-Venom to', from: A.allChars().filter(i => i !== A.self), prefer: 'high' });
           if (inBattle(A, A.self)) A.attach(A.self, h[0]);
         }
+      }, {
+        // o2.78 (keputusan pemilik 6 Des 2026, RS-096): dipasang ke Karakter yang membuat kartu terpasangnya kehilangan efek
+        // (BP02-011 Wolverine, BP02-044 Doctor Strange) → saling meniadakan; pengendali Karakter itu memilih SEKALI efek siapa yang aktif.
+        id: 'cancel', zone: 'FIELD', label: 'Spider-Ally Anti-Venom (cancel each other)',
+        when: (e, self, A) => e.k === 'ATTACHED' && e.c === self && A.muteHost(e.host),
+        can: A => !!A.host(A.self),
+        run: A => {
+          const h = A.host(A.self);
+          const w = A.pick('w', 'Anti-Venom and ' + A.name(h) + ' cancel each other. Choose whose effect stays active while Anti-Venom is attached', [
+            { v: 'att', label: 'Anti-Venom: ' + A.name(h) + ' loses its effects' },
+            { v: 'host', label: A.name(h) + ': Anti-Venom loses its effects' }], A.ctrl(h));
+          if (w && A.host(A.self) === h) A.cancelPick(A.self, h, w, 'Spider-Ally Anti-Venom');
+        }
       }]
     },
     /* 「The Legacy」Superior Spider-Man */

@@ -199,7 +199,7 @@
      CICILAN 2 (5 Des 2026, riwayat #178) — 58 kartu, tanpa perubahan mesin. Dibuat dari e_en cards.js v7.94-bp02i.
      ⚠ fan:2 (teks terjemahan penggemar dari spoiler China, BELUM RESMI — cek ulang saat teks Inggris resmi terbit):
        BP02-008 Red Guardian, 009 U.S. Agent, 010 Shang-Chi, 018 Bruce Banner (juga 019 Sentinel di cicilan 1).
-     Belum dibuat (lihat RS-093): 011, 020, 026, 031, 044, 081, 083, 086, 097 (003, 025, 041, 048, 058: cicilan 3) — butuh tambahan mesin
+     Sisa kartu dari cicilan 2: 003, 025, 041, 048, 058 (cicilan 3, RS-094); 011, 020, 026, 031, 044, 081, 083, 086, 097 (cicilan 4, RS-095) — butuh tambahan mesin
      atau keputusan aturan pemilik.
      Bacaan yang dipakai (RS-093):
        - "different name" = nama kartu lengkap termasuk julukan 「」 (CR 101.1.d, sama seperti RS Rocket Raccoon).
@@ -1336,6 +1336,186 @@
         run: A => {
           const v = A.ask('v', { text: 'You may choose 1 of your Lv3 Characters in VOID to return to your HAND', from: A.voidOf(A.p).filter(i => A.origLv(i) === 3), min: 0, prefer: 'high' });
           if (A.place(A.self, 'BASE', 'Dimensional Interference') && v.length && A.zone(v[0]) === 'VOID') A.toHand(v[0], 'Dimensional Interference');
+        }
+      }]
+    }
+  });
+
+  /* ===================================================================
+     CICILAN 4 (6 Des 2026, riwayat #180) — mesin 0.14.18 (o2.77). 9 kartu yang butuh tambahan mesin → 87/87.
+     Hook baru (RS-095): def.muteAtt (kartu terpasang kehilangan efek), event REVEALED (kartu HAND diperlihatkan efek),
+     event TIMELINE_UP (Rush Point masuk TIMELINE), A.extraAttack (+1 kesempatan menyerang), gr.no_<kemampuan> (kehilangan
+     kemampuan giliran ini), def.oppNoCost (aura larangan biaya CALL untuk lawan).
+     ⚠ fan:2 (belum resmi): BP02-020 Sentinel.
+     Bacaan Claude (RS-095, pemilik boleh mengubah):
+       - TIMELINE bertambah = sekali per serangan Weakness yang berhasil (ONSLAUGHT yang menambah 2 kartu tetap 1 kali).
+       - 044 "attach 2": hanya bisa diaktifkan bila ada ≥ 2 Karakter [Human] di RETREAT sebelum membuang.
+       - 011: Karakter lawan yang dipasang tetap milik lawan; saat keluar FIELD kembali ke zona pemiliknya.
+       - 083: X = jumlah kartu terpasang Karakter induk (termasuk 083); Lv sumber = Lv saat itu.
+       - 086: Lv6 = Lv saat itu (modifikasi Lv dihitung).
+     =================================================================== */
+  const timelineUp = (e, A) => e.k === 'TIMELINE_UP' && e.p === A.p;
+  const attCountPw = (A, src, tgt) => tgt === src ? 1000 * A.attached(src).length : 0;
+  const fightWonBy = (e, c) => e.k === 'FIGHT_WON' && e.c === c;
+
+  Object.assign(DEFS, {
+    /* 「Berserker Rage」Wolverine — ASSAULT; kartu terpasang kehilangan efek; Power+X000 */
+    'BP02-011': {
+      assault: true, muteAtt: true,
+      auto: [{ stat: 'p', zone: 'FIELD', value: attCountPw }],
+      trig: [{
+        id: 'rage', zone: 'BATTLE', optional: true, label: 'Berserker Rage',
+        text: "Berserker Rage: attach 1 of your opponent's Characters in RETREAT to this card?",
+        when: (e, self) => fightWonBy(e, self),
+        can: A => A.ret(A.opp(A.p)).length > 0 && inBat(A, A.self),
+        run: A => {
+          const c = A.ask('c', { text: "Choose 1 of your opponent's Characters in RETREAT to attach to this card", from: A.ret(A.opp(A.p)), prefer: 'high' });
+          if (c.length && inBat(A, A.self)) A.attach(c[0], A.self);
+        }
+      }]
+    },
+    /* ⚠ fan:2 (belum resmi) 「Mutant Devourer」Sentinel */
+    'BP02-020': {
+      restrict: (A, src, tgt) => tgt === src && inBat(A, src) && A.battleChars(A.ctrl(src)).some(i => i !== src && A.name(i) === A.name(src)) ? { atk: true } : null,
+      trig: [{
+        id: 'devour', zone: 'HAND', optional: true, label: 'Mutant Devourer',
+        text: 'Mutant Devourer: retreat 1 of your [Mutant] Characters in BATTLE to place this card into your BATTLE?',
+        when: (e, self, A) => timelineUp(e, A),
+        can: A => A.battleChars(A.p).some(i => isMutant(A, i)) && A.canPlace(A.self, A.p),
+        run: A => {
+          const c = A.ask('c', { text: 'Choose 1 of your [Mutant] Characters in BATTLE to retreat', from: A.battleChars(A.p).filter(i => isMutant(A, i)), prefer: 'low' });
+          if (!c.length) return;
+          const opts = A.emptySlots(A.p).concat([A.slot(c[0])]).filter(Boolean);
+          const to = A.pick('to', 'Choose the area in your BATTLE for 「Mutant Devourer」Sentinel', slotOpts(A, opts));
+          if (A.retreat(c[0], 'Mutant Devourer') === false || !to) return;
+          A.place(A.self, to, 'Mutant Devourer');
+        }
+      }]
+    },
+    /* 「Flame Burst」Human Torch */
+    'BP02-026': {
+      trig: [{
+        id: 'burst', zone: 'HAND', label: 'Flame Burst',
+        when: (e, self) => e.k === 'REVEALED' && e.c === self,
+        can: A => oppBattle(A).length > 0,
+        run: A => {
+          const t = A.ask('t', { text: "Choose 1 of your opponent's Characters on BATTLE (Power-1000 this turn)", from: oppBattle(A), prefer: 'high' });
+          t.forEach(i => A.mod(i, 'p', -1000, 'Flame Burst'));
+        }
+      }],
+      acti: [{
+        id: 'flame', zone: 'BATTLE', once: true, label: "Flame Burst: this card and 1 of your opponent's Characters on BATTLE get Power-1000, then this card gets R+1",
+        can: A => oppBattle(A).length > 0,
+        run: A => {
+          const t = A.ask('t', { text: "Choose 1 of your opponent's Characters on BATTLE (Power-1000 this turn)", from: oppBattle(A), prefer: 'high' });
+          if (!t.length) return;
+          A.mod(A.self, 'p', -1000, 'Flame Burst'); A.mod(t[0], 'p', -1000, 'Flame Burst');
+          if (A.loc(A.self)) A.mod(A.self, 'r', 1, 'Flame Burst');
+        }
+      }]
+    },
+    /* 「Time Quest」Loki — UNIQUE */
+    'BP02-031': {
+      unique: true,
+      trig: [{
+        id: 'quest', zone: 'BATTLE', optional: true, label: 'Time Quest',
+        text: 'Time Quest: attach that [Asgard] Character to this card?',
+        when: (e, self, A) => e.k === 'RETREATED' && e.from === 'field' && !e.fd && e.c !== self && e.ctrl === A.p && A.owner(e.c) === A.p && isAsgard(A, e.c),
+        can: A => A.attached(A.self).length === 0 && A.zone(ev(A).c) === 'RETREAT',
+        run: A => { const c = ev(A).c; if (A.zone(c) === 'RETREAT' && A.attached(A.self).length === 0) A.attach(c, A.self); }
+      }, {
+        id: 'time', zone: 'BATTLE', optional: true, label: 'Time Quest',
+        text: 'Time Quest: prune 1 of the cards attached to this card to get 1 more chance to attack this turn?',
+        when: (e, self, A) => timelineUp(e, A),
+        can: A => A.attached(A.self).length > 0,
+        run: A => {
+          const a = A.ask('a', { text: 'Choose 1 of the cards attached to this card to prune', from: A.attached(A.self), prefer: 'low' });
+          if (a.length && A.prune(a[0], 'Time Quest') !== false && inBat(A, A.self)) A.extraAttack(A.self, 'Time Quest');
+        }
+      }]
+    },
+    /* 「Necromantic Possession Spell」Doctor Strange — kartu terpasang kehilangan efek; Power+X000 */
+    'BP02-044': {
+      muteAtt: true,
+      auto: [{ stat: 'p', zone: 'FIELD', value: attCountPw }],
+      acti: [{
+        id: 'necro', zone: 'FIELD', once: true, label: 'Necromantic Possession Spell: discard 1 card from your HAND, then attach 2 [Human] Characters from your RETREAT to this card',
+        can: A => A.hand(A.p).length > 0 && A.ret(A.p).filter(i => isHuman(A, i)).length >= 2,
+        why: A => 'you need 1 card in HAND and 2 [Human] Characters in your RETREAT.',
+        run: A => {
+          const d = A.ask('d', { text: 'Choose 1 card in your HAND to discard', from: A.hand(A.p), prefer: 'low' });
+          const h = A.ask('h', { text: 'Choose 2 [Human] Characters in your RETREAT to attach to this card', from: A.ret(A.p).filter(i => isHuman(A, i)), min: 2, max: 2, prefer: 'high' });
+          if (!d.length || A.discard(d[0], 'Necromantic Possession Spell') === false) return;
+          h.forEach(i => { if (A.loc(A.self) && A.zone(i) === 'RETREAT') A.attach(i, A.self); });
+        }
+      }]
+    },
+    /* 「Conversion Protocol」Doombot — UNIQUE */
+    'BP02-081': {
+      unique: true,
+      acti: [{
+        id: 'convert', zone: 'FIELD', once: true, label: 'Conversion Protocol: reveal 1 Character with Doom in its name from your HAND and place it face-down into your BASE',
+        can: A => A.baseRoom(A.p) > 0 && A.hand(A.p).some(i => nameHas(A, i, 'Doom')),
+        why: A => 'you need a Character with Doom in its name in your HAND and room in your BASE.',
+        run: A => {
+          const c = A.ask('c', { text: 'Choose 1 Character with Doom in its name in your HAND to reveal', from: A.hand(A.p).filter(i => nameHas(A, i, 'Doom')), prefer: 'high' });
+          if (!c.length) return;
+          A.reveal(c[0]);
+          if (A.zone(c[0]) === 'HAND' && A.baseRoom(A.p) > 0) A.toBaseFd(c[0], 'HAND');
+        }
+      }],
+      trig: [{
+        id: 'protocol', zone: 'FIELD', once: true, label: 'Conversion Protocol',
+        when: (e, self, A) => e.k === 'REVEALED' && e.p === A.p && e.by === A.p,
+        can: A => A.handCount(A.p) < A.handCount(A.opp(A.p)),
+        run: A => { A.draw(A.p, 1); }
+      }]
+    },
+    /* 「Dimensional Clone」Doombot — kebal efek kartu LvX lawan; induk menang → +1 kesempatan menyerang */
+    'BP02-083': {
+      shield: (A, self, src) => {
+        const h = A.host(self); if (!h) return false;
+        return A.ctrl(src) !== A.ctrl(self) && A.lv(src) === A.attached(h).length;
+      },
+      trig: [{
+        id: 'clone', zone: 'FIELD', once: true, optional: true, label: 'Dimensional Clone',
+        text: 'Dimensional Clone: prune 1 of your Characters in RETREAT to give the attached Character 1 more chance to attack this turn?',
+        when: (e, self, A) => !!A.host(self) && fightWonBy(e, A.host(self)),
+        can: A => A.ret(A.p).length > 0 && !!A.host(A.self) && inBat(A, A.host(A.self)),
+        run: A => {
+          const c = A.ask('c', { text: 'Choose 1 of your Characters in RETREAT to prune', from: A.ret(A.p), prefer: 'low' });
+          const h = A.host(A.self);
+          if (c.length && A.prune(c[0], 'Dimensional Clone') !== false && h && inBat(A, h)) A.extraAttack(h, 'Dimensional Clone');
+        }
+      }]
+    },
+    /* 「Limit Break」Jean Grey — UNIQUE */
+    'BP02-086': {
+      unique: true,
+      oppNoCost: (A, src, tgt) => A.lv(tgt) === 6,
+      trig: [{
+        id: 'limit', zone: 'BASE', optional: true, label: 'Limit Break',
+        text: 'Limit Break: put 1 [Mutant] Character from your RETREAT on top of your Deck?',
+        when: (e, self, A) => e.k === 'TURN_START' && e.p === A.p,
+        can: A => A.ret(A.p).some(i => isMutant(A, i)),
+        run: A => {
+          const c = A.ask('c', { text: 'Choose 1 [Mutant] Character in your RETREAT to put on top of your Deck', from: A.ret(A.p).filter(i => isMutant(A, i)), prefer: 'high' });
+          if (c.length) A.toDeckTop(c[0], 'Limit Break');
+        }
+      }]
+    },
+    /* 「Photon Missiles」Captain Marvel */
+    'BP02-097': {
+      trig: [{
+        id: 'photon', zone: 'BATTLE', once: true, optional: true, label: 'Photon Missiles',
+        text: "Photon Missiles: prune 1 of your Characters in RETREAT so 1 of your opponent's Characters loses [BLOCK] this turn?",
+        when: (e, self) => attackSelf(e, self),
+        can: A => A.ret(A.p).length > 0 && oppBattle(A).length > 0,
+        run: A => {
+          const c = A.ask('c', { text: 'Choose 1 of your Characters in RETREAT to prune', from: A.ret(A.p), prefer: 'low' });
+          const t = A.ask('t', { text: "Choose 1 of your opponent's Characters on BATTLE (loses [BLOCK] this turn)", from: oppBattle(A), prefer: 'high' });
+          if (!c.length || A.prune(c[0], 'Photon Missiles') === false) return;
+          t.forEach(i => { if (A.loc(i)) A.setFlag(i, 'no_block', 'Photon Missiles', 'loses [BLOCK]'); });
         }
       }]
     }

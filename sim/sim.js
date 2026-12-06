@@ -29,7 +29,7 @@
 (function (root) {
   'use strict';
 
-  const VERSION = '0.14.17';   // o2.76 (keputusan pemilik 6 Des 2026, BP02 Q1–Q5, RS-094): "activation+1" (BP02-003), Power-reduction +1000 di FRONT lawan (BP02-025), lewati Counter Step (def.noCounter, BP02-048), jarak dari FRONT lawan diubah oleh kartu yang diserang (def.distIn, BP02-058) · o2.74 (keputusan pemilik 4 Des 2026, laporan #117–#122): online — 2 timeout tanpa satu aksi pun = keluar (abandon), aksi otomatis server ditandai {auto:1}; 「Sense of Multiverse」Silk tidak lagi bertanya bila Silk sudah keluar FIELD (laporan #118) · o2.72 (keputusan pemilik 2 Des 2026): Red Goblin menghitung Lv tercetak kartu yang di-prune (RS-088, laporan #113); Venom 2099 terpicu lagi saat aura Power- lawan kembali sesudah Retreat (laporan #115) · o2.70 (keputusan pemilik 30 Nov 2026, laporan #110): efek yang memeriksa Lv kartu yang keluar dari FIELD / kalah bertarung memakai Lv tercetak, modifikasi Lv di FIELD tidak dihitung (RS-087) · o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
+  const VERSION = '0.14.19';   // o2.78 (keputusan pemilik 6 Des 2026, RS-096): Anti-Venom SP01-067 vs BP02-011/044 "saling meniadakan" — saat Anti-Venom baru dipasang, pengendali Karakter induk memilih sekali efek siapa yang aktif (gr.cancel) · o2.77 (BP02 cicilan 4, RS-095): kartu terpasang kehilangan efek (def.muteAtt), event REVEALED (kartu HAND diperlihatkan efek) & TIMELINE_UP, +1 kesempatan menyerang (gr.xatk), kehilangan kemampuan giliran ini (gr.no_<ab>), aura larangan biaya CALL lawan (def.oppNoCost) · o2.76 (keputusan pemilik 6 Des 2026, BP02 Q1–Q5, RS-094): "activation+1" (BP02-003), Power-reduction +1000 di FRONT lawan (BP02-025), lewati Counter Step (def.noCounter, BP02-048), jarak dari FRONT lawan diubah oleh kartu yang diserang (def.distIn, BP02-058) · o2.74 (keputusan pemilik 4 Des 2026, laporan #117–#122): online — 2 timeout tanpa satu aksi pun = keluar (abandon), aksi otomatis server ditandai {auto:1}; 「Sense of Multiverse」Silk tidak lagi bertanya bila Silk sudah keluar FIELD (laporan #118) · o2.72 (keputusan pemilik 2 Des 2026): Red Goblin menghitung Lv tercetak kartu yang di-prune (RS-088, laporan #113); Venom 2099 terpicu lagi saat aura Power- lawan kembali sesudah Retreat (laporan #115) · o2.70 (keputusan pemilik 30 Nov 2026, laporan #110): efek yang memeriksa Lv kartu yang keluar dari FIELD / kalah bertarung memakai Lv tercetak, modifikasi Lv di FIELD tidak dihitung (RS-087) · o2.68 (keputusan pemilik 30 Nov 2026): Phage yang tidak terpasang TIDAK kebal kartu Lv1 (RS-071 diubah, laporan #97); Pym Arrow tidak terpicu oleh kartu yang dipasang (RS-086, laporan #99/#104) · o2.67: 「Supreme Watcher」Captain America tidak lagi bertanya bila sudah keluar FIELD (laporan #95/#106–#108); 「Phoenix Host」Jean Grey TRIG hanya bila ada target Lv6 yang bisa dikenai (laporan #98, RS-071) · o2.65: Kartu Terpasang tidak bisa punya kartu terpasang (CR 301.25.a; Groot di Milano) · o2.63: RS-082 dicabut (Head Judge: RS-016 tetap); Drax PB02-009 boleh Prune tanpa target BATTLE, Milano PB02-003 boleh turun walau Karakter GOTG sudah tidak di RETREAT (RS-083) · o2.62: RS-082 (dicabut) · o2.61: pilihan "nama berbeda" ditegakkan saat memilih (laporan #90/#92, BP01-040), Skip semua efek opsional (#89) · o2.60: rearrange bukan movement (laporan #80, CR 303.2.a.4.2.1.1); batal efek tanpa izin lawan (#83, job.ai/job.peek)   // o2.59: aura kemampuan dari kartu TERPASANG ikut berlaku (laporan #82, PB02-005 Nebula di Groot) · o2.56: efek AUTO tidak "mulai berlaku lagi" saat Karakter hanya pindah area BATTLE (laporan #74, RS-079) · o2.47: penyerang/target yang keluar FIELD lalu kembali = kartu baru, serangannya berakhir (laporan #52), BP01-032 Both Lose dengan BATTLE penuh (#53), SD06-011 tanpa target lawan (#51), BP01-067 bisa batal/tetap (#54) · o2.45: BP01-022 UNIQUE/[COUNTER] = AUTO (laporan #49), PB02-008 nama lengkap (#43), SP01-034 tanpa syarat terpasang (#44/#45), SP01-050 kebal Lv1 juga saat sendiri (#40), BP01-067 + AIR STRIKE (#41) · o2.41: SP01-021 tidak memicu dirinya sendiri (RS-068) · o2.44: BP01-066 menaruh ke FIELD pemakai
   const SLOTS = ['F', 'W1', 'W2', 'B'];
   const SLOT_NAME = { F: 'FRONT', W1: 'WING 1', W2: 'WING 2', B: 'BACK', BASE: 'BASE' };
   // Posisi pada garis serangan (303.2.a.4.3.1.1): BACK sendiri = 0, WING = 1,
@@ -214,8 +214,11 @@
     const x = st.inst[iid];
     if (st.vanilla || !x) return false;
     if (x.gr && x.gr.lose === st.turn) return true;                // Tahap 6 (SD05-007): "this card loses its effects in this turn"
+    // o2.77 (RS-095, BP02-011/044): "All the attached cards of this card lose their effects" (def.muteAtt di Karakter induk).
+    if (x.host) { const H = st.inst[x.host], dh = H && DEFS[H.no]; if (dh && dh.muteAtt && !H.fd && !lostEffects(st, x.host)) return true; }
     if (!x.att.length) return false;
-    return x.att.some(a => { const d = DEFS[st.inst[a].no]; return !!(d && d.strip) && !st.inst[a].fd; });
+    // o2.78 (RS-096): Anti-Venom (strip) pada induk ber-muteAtt — bila pengendali induk memilih efek induk yang aktif, strip tidak berlaku.
+    return x.att.some(a => { const d = DEFS[st.inst[a].no], ax = st.inst[a]; return !!(d && d.strip) && !ax.fd && !(ax.gr && ax.gr.cancel && ax.gr.cancel.h === iid && ax.gr.cancel.w === 'host'); });
   }
   const MERGED = new Map();
   function mergeDef(no, bno) {
@@ -916,7 +919,7 @@
     if (HX && HX.att.length && locate(st, hostI)) {
       for (const a of HX.att) {
         const da = DEFS[st.inst[a].no];
-        if (da && da.shield && !st.inst[a].fd && !lostEffects(st, hostI) && a !== src) { try { if (da.shield(readApi(st, a), a, src)) return true; } catch (e) { /* abaikan */ } }
+        if (da && da.shield && !st.inst[a].fd && !lostEffects(st, hostI) && !lostEffects(st, a) && a !== src) { try { if (da.shield(readApi(st, a), a, src)) return true; } catch (e) { /* abaikan */ } }
       }
     }
     const d = defOf(st, tgt);
@@ -1028,6 +1031,7 @@
   function hasAbility(st, iid, ab) {
     const x = st.inst[iid];
     if (st.vanilla || !x || x.fd || lostEffects(st, iid)) return false;
+    if (x.gr && x.gr['no_' + ab] === st.turn) return false;      // o2.77 (RS-095, BP02-097): "loses the ability [BLOCK] this turn"
     if (x.gr && x.gr[ab] === st.turn) return true;
     const d = defOf(st, iid);
     if (d && inZone(st, iid, 'BATTLE')) {
@@ -1257,7 +1261,11 @@
       },
       skipBattle(why) { A.mark(); st.cnt.skipBattle = true; log(st, 'eff', plabel(st, st.tp) + ' will skip the Battle Phase this turn' + (why ? ' (' + why + ')' : '') + '.'); },
       immune: i => immuneTo(st, i, self),
-      reveal(i) { log(st, 'reveal', plabel(st, st.inst[i].owner) + ' shows ' + nameOf(st, i) + ' (Lv' + printedLv(st, i) + ').'); },
+      reveal(i) {
+        log(st, 'reveal', plabel(st, st.inst[i].owner) + ' shows ' + nameOf(st, i) + ' (Lv' + printedLv(st, i) + ').');
+        // o2.77 (RS-095, BP02-026/081): kartu di HAND yang diperlihatkan oleh efek.
+        const L = locate(st, i); if (L && L.zone === 'hand') emit(st, { k: 'REVEALED', c: i, p: L.p, from: 'hand', by: job ? job.p : null });
+      },
       // o2.27: memperlihatkan beberapa kartu sekaligus (mis. "show the top 3 cards of your deck") — satu baris log yang membawa
       // nomor kartunya, supaya kedua pemain bisa melihat panel "Revealed" (juga lawan di online, walau kartunya lalu masuk HAND).
       showCards(cards, label) {
@@ -1364,6 +1372,10 @@
       actiPlus(i, eff, why) { A.mark(); const x = st.inst[i]; if (!x.ap) x.ap = {}; const w = x.ap[eff]; x.ap[eff] = { t: st.turn, n: (w && w.t === st.turn ? w.n : 0) + 1 }; const e = actiDef(st, i, eff); log(st, 'mod', nameOf(st, i) + ': ' + (e && e.label ? e.label.split(':')[0] : 'its ACTI effect') + ' gets activation+1 this turn' + (why ? ' (' + why + ')' : '') + '.'); },
       // o2.76 (RS-094, BP02-025): setiap pengurangan Power pada Karakter di FRONT pemain p diperbesar 1000 giliran ini.
       redPlus(p, why) { A.mark(); if (!st.redUp || st.redUp.t !== st.turn) st.redUp = { t: st.turn, n0: 0, n1: 0 }; st.redUp['n' + p] += 1; st.mver = (st.mver || 0) + 1; log(st, 'mod', 'This turn, any Power-reductions to ' + plabel(st, p) + "'s Character on FRONT are increased by 1000" + (why ? ' (' + why + ')' : '') + '.'); },
+      extraAttack(i, why) { A.mark(); const x = st.inst[i], w = x.gr.xatk; x.gr.xatk = { t: st.turn, n: (w && w.t === st.turn ? w.n : 0) + 1 }; log(st, 'mod', nameOf(st, i) + ' gets 1 more chance to attack this turn' + (why ? ' (' + why + ')' : '') + '.'); },
+      // o2.78 (RS-096): kartu terpasang i dan induknya saling meniadakan; w = 'att' (efek kartu terpasang aktif) | 'host'.
+      muteHost: i => { const d = DEFS[st.inst[i].no]; return !!(d && d.muteAtt) && !st.inst[i].fd; },
+      cancelPick(i, h, w, why) { A.mark(); st.inst[i].gr.cancel = { h, w }; st.mver = (st.mver || 0) + 1; log(st, 'mod', (w === 'host' ? nameOf(st, i) + ' loses its effects while attached to ' + nameOf(st, h) : nameOf(st, h) + ' loses its effects while ' + nameOf(st, i) + ' is attached') + (why ? ' (' + why + ')' : '') + '.'); },
       setNoCost(i, why) { A.mark(); st.inst[i].gr.nocost = st.turn; log(st, 'mod', nameOf(st, i) + ' cannot be retreated to call a Character this turn' + (why ? ' (' + why + ')' : '') + '.'); },
       noCost5(p, why) { A.mark(); st.cnt.noCost5 = st.cnt.noCost5 || [false, false]; st.cnt.noCost5[p] = true; log(st, 'eff', plabel(st, p) + ' cannot retreat Characters with Lv5 or above to call a Character this turn' + (why ? ' (' + why + ')' : '') + '.'); },
       borrow(i, no, why) { A.mark(); st.inst[i].gr.borrow = no; st.inst[i].gr.borrowT = st.turn; st.mver = (st.mver || 0) + 1; log(st, 'mod', nameOf(st, i) + ' gets the effects of ' + nameEn(card(no)) + ' this turn' + (why ? ' (' + why + ')' : '') + '.'); },
@@ -1459,11 +1471,12 @@
   /* ---------------- serangan ---------------- */
   function opportunities(st, iid) {
     const def = defOf(st, iid);
-    if (hasAbility(st, iid, 'double')) return 2;                 // Tahap 5: [DOUBLE ATTACK] didapat / bersyarat
-    if (def && def.double && inZone(st, iid, 'BATTLE')) { try { if (def.double(api(st, null, iid), iid)) return 2; } catch (e) { /* abaikan */ } }
-    const x = st.inst[iid];
-    if (x.gr && x.gr.dblChar === st.turn) return 2;               // BP01-011: kesempatan kedua, hanya ke Karakter
-    return 1;                                                    // 303.2.a.4.4, [DOUBLE ATTACK] 305.3
+    // o2.77 (RS-095, BP02-031/083): "gets 1 more chance to attack this turn" ditambahkan di atas kesempatan dasar.
+    const x = st.inst[iid], xa0 = x.gr && x.gr.xatk && x.gr.xatk.t === st.turn ? x.gr.xatk.n : 0;
+    if (hasAbility(st, iid, 'double')) return 2 + xa0;            // Tahap 5: [DOUBLE ATTACK] didapat / bersyarat
+    if (def && def.double && inZone(st, iid, 'BATTLE')) { try { if (def.double(api(st, null, iid), iid)) return 2 + xa0; } catch (e) { /* abaikan */ } }
+    if (x.gr && x.gr.dblChar === st.turn) return 2 + xa0;          // BP01-011: kesempatan kedua, hanya ke Karakter
+    return 1 + xa0;                                                    // 303.2.a.4.4, [DOUBLE ATTACK] 305.3
   }
   function hasOpportunity(st, iid) {
     const x = st.inst[iid];
@@ -1557,6 +1570,7 @@
       log(st, 'rp', plabel(st, tp) + ': ONSLAUGHT — 1 more Rush Point card: ' + st.P[tp].rp + '/9.');
     }
     emit(st, { k: 'WEAK_HIT', a, p: tp });                          // BP01-041 "attacks the weakness successfully"
+    emit(st, { k: 'TIMELINE_UP', p: tp, rp: true });               // o2.77 (RS-095, BP02-020/031): jumlah kartu di TIMELINE bertambah
     checkWin(st);
   }
   // "Not retreated by BOTH LOSE" (SD02-003 di FRONT).
@@ -2225,6 +2239,8 @@
     const x = st.inst[iid];
     if (x.gr && x.gr.nocost === st.turn) return true;
     if (!x.fd && st.cnt && st.cnt.noCost5 && st.cnt.noCost5[p] && getLv(st, iid) >= 5) return true;
+    // o2.77 (RS-095, BP02-086): aura di FIELD lawan "Your opponent cannot retreat any of your opponent's characters with Lv6 to call".
+    if (!x.fd) for (const src of charsOnField(st, opp(p))) { const d = defOf(st, src); if (!d || !d.oppNoCost) continue; try { if (d.oppNoCost(readApi(st, src), src, iid)) return true; } catch (e) { /* abaikan */ } }
     return x.att.some(a => { const d = defOf(st, a); if (!d || !d.noCostHost || st.inst[a].fd) return false; try { return !!d.noCostHost(readApi(st, a), a, iid); } catch (e) { return false; } });
   }
   // o2.41 (laporan #36): kartu yang tidak bisa di-CALL karena efeknya sendiri (SD05-012, PB02-004) — dipakai tampilan.

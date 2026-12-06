@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-06', t: 'news', v: 'o2.77',
+      en: { h: 'BP02 Doomsday: all 87 cards have effects', b: [
+        'Every BP02 card shown on MHR Deck Lab (87) now has its effect in the simulator, including Wolverine, Loki, Human Torch, Jean Grey and the Doombots that needed new engine rules. BP02 stays hidden in the Battle Sim until the set opens.',
+        'How the last 9 cards are read: Rules RS-095.',
+        'Anti-Venom attached to Wolverine 「Berserker Rage」 or Doctor Strange 「Necromantic Possession Spell」: they cancel each other, and the player controlling that Character chooses once whose effect stays active (Rules RS-096).'
+      ] },
+      id: { h: 'BP02 Doomsday: semua 87 kartu sudah punya efek', b: [
+        'Semua kartu BP02 yang tampil di MHR Deck Lab (87) kini sudah punya efek di simulator, termasuk Wolverine, Loki, Human Torch, Jean Grey dan Doombot yang butuh aturan mesin baru. BP02 tetap disembunyikan di Battle Sim sampai set dibuka.',
+        'Cara membaca 9 kartu terakhir: Rules RS-095.',
+        'Anti-Venom yang dipasang ke Wolverine 「Berserker Rage」 atau Doctor Strange 「Necromantic Possession Spell」: saling meniadakan, dan pemain yang mengendalikan Karakter itu memilih sekali efek siapa yang aktif (Rules RS-096).'
+      ] }
+    },
+    {
       d: '2026-12-06', t: 'news', v: 'o2.76',
       en: { h: 'BP02 Doomsday: 78 of 87 cards have effects', b: [
         '78 of the 87 BP02 cards shown on MHR Deck Lab now have effects in the simulator, including the new Doctor Doom, Captain Marvel, Thanos and Clea. BP02 stays hidden in the Battle Sim until the set opens.',

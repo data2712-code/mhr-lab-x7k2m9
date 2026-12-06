@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.97** · 6 Desember 2026
+**Versi saat ini: v7.98** · 6 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -612,6 +612,23 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v7.98 — Battle Sim o2.77: efek BP02 cicilan 4 — semua 87 kartu, Anti-Venom vs Wolverine/Doctor Strange, mesin 0.14.19 — 6 Desember 2026 *(`sim/sim.js`, `sim/sim-cards-bp02.js`, `sim/sim-cards-sp01.js`, `sim/sim-rules.js`, `sim/sim-updates.js`, `sim/index.html`, `sim-host.js`, `index.html`; server Battle Sim)*
+
+Pemilik (6 Des 2026): "lanjut kerjakan 9 kartu yang butuh tambahan mesin" (riwayat simulator #180).
+- **Efek BP02: 87 dari 87 kartu.** Baru: 011 Wolverine, 020 Sentinel, 026 Human Torch, 031 Loki, 044 Doctor Strange, 081 & 083 Doombot, 086 Jean Grey, 097 Captain Marvel.
+- ⚠ **fan:2 (belum resmi):** BP02-008, 009, 010, 018, 019, 020.
+- **Mesin 0.14.19** (`sim.js`): kartu terpasang kehilangan efek (`def.muteAtt`), event kartu HAND diperlihatkan efek (`REVEALED`) dan TIMELINE bertambah
+  (`TIMELINE_UP`), +1 kesempatan menyerang (`gr.xatk`), kehilangan kemampuan giliran ini (`gr.no_block`), aura larangan biaya CALL lawan (`def.oppNoCost`).
+  Hanya dipakai kartu BP02; log lama diputar ulang dengan hasil sama.
+- **Keputusan pemilik RS-096:** Anti-Venom SP01-067 yang dipasang ke 011 Wolverine / 044 Doctor Strange saling meniadakan; pengendali Wolverine/Doctor Strange
+  memilih SEKALI (saat Anti-Venom baru dipasang) efek siapa yang aktif. `sim-cards-sp01.js` (TRIG baru di Anti-Venom) + mesin (`gr.cancel`).
+- Rules **RS-095** (bacaan 9 kartu terakhir) dan **RS-096**. Updates o2.77 (EN/ID).
+- Uji: `tests/bp02.js` 375 lulus (termasuk RS-096); 210 permainan bot (35 deck BP02, 7 pasangan warna): 0 aksi ilegal, 0 error, replay identik, 80/80 judul efek. Regresi: sp01 251, t6 68, cb01 35, bp01 198, s4 84, sd234 183, effects 127, run 97, manual 53, sandbox 37, oppturn 36, match 22, o247–o274 (o260 19.662), o0server 987.941, o2shadow 1.825.848 — semua lulus.
+- `sim/` disalin manual dari `mhr-simulator\app` (CRLF; hash isi 22 berkas bersama = app): `sim.js`, `sim-cards-bp02.js`, `sim-cards-sp01.js`, `sim-rules.js`, `sim-updates.js` `?v=o2.77`.
+  `SIM_URL ?v=o2.77`, `sim-host.js?v=7.98-sim77`, versi 7.98. `cards.js` dan `sw.js` tidak berubah. **BP02 tetap disembunyikan.**
+- **Server Battle Sim — perlu deploy (mesin berubah):** situs boleh di-push lebih dulu, tetapi server wajib memakai mesin 0.14.19 + `sim-cards-bp02.js` + `sim-cards-sp01.js` ini
+  **sebelum BP02 dibuka**: `online\deploy-staging.cmd`, uji 1 permainan, lalu `online\deploy-production.cmd` **hanya saat 0 pertandingan berjalan**. Claude tidak men-deploy.
 
 ### v7.97 — Battle Sim o2.76: efek BP02 cicilan 3 (78/87, BP02 tetap tersembunyi), mesin 0.14.17 — 6 Desember 2026 *(`sim/sim.js`, `sim/sim-cards-bp02.js`, `sim/sim-rules.js`, `sim/sim-updates.js`, `sim/index.html`, `sim-host.js`, `index.html`; server Battle Sim)*
 

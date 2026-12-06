@@ -899,6 +899,24 @@
     '「Reboot」New Black Widow: "activation+1" membuat efek ACTI yang dipilih bisa dipakai 1 kali lagi giliran ini (efek ONCE PER TURN bisa dipakai 2x). Efek COUNTER·ACTI ikut terhitung; COUNTER CALL tidak terpengaruh. 「The Void」Sentry di BASE lawan dikendalikan lawan, jadi "your" pada Sentry = pemain itu. Saat Sentry keluar FIELD (RETREAT, prune, kembali ke Deck atau HAND), kartu itu kembali ke pemilik aslinya, seperti 「Behind Enemy Lines」Ghost (BP01-028).',
     '「Chaos Calamity」Scarlet Witch: setiap efek pengurangan Power pada Karakter lawan di FRONT diperbesar 1000, termasuk aura AUTO, untuk Karakter mana pun yang berada di FRONT sepanjang giliran itu. 「Instant Strike」Wolverine: Counter Step yang dilewati berarti tidak ada COUNTER, COUNTER CALL, maupun BLOCK dalam pertarungan itu. 「Deflect Counter」Shang-Chi: jarak menjadi 3 hanya untuk serangan dari FRONT lawan.'
   ]);
+  r('RS-095', 'cards', 'owner', ['BP02-011', 'BP02-044', 'BP02-031', 'BP02-020', 'BP02-083', 'BP02-086'], [
+    'BP02 Doomsday (not playable yet): how the last 9 cards are read',
+    '「Berserker Rage」Wolverine and 「Necromantic Possession Spell」Doctor Strange: their attached cards have no effects at all while attached. A Character of your opponent\'s attached to Wolverine still belongs to your opponent and goes back to their zones when it leaves the field. Doctor Strange can be activated only if you have 2 [Human] Characters in RETREAT before discarding. "The number of your cards in TIMELINE increases" happens once per successful attack on a Weakness, even when ONSLAUGHT adds 2 cards.',
+    '「Dimensional Clone」Doombot: X counts every card attached to that Character, Doombot included, and uses the current Lv of your opponent\'s card. 「Limit Break」Jean Grey: "Lv6" uses the current Lv. 「Mutant Devourer」Sentinel is still a fan translation.'
+  ], [
+    'BP02 Doomsday (belum bisa dimainkan): cara membaca 9 kartu terakhir',
+    '「Berserker Rage」Wolverine dan 「Necromantic Possession Spell」Doctor Strange: kartu yang terpasang padanya sama sekali tidak punya efek selama terpasang. Karakter lawan yang dipasang ke Wolverine tetap milik lawan dan kembali ke zona lawan saat keluar FIELD. Doctor Strange hanya bisa diaktifkan bila ada 2 Karakter [Human] di RETREAT sebelum membuang. "Jumlah kartu di TIMELINE bertambah" terjadi sekali per serangan Weakness yang berhasil, walaupun ONSLAUGHT menambah 2 kartu.',
+    '「Dimensional Clone」Doombot: X menghitung semua kartu yang terpasang pada Karakter itu, termasuk Doombot, dan memakai Lv kartu lawan saat itu. 「Limit Break」Jean Grey: "Lv6" memakai Lv saat itu. 「Mutant Devourer」Sentinel masih terjemahan penggemar.'
+  ]);
+  r('RS-096', 'cards', 'owner', ['SP01-067', 'BP02-011', 'BP02-044'], [
+    '「Spider-Ally」Anti-Venom attached to 「Berserker Rage」Wolverine or 「Necromantic Possession Spell」Doctor Strange: they cancel each other',
+    'Anti-Venom makes its Character lose its effects, while Wolverine and Doctor Strange make their attached cards lose their effects. When Anti-Venom is attached to one of them, the player who controls that Wolverine or Doctor Strange chooses once whose effect stays active: Anti-Venom\'s or the Character\'s. The choice is made only at that moment and cannot be switched later.',
+    'The choice lasts while Anti-Venom stays attached to that Character. If Anti-Venom is attached to another Character later, a new choice is made only when that Character is also Wolverine or Doctor Strange.'
+  ], [
+    '「Spider-Ally」Anti-Venom yang dipasang ke 「Berserker Rage」Wolverine atau 「Necromantic Possession Spell」Doctor Strange: saling meniadakan',
+    'Anti-Venom membuat Karakternya kehilangan efek, sedangkan Wolverine dan Doctor Strange membuat kartu yang terpasang padanya kehilangan efek. Saat Anti-Venom dipasang ke salah satunya, pemain yang mengendalikan Wolverine atau Doctor Strange itu memilih SEKALI efek siapa yang aktif: efek Anti-Venom atau efek Karakter itu. Pilihan hanya dibuat saat itu dan tidak bisa diganti sesudahnya.',
+    'Pilihan berlaku selama Anti-Venom tetap terpasang pada Karakter itu. Bila nanti Anti-Venom dipasang ke Karakter lain, pilihan baru hanya dibuat bila Karakter itu juga Wolverine atau Doctor Strange.'
+  ]);
 
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;
