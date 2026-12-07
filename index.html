@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.02">
+<meta name="version" content="8.04">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -953,6 +953,11 @@
   .pd-box.warn{border-color:var(--merah);background:rgba(228,68,46,.08)}
   .pd-box.warn b{color:var(--merah)}
   .pd-box.win{border-color:var(--accent);background:rgba(242,176,30,.08)}
+  /* v8.04 — aturan baru CR 1.04/1.05 di GUIDE */
+  .pd-box.new{border-color:#9B6BFF;background:rgba(155,107,255,.08)}
+  .pd-box ul{margin:6px 0 0 18px}
+  .pd-new{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#fff;background:#7B4BDF;
+    border-radius:4px;padding:1px 5px;margin-right:4px;vertical-align:1px;white-space:nowrap}
   .pd-flow{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
   .pd-flow span{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
     padding:7px 12px;font-size:11.5px;font-weight:700;white-space:nowrap}
@@ -1358,6 +1363,139 @@
   }
 
 /* ================= HALAMAN SET & SPOILER (v6.64) ================= */
+  /* v8.04 — halaman Start Here / Learn (learn-ui.js) + pita & kartu di Beranda + tautan di Panduan */
+  body:not(.page-learn) #learnPage{display:none}
+  body.page-learn .filters, body.page-learn .cards, body.page-learn .deck{display:none}
+  body.page-learn .layout{grid-template-columns:minmax(0,1fr)}
+  .ln-wrap{padding:18px 16px 96px;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px;min-width:0}
+  .ln-kick{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .ln-hero h1,.ln-art h1{font-family:var(--disp);font-size:clamp(24px,6vw,34px);line-height:1.15;letter-spacing:.02em;margin:6px 0 8px}
+  .ln-hero h1 em{font-style:normal;color:var(--accent)}
+  .ln-hero .lead{color:#C9CFD8;font-size:14.5px;line-height:1.6;margin:0 0 12px}
+  .ln-prog{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;font-size:12.5px;color:var(--muted)}
+  .ln-bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;max-width:420px}
+  .ln-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .ln-try-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .ln-wrap .nw-btn,.ln-band .nw-btn{white-space:normal;max-width:100%;line-height:1.35;text-align:left}
+  .nw-btn.ln-main{background:var(--accent);border-color:var(--accent);color:#1A1206;font-weight:800}
+  .ln-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .ln-list a{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--paper);text-decoration:none;min-height:48px}
+  .ln-list a:hover{border-color:var(--accent)}
+  .ln-n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-family:var(--mono);font-weight:800;color:var(--accent)}
+  .ln-list li.ok .ln-n{background:#33A45C;border-color:#33A45C;color:#fff}
+  .ln-list li.soon a{opacity:.62}
+  .ln-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .ln-t b{font-size:14.5px;line-height:1.3}.ln-t small{color:var(--muted);font-size:12px;line-height:1.4}
+  .ln-go{flex:none;color:var(--accent);font-size:12.5px;font-weight:700}
+  .ln-also ul{margin:6px 0 0;padding-left:18px}.ln-also li{margin:4px 0;font-size:13px}
+  .ln-wrap a:not(.nw-btn){color:var(--accent)}
+  .ln-crumb{font-size:12.5px;color:var(--muted)}
+  .ln-dots{display:flex;flex-wrap:wrap;gap:6px}
+  .ln-dots a{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--muted) !important;text-decoration:none;font-family:var(--mono);font-size:12.5px;font-weight:700}
+  .ln-dots a.ok{border-color:#33A45C;color:#33A45C !important}
+  .ln-dots a.on{background:var(--accent);border-color:var(--accent);color:#1A1206 !important}
+  .ln-dots a.soon{opacity:.5}
+  .ln-art{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .ln-goal{margin:0;background:var(--panel);border-left:3px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px}
+  .ln-body{font-size:14.5px;line-height:1.65;color:#D5DAE1}
+  .ln-body h3{font-family:var(--disp);font-size:18px;letter-spacing:.03em;margin:18px 0 6px;color:var(--paper)}
+  .ln-body p{margin:0 0 10px}.ln-body ul,.ln-body ol{margin:0 0 12px;padding-left:20px}.ln-body li{margin:4px 0}
+  .ln-body .pd-box{margin:10px 0;font-size:13.5px;line-height:1.6}
+  .ln-body .pd-box ul{margin:6px 0 0}
+  .ln-body .pd-term p{font-size:13px;line-height:1.55}
+  .ln-body .pd-table{max-width:100%}
+  .ln-tip{border-color:#3B87E8 !important;background:rgba(59,135,232,.08) !important}
+  .ln-tip b{color:#7FB2F0 !important}
+  .ln-ex{border-style:dashed !important}
+  .ln-new{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:11px 13px;border:1px solid #8B5CF6;background:rgba(139,92,246,.10);border-radius:10px;font-size:13.5px;line-height:1.6}
+  .ln-new-tag{flex:none;font-family:var(--mono);font-size:10.5px;font-weight:800;color:#fff;background:#8B5CF6;border-radius:6px;padding:2px 6px;margin-top:2px;white-space:nowrap}
+  .ln-new small{display:block;margin-top:6px;color:#B9A6F5;font-size:12px}
+  .ln-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+  .ln-rules div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+  .ln-rules b{font-family:var(--disp);font-size:28px;color:var(--accent);line-height:1}
+  .ln-rules span{font-size:12.5px;line-height:1.45;color:#C9CFD8}
+  .ln-cards{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 12px}
+  .ln-card{margin:0;flex:1 1 260px;display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+  .ln-card img{width:104px;border-radius:7px;display:block}
+  .ln-card figcaption{display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.45;color:#C9CFD8;min-width:0}
+  .ln-card figcaption b{font-size:13.5px;color:var(--paper)}
+  .ln-card q{display:block;font-family:var(--mono);font-size:11px;color:var(--paper);background:var(--panel2);border-radius:6px;padding:5px 7px;margin-top:2px;quotes:none}
+  .ln-card em{color:var(--muted);font-size:11.5px}
+  .ln-anat li{margin:6px 0}
+  .ln-board{display:flex;flex-direction:column;gap:8px;max-width:420px;margin:4px auto 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .ln-side{display:flex;flex-direction:column;gap:6px;align-items:center;border-radius:10px;padding:8px;background:rgba(242,176,30,.06);border:1px solid rgba(242,176,30,.25)}
+  .ln-side.op{background:rgba(228,68,46,.06);border-color:rgba(228,68,46,.3)}
+  .ln-who{font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .ln-row{display:flex;gap:8px;justify-content:center}
+  .ln-sl{min-width:78px;text-align:center;padding:9px 6px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel2);font-family:var(--disp);font-weight:700;font-size:12.5px;letter-spacing:.04em;color:var(--paper)}
+  .ln-sl.fr{border-color:var(--accent)}
+  .ln-base{width:100%;text-align:center;font-size:11px;color:var(--muted)}
+  .ln-base div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px}
+  .ln-base i{height:22px;border:1px dashed var(--line);border-radius:5px}
+  .ln-mid{text-align:center;font-size:11px;color:var(--muted)}
+  .ln-off{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding-top:4px;border-top:1px dashed var(--line)}
+  .ln-off span{font-size:11px;padding:3px 7px;border-radius:99px;background:var(--panel2);color:#C9CFD8}
+  .ln-flow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+  .ln-flow span{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:5px 10px 5px 5px;font-size:12.5px;font-weight:700}
+  .ln-flow b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1A1206;font-size:11px}
+  .ln-acts{display:grid;gap:8px;margin:6px 0 12px}
+  .ln-acts>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ln-acts small{color:var(--accent);font-size:11.5px;font-weight:700}
+  .ln-acts p{margin:4px 0 0;font-size:13.5px}
+  .ln-steps li{margin:7px 0}
+  .ln-terms h2,.ln-quiz h2,.ln-endbox h2{font-family:var(--disp);font-size:20px;letter-spacing:.03em;margin:0 0 8px}
+  .ln-terms dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+  .ln-terms dl div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .ln-terms dt{font-weight:800;font-size:13.5px;color:var(--paper)}
+  .ln-terms dd{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:#C9CFD8}
+  .ln-quiz{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .ln-q p{margin:0 0 8px;font-size:14px;line-height:1.5}
+  .ln-o{display:flex;flex-direction:column;gap:6px}
+  .ln-o button{text-align:left;font:inherit;font-size:13.5px;color:var(--paper);background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+  .ln-o button:hover{border-color:var(--accent)}
+  .ln-o button.r{border-color:#33A45C;background:rgba(51,164,92,.15)}
+  .ln-o button.w{border-color:var(--merah);background:rgba(228,68,46,.12)}
+  .ln-why{margin-top:7px;font-size:13px;line-height:1.55;color:#C9CFD8}
+  .ln-q.ok .ln-why b{color:#4FC97A}.ln-q.no .ln-why b{color:var(--merah)}
+  .ln-qs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+  .ln-qs small{color:var(--muted);font-size:12px}
+  .ln-ok{color:#4FC97A;font-weight:800}
+  .ln-try{border:1.5px solid var(--accent);background:rgba(242,176,30,.07);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .ln-try-k{font-family:var(--disp);font-size:18px;font-weight:800;color:var(--accent)}
+  .ln-try p,.ln-try ul{margin:0;font-size:13.5px;line-height:1.55}.ln-try ul{padding-left:18px}
+  .ln-try small{color:var(--muted);font-size:12px}
+  .ln-endbox{background:var(--panel);border:1px solid #33A45C;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .ln-endbox p{margin:0;font-size:14px;line-height:1.6}
+  .ln-buy:empty{display:none}
+  .ln-pn{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+  .ln-pn .nw-btn{max-width:100%;white-space:normal;line-height:1.35}
+  .ln-src{color:var(--muted);font-size:11.5px;line-height:1.6;margin:0}
+  @media (max-width:520px){
+    .ln-card img{width:86px}
+    .ln-sl{min-width:64px;font-size:11.5px;padding:8px 4px}
+    .ln-pn .nw-btn{flex:1 1 100%;justify-content:center}
+    .ln-body .pd-table{font-size:11.5px}
+    .ln-body .pd-table th,.ln-body .pd-table td{padding:5px 6px}
+  }
+  /* tautan di Panduan */
+  .pd-learn{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:1.5px solid var(--accent);border-radius:12px;background:rgba(242,176,30,.07);color:var(--paper);text-decoration:none}
+  .pd-learn .ic{font-size:24px}.pd-learn>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .pd-learn b{font-size:14px}.pd-learn small{color:#C9CFD8;font-size:12px;line-height:1.45}
+  .pd-learn .go{flex:none;color:var(--accent);font-weight:800;font-size:13px}
+  /* Beranda: pita (full/short) dan kartu kecil (user) */
+  .ln-band{border:1.5px solid var(--accent);background:linear-gradient(135deg,rgba(242,176,30,.10),rgba(242,176,30,.02));border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .ln-band h2{font-family:var(--disp);font-size:clamp(20px,5vw,26px);letter-spacing:.02em;margin:2px 0 0;line-height:1.2}
+  .ln-band h2 em{font-style:normal;color:var(--accent)}
+  .ln-band ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  .ln-band li{display:flex;gap:9px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12.5px;line-height:1.45;color:#C9CFD8}
+  .ln-band li b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1A1206;font-size:11.5px}
+  .ln-band li strong{display:block;color:var(--paper);font-size:13px}
+  .ln-band .ln-try-a a.hm-link{color:var(--accent);font-weight:700;font-size:13px}
+  .ln-band small{color:var(--muted);font-size:11.5px}
+  .ln-mini{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--panel);color:var(--paper);text-decoration:none}
+  .ln-mini .ic{font-size:22px}.ln-mini>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .ln-mini b{font-size:13.5px}.ln-mini small{color:var(--muted);font-size:12px}
+  .ln-mini .go{flex:none;color:var(--accent);font-weight:800;font-size:12.5px}
   body:not(.page-set) #setPage{display:none}
   body.page-set .filters, body.page-set .cards, body.page-set .deck{display:none}
   body.page-set .layout{grid-template-columns:minmax(0,1fr)}
@@ -1499,6 +1637,10 @@
   .st-facts b{font-size:14px} .st-facts small{color:var(--accent);font-weight:700}
   .st-desc{color:#C9CFD8;font-size:13.5px;line-height:1.6;max-width:640px}
   .st-actions{display:flex;gap:8px;flex-wrap:wrap}
+  /* v8.03 — tombol Buy in the US (buy-us.js) */
+  .buyus{display:contents}
+  .buyus-btn{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .buyus-note{flex-basis:100%;font-size:11.5px;line-height:1.5;color:var(--muted)}
   .st-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .st-h3{font-family:var(--disp);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .st-legs{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px}
@@ -3221,6 +3363,7 @@
 <div class="lab-menu" id="guideMenu" role="menu" aria-label="Guide" hidden>
   <div class="lab-mh">📘 Guide <span>How to play, rulings &amp; card errata</span></div>
   <div class="lab-grid">
+    <button type="button" role="menuitem" data-guidetab="learn"><span class="lab-ic">🎓</span><span class="lab-tx"><b>Start Here: Learn to Play</b><small>Step-by-step lessons for new players</small></span></button>
     <button type="button" role="menuitem" data-guidetab="guide"><span class="lab-ic">📘</span><span class="lab-tx"><b>Site Guide</b><small>Game basics &amp; how to use the site</small></span></button>
     <button type="button" role="menuitem" data-guidetab="faq"><span class="lab-ic">❓</span><span class="lab-tx"><b>Rules FAQ</b><small>Common rules questions · English &amp; Indonesian</small></span></button>
     <button type="button" role="menuitem" data-guidetab="errata"><span class="lab-ic">⚠️</span><span class="lab-tx"><b>Errata &amp; Text Differences</b><small>Card corrections, ID vs EN text</small></span></button>
@@ -3243,8 +3386,13 @@
 <!-- v6.62 — halaman Berita (isi digambar news-ui.js: renderBerita) -->
 <section id="beritaPage"><div class="nw-wrap" id="beritaWrap"></div></section>
 
+<!-- v8.04 — halaman belajar bertahap K1 (isi digambar learn-ui.js: renderLearn) -->
+<section id="learnPage"><div class="ln-wrap" id="learnWrap"></div></section>
+
 <section id="panduanPage">
   <div class="pd-wrap">
+    <!-- v8.04 — tautan ke halaman belajar bertahap (#learn) -->
+    <a class="pd-learn" href="#learn"><span class="ic" aria-hidden="true">🎓</span><span><b>New to Marvel Hero Rush? Start Here</b><small>Learn to play in short lessons with pictures and quick quizzes. No account needed.</small></span><span class="go">Start →</span></a>
     <div class="pd-tabs" id="pdTabs">
       <button class="pd-tab" data-pdtab="guide" aria-pressed="true">📘 Site Guide</button>
       <button class="pd-tab" data-pdtab="faq" aria-pressed="false">❓ Rules FAQ</button>
@@ -3765,10 +3913,14 @@
 <script src="news.js?v=7.08"></script>
 <script src="news-ui.js?v=7.02"></script>
 <!-- v6.63 — halaman Beranda (#beranda). v7.17: teks My Lab. v7.16: home baru (perkenalan fitur, Welcome back untuk akun login) -->
-<script src="home-ui.js?v=7.81"></script>
+<script src="home-ui.js?v=8.04"></script>
 <!-- v6.64 — halaman Set & Spoiler (#set, #set/<kode>) -->
 <script src="spoilers.js?v=7.02"></script>
-<script src="set-ui.js?v=7.54-bp02a"></script>
+<!-- v8.03 — tombol "Buy in the US" + label afiliasi (mati sampai CFG.enabled=true di buy-us.js) -->
+<script src="buy-us.js?v=8.03"></script>
+<script src="set-ui.js?v=8.03"></script>
+<!-- v8.04 — K1 "Start Here: How to Play" (#learn, #learn/<slug>), tanpa login, progres di localStorage -->
+<script src="learn-ui.js?v=8.04"></script>
 <!-- v6.65 — halaman Tournament Decks (Fase 4): servis data Supabase public.tournaments -->
 <script src="tournaments.js?v=7.02"></script>
 <script src="events.js?v=8.02"></script>
@@ -3815,7 +3967,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.02</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.04</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -7956,9 +8108,14 @@ $('#lgsQ').addEventListener('input', e=>{ lgsQ = e.target.value.trim().toLowerCa
 const GUIDE = `
 <h2 class="pd-title">How to Play Marvel Hero Rush</h2>
 <p class="pd-lead">For new players who aren't yet familiar with the Marvel Hero Rush TCG rules.
-  Rewritten to follow the <b>official Comprehensive Rules Ver. 1.03</b> from Jason (the Marvel Hero
-  Rush publisher, updated 12 August 2026). Small numbers like <span class="pd-ref">301.19</span> are
-  the section numbers in that rulebook, so you can check them directly.</p>
+  Based on the <b>official Comprehensive Rules Ver. 1.03</b> from Jason (the Marvel Hero Rush
+  publisher, updated 12 August 2026), updated with the rules added in <b>CR 1.04 and 1.05</b>. Small
+  numbers like <span class="pd-ref">301.19</span> are the section numbers in the rulebook, so you can
+  check them directly. New to the game? Start with the step-by-step lessons in
+  <a href="#learn">Start Here: How to Play</a>.</p>
+<div class="pd-box new"><span class="pd-new">NEW 1.04/1.05</span>Rules marked like this were added in CR 1.04 or 1.05. CR 1.05 is
+  released in China; CR 1.03 is still the reference for Indonesian events. Keyword names follow the
+  official English card text (QUICK ATTACK, ONSLAUGHT, AIR STRIKE).</div>
 
 <nav class="pd-toc">
   <a href="#pd-menang">How to Win</a>
@@ -8025,7 +8182,7 @@ const GUIDE = `
   <p>Information printed on the front of a Character card:</p>
   <ul>
     <li><b>COLOUR</b> — the gem icon in the top-left corner. There are 6 colours: Red, Yellow, Blue,
-      Green, Orange, Purple (Orange &amp; Purple haven't released yet). Also shown as the
+      Green, Orange (first released in SD05) and Purple (first released in SD06). Also shown as the
       <b>colour indicator</b> (a six-colour strip) in the bottom-left corner.</li>
     <li><b>LEVEL (Lv)</b> — Lv1 through Lv6, in the top-left corner. Determines the CALL cost.</li>
     <li><b>Character name</b> — in the middle of the card. The entire name text counts, including
@@ -8046,7 +8203,7 @@ const GUIDE = `
   <div class="pd-tags">
     <span>[TRIG]</span><span>[AUTO]</span><span>[ACTI]</span><span>[COUNTER-ACTI]</span>
     <span>[COUNTER]</span><span>[BLOCK]</span><span>[DOUBLE ATTACK]</span><span>[ASSAULT]</span>
-    <span>[AIR STRIKE]</span><span>[UNIQUE]</span>
+    <span>[AIR STRIKE]</span><span>[UNIQUE]</span><span>[QUICK ATTACK]</span><span>[ONSLAUGHT]</span>
   </div>
 </div>
 
@@ -8154,6 +8311,9 @@ const GUIDE = `
           CALLed, then PLACE it onto the FIELD <span class="pd-ref">301.19</span>. A Face-Down Card
           on BASE can also be RETREATed to pay this cost — each counts as <b>Lv1</b>
           <span class="pd-ref">301.21.g</span>.</li>
+        <li><b>Free spot:</b> if a Character you RETREAT as the cost was in BATTLE, its position is
+          free again, so the new Character may be PLACEd right there <span class="pd-ref">301.43</span>.
+          This also works for a COUNTER CALL.</li>
       </ul>
     </li>
     <li><b>BATTLE-BASE MOVE</b> — move 1 of your Characters between BATTLE and BASE. Each Character
@@ -8184,9 +8344,13 @@ const GUIDE = `
       range. If an effect makes the target illegal, choose a new target. If the attacker leaves the
       FIELD, can no longer attack, or has no legal target left, the battle ends.</li>
     <li><b>Counter Step</b> — alternating, <b>opponent first</b>, each player picks 1 of 3 options:
-      COUNTER CALL a Character with [COUNTER] (max 1× per turn per player), activate a
-      [COUNTER-ACTI], or do nothing. This step ends once both players pass in a row. If the target
-      becomes illegal, return to the Select Target Step.</li>
+      COUNTER CALL a Character with [COUNTER], activate a [COUNTER-ACTI], or do nothing. This step
+      ends once both players pass in a row. If the target becomes illegal, return to the Select
+      Target Step.
+      <div class="pd-box"><b>COUNTER CALL limit:</b> each player may COUNTER CALL at most <b>once per
+        turn across all Counter Steps of the Battle Phase combined</b> (not once per attack)
+        <span class="pd-ref">303.2.a.4.3.2.3.1.1</span>. The Counter Phase has its own separate limit of
+        1 <span class="pd-ref">303.2.a.5</span>.</div></li>
     <li><b>Confirmation Step</b> — the outcome is determined:
       <ul>
         <li><b>Character vs Character</b>: the higher Attack Power <b>Wins the Fight</b>; the loser
@@ -8196,13 +8360,18 @@ const GUIDE = `
       </ul>
     </li>
   </ol>
+  <div class="pd-box new"><span class="pd-new">NEW 1.04/1.05</span>If, during the Select Target Step or the Counter Step, an effect
+    makes the attacking Character <b>leave BATTLE</b> (for example it moves to BASE) or <b>change its
+    card type</b>, finish resolving the effects, then the battle ends
+    <span class="pd-ref">303.2.a.4.3.1.7–8 · 303.2.a.4.3.2.8–9</span>.</div>
 </div>
 
 <div class="pd-sec" id="pd-akhir">
   <h3>Counter Phase &amp; End Phase <span class="pd-ref">303.2.a.5–6</span></h3>
   <ul>
     <li><b>Counter Phase</b> — alternating, <b>opponent first</b>, each player picks 1 of 3 options:
-      COUNTER CALL a Character with [COUNTER] (max 1× per turn per player in this phase), activate a
+      COUNTER CALL a Character with [COUNTER] (max 1× per turn per player in this phase, separate from
+      the Battle Phase limit), activate a
       [COUNTER-ACTI], or do nothing. This ends once both players pass in a row.</li>
     <li><b>End Phase</b>, in order:
       <ol>
@@ -8226,7 +8395,7 @@ const GUIDE = `
     <div class="pd-term"><span class="k">[AUTO] Auto Effect</span><p>Green background. Applies
       continuously while the card is in its effect's location.</p></div>
     <div class="pd-term"><span class="k">[ACTI] Activated Effect</span><p>Blue background. Activated
-      by the card's owner during their own Action Phase. Can only be activated if the text has a part
+      by the card's controller during their own Action Phase <span class="pd-ref">201.10.f.2</span>. Can only be activated if the text has a part
       that can actually be carried out.</p></div>
     <div class="pd-term"><span class="k">[COUNTER-ACTI]</span><p>An Activated Effect that may also be
       activated during anyone's Counter Phase and during the Counter Step of a battle — in addition
@@ -8241,6 +8410,19 @@ const GUIDE = `
     trigger effects at the same time, <b>the Turn Player orders theirs first</b>, then the opponent.
     A Trigger Effect from HAND doesn't need to be announced, but still has to be placed in the
     resolution order <span class="pd-ref">304.1</span>.</p>
+  <div class="pd-box new"><span class="pd-new">NEW 1.04/1.05</span><b>Effect rules added in CR 1.04/1.05:</b>
+    <ul>
+      <li>When a Trigger Effect in your HAND resolves, or you activate an Activated Effect from your
+        HAND, you must <b>reveal</b> that card <span class="pd-ref">304.1.g.4 · 304.2.d</span>.</li>
+      <li>If an effect has to place a card onto the FIELD but in the end can't, the effect can't be
+        resolved or activated <span class="pd-ref">304.1.m · 304.2.e</span>.</li>
+      <li>Once an effect starts resolving, carry it out as fully as possible
+        <span class="pd-ref">304.2.f</span>.</li>
+      <li><b>Loops:</b> if effects keep triggering or applying to each other in a loop, after 3 loops
+        those Trigger Effects can't trigger and those Auto Effects stop applying for the rest of the
+        turn. If repeating the same action changes nothing, you can't keep repeating it
+        <span class="pd-ref">304.1.n · 304.3 · 304.4</span>.</li>
+    </ul></div>
 </div>
 
 <div class="pd-sec" id="pd-kemampuan">
@@ -8263,7 +8445,16 @@ const GUIDE = `
     <div class="pd-term"><span class="k">UNIQUE</span><p>[AUTO] (FIELD): no other card with the same
       name may be on your FIELD. This effect can't be removed. A Face-Down Card that would be
       revealed but is blocked by UNIQUE isn't revealed — it's only shown.</p></div>
+    <div class="pd-term"><span class="k">QUICK ATTACK</span><p><span class="pd-new">NEW 1.04/1.05</span>[AUTO] (BATTLE): during your
+      turn, this card isn't RETREATed by a BOTH LOSE result <span class="pd-ref">305.7</span>.
+      First seen on SD05-003.</p></div>
+    <div class="pd-term"><span class="k">ONSLAUGHT</span><p><span class="pd-new">NEW 1.04/1.05</span>[AUTO] (BATTLE): if this card
+      successfully attacks a Weakness, you place 1 more Rush Point onto your Timeline
+      <span class="pd-ref">305.8</span>. First seen on SD06-001.</p></div>
   </div>
+  <p style="color:var(--muted);font-size:11px">QUICK ATTACK and ONSLAUGHT are named QUICK STRIKE and
+    RAMPAGE in the English translation of CR 1.05; this guide uses the names printed on the official
+    English cards.</p>
 </div>
 
 <div class="pd-sec" id="pd-istilah">
@@ -8298,7 +8489,9 @@ const GUIDE = `
       one's status and Attached Cards move with it.</p></div>
     <div class="pd-term"><span class="k">Attached Card</span><p>A Character stacked underneath
       another Character. It goes wherever its host card goes, doesn't count toward area limits, and
-      its order can't be changed. <b>Detach</b> = separating it back into its own Character.</p></div>
+      its order can't be changed. <b>Detach</b> = separating it back into its own Character. <span class="pd-new">NEW 1.04/1.05</span>An
+      Attached Card still counts as a "card" for effects that say [Card] or [Cards]
+      <span class="pd-ref">301.25.o</span>.</p></div>
     <div class="pd-term"><span class="k">BATTLE MOVE</span><p>Moving between your own BATTLE
       positions (usually via an effect). Not the same as a BATTLE-BASE MOVE.</p></div>
     <div class="pd-term"><span class="k">Leave the FIELD</span><p>A card that leaves the FIELD
@@ -8313,7 +8506,10 @@ const GUIDE = `
     <div class="pd-term"><span class="k">Immunity</span><p>The card can't be targeted by card
       effects.</p></div>
     <div class="pd-term"><span class="k">GAINED / Lose</span><p>Gaining or losing Lv/R/Attack Power
-      ±, an Ability, an effect, or a trait. If both apply at the same time, <b>Lose</b> wins.</p></div>
+      ±, an Ability, an effect, or a trait. <span class="pd-new">NEW 1.04/1.05</span>Something that has been lost <b>can't be gained
+      again afterward</b> while it stays lost, and if GAINED and Lose apply at the same time, the card
+      can't gain it <span class="pd-ref">301.32 · 301.33</span>. A card that loses its effects
+      can't gain new effects afterward.</p></div>
     <div class="pd-term"><span class="k">Name / Trait contains</span><p>The searched-for text must
       appear whole and unbroken within the card's name or trait.</p></div>
   </div>
@@ -8327,6 +8523,8 @@ const GUIDE = `
     <li>Maximum <b>2 different colours</b>.</li>
     <li>Maximum <b>3 cards per Character name</b>. Cards with the same name still count as one name
       even if the card number, rarity, or <b>print language</b> differs.</li>
+    <li>The name is the <b>full</b> name, title included <span class="pd-ref">201.7.b</span>:
+      「Hero File」Hulk and 「Tough Guardian」Hulk are different names, so you may play 3 of each.</li>
   </ul>
   <p>Build your deck on the <b>Deck Builder</b> page — Deck Lab will flag any rule violation before
     you share it.</p>
@@ -8358,9 +8556,10 @@ const GUIDE = `
     rules — when in doubt, confirm directly with the organizer/TO of the event you're attending.</div>
 
 <p style="color:var(--muted);font-size:11px;margin-top:8px">Source: the official <b>Marvel Hero Rush
-  Comprehensive Rules Ver. 1.03</b> from Jason (updated 12 August 2026). Ability names follow the
-  card text where it differs (AIR STRIKE). The Match &amp; Tournament Rules section is based on
-  current community/LGS convention.</p>
+  Comprehensive Rules Ver. 1.03</b> from Jason (updated 12 August 2026), plus the rules added in CR
+  1.04/1.05 (marked NEW). Ability names follow the official English card text where it differs
+  (AIR STRIKE, QUICK ATTACK, ONSLAUGHT). The Match &amp; Tournament Rules section is based on current
+  community/LGS convention.</p>
 `;
 
 /* v6.67 — Comprehensive Rules 1.03 official rulebook (full text from Jason, English
@@ -9010,7 +9209,7 @@ function renderPanduan(focus){
 }
 
 /* ==================== NAVIGASI HALAMAN ==================== */
-const PAGES = ['beranda','berita','cards','set','build','meta','tourney','sim','event','lgs','panduan','dukung','dashboard','binder','tower'];   /* v7.44: + tower (Control Tower) */
+const PAGES = ['beranda','berita','cards','set','build','meta','tourney','sim','event','lgs','panduan','dukung','dashboard','binder','tower','learn'];   /* v7.44: + tower (Control Tower); v8.04: + learn (Start Here) */
 const TITLE_AWAL = document.title;
 function setPage(p, dariHash){
   /* v6.62 — 'berita/<slug>' = satu artikel (lihat news-ui.js) */
@@ -9021,6 +9220,8 @@ function setPage(p, dariHash){
   if(typeof p === 'string' && p.startsWith('binder/')){ sub = p.slice(7); p = 'binder'; }  /* v7.06 — kode link binder (huruf besar/kecil dipertahankan) */
   if(typeof p === 'string' && p.startsWith('sim/')){ sub = p.slice(4); p = 'sim'; }  /* v7.29 — link undangan Battle Sim #sim/room/KODE */
   if(typeof p === 'string' && p.startsWith('tower/')){ sub = p.slice(6); p = 'tower'; }  /* v7.44 — tab Control Tower #tower/usage dst. */
+  if(typeof p === 'string' && p.startsWith('learn/')){ sub = p.slice(6).toLowerCase(); p = 'learn'; }  /* v8.04 — satu pelajaran Start Here */
+  if(p !== 'learn' && window.MHRLearn) window.MHRLearn.leave();   /* v8.04 — kembalikan meta description situs */
   if(p !== 'sim') document.body.classList.remove('sim-full');
   if(p === 'binder' && !sub) p = 'dashboard';
   /* v7.24 — sub-halaman Guide: 'faq', 'faq/F-23', 'errata', 'errata/E-04', 'rules'; '#panduan' dari hash = Site Guide */
@@ -9054,6 +9255,7 @@ function setPage(p, dariHash){
   { const ab = $('#navTabs [aria-current="true"]'); if(ab && ab.scrollIntoView) ab.scrollIntoView({block:'nearest', inline:'nearest'}); }
   if(p === 'beranda' && typeof renderBeranda === 'function') renderBeranda();
   if(p === 'set' && typeof renderSet === 'function') renderSet(sub);
+  if(p === 'learn' && typeof window.renderLearn === 'function') window.renderLearn(sub);   /* v8.04 */
   if(p === 'berita' && typeof renderBerita === 'function') renderBerita(sub);
   if(p === 'meta') renderMeta();
   if(p === 'tourney') renderTourney();
@@ -9198,6 +9400,7 @@ $('#navTabs').addEventListener('click', e=>{
   menu.addEventListener('click', e=>{
     const it = e.target.closest('[data-guidetab]'); if(!it) return;
     close();
+    if(it.dataset.guidetab === 'learn'){ setPage('learn'); return; }   /* v8.04 — Start Here (#learn) */
     state.pdTab = it.dataset.guidetab;
     setPage('panduan');
   });
@@ -10992,6 +11195,8 @@ if(hashAwal.startsWith('#d=')){
   setPage('berita/' + window.beritaSlugFromHash(hashAwal), true);
 } else if(/^#sim(\/|$)/.test(hashAwal)){   /* v7.29 — Battle Sim & link undangan room */
   setPage(decodeURIComponent(hashAwal.slice(1)), true);
+} else if(/^#learn\/[a-z0-9-]+$/.test(hashAwal)){   /* v8.04 — satu pelajaran Start Here */
+  setPage(hashAwal.slice(1), true);
 } else if(/^#tower\//.test(hashAwal)){   /* v7.44 — Control Tower #tower/<tab> */
   setPage(decodeURIComponent(hashAwal.slice(1)), true);
 } else if(/^#(faq|errata|rules)(\/|$)/.test(hashAwal)){   /* v7.24 */
@@ -11013,6 +11218,7 @@ window.addEventListener('hashchange', ()=>{
   }
   if(/^#sim(\/|$)/.test(h)){ setPage(decodeURIComponent(h.slice(1)), true); return; }   /* v7.29 */
   if(/^#tower(\/|$)/.test(h)){ setPage(decodeURIComponent(h.slice(1)), true); return; }   /* v7.44 */
+  if(/^#learn(\/[a-z0-9-]+)?$/.test(h)){ setPage(h.slice(1), true); return; }   /* v8.04 — juga pindah antar pelajaran */
   if(h.startsWith('#binder/')){                                       /* v7.06 */
     const code = window.binderCodeFromHash ? window.binderCodeFromHash(h) : null;
     setPage(code ? 'binder/'+code : 'dashboard', true); return;

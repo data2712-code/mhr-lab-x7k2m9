@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5. Battle: range, attack order, Counter Step and Rush Points — Learn Marvel Hero Rush — MHR Deck Lab</title>
+<meta name="description" content="How attacks work in Marvel Hero Rush: rearranging, attack order FRONT to WING to BACK, Range and distance, Weakness, the Counter Step, Attack Power and scoring Rush Points.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MHR Deck Lab">
+<meta property="og:title" content="Lesson 5: Battle: range, attack order, Counter Step and Rush Points">
+<meta property="og:description" content="How attacks work in Marvel Hero Rush: rearranging, attack order FRONT to WING to BACK, Range and distance, Weakness, the Counter Step, Attack Power and scoring Rush Points.">
+<meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
+<meta property="og:url" content="https://mhrdecklab.com/learn/battle.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 5: Battle: range, attack order, Counter Step and Rush Points">
+<meta name="twitter:description" content="How attacks work in Marvel Hero Rush: rearranging, attack order FRONT to WING to BACK, Range and distance, Weakness, the Counter Step, Attack Power and scoring Rush Points.">
+<meta name="twitter:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
+<link rel="canonical" href="https://mhrdecklab.com/learn/battle.html">
+<link rel="icon" href="https://mhrdecklab.com/icons/favicon-32.png">
+<meta http-equiv="refresh" content="0; url=https://mhrdecklab.com/#learn/battle">
+<style>
+  :root{--ink:#0E1216;--panel:#171D24;--panel2:#1F2731;--line:#2C3644;--paper:#EDE7DA;--muted:#8B96A5;--accent:#F2B01E}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6}
+  header{border-bottom:2px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header img{height:36px;display:block;max-width:55vw}
+  .open{background:var(--accent);color:#1A1206;text-decoration:none;font-weight:800;font-size:13px;border-radius:999px;padding:9px 16px;white-space:nowrap}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+  .kick{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:clamp(22px,4.6vw,30px);line-height:1.25;margin:8px 0 16px}
+  h2,h3{margin:18px 0 6px} p,ul,ol{margin:0 0 10px} ul,ol{padding-left:20px} li{margin:3px 0}
+  a{color:var(--accent)}
+  .pd-ref{font-family:Consolas,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+  .pd-box,.pd-term,.ln-new{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+  .ln-board,.ln-dist{display:none}
+  table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 8px}
+  dt{font-weight:700}dd{margin:0 0 8px;color:#C9CFD8}
+  .note{color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<header><a href="https://mhrdecklab.com/"><img src="https://mhrdecklab.com/icons/logo-header.png" alt="MHR Deck Lab"></a><a class="open" href="https://mhrdecklab.com/#learn/battle">Open in MHR Deck Lab →</a></header>
+<main>
+  <div class="kick">Start Here · Lesson 5 of 7</div>
+  <h1>Battle: range, attack order, Counter Step and Rush Points</h1>
+  <p><b>Goal:</b> Attack in the right order, pick legal targets, and know how a fight is decided.</p>
+  <div>
+      <p>The Battle Phase is where Rush Points are scored. The first player skips it on their very first turn <span class="pd-ref">303.2.a.4.1</span>.</p>
+      <h3>1. Rearrange (optional) <span class="pd-ref">303.2.a.4.2.1</span></h3>
+      <p>Before attacking, you may <b>once</b> rearrange the Characters in your BATTLE (up to all 4). This does not count as moving them.</p>
+      <h3>2. Attack in order <span class="pd-ref">303.2.a.4.2.2</span></h3>
+      <div class="ln-flow"><span><b>1</b>FRONT</span><span><b>2</b>WING (you pick which first)</span><span><b>3</b>BACK</span></div>
+      <p>Each Character gets <b>1 attack</b> per turn <span class="pd-ref">303.2.a.4.4</span>. You may skip it, but then it is lost for this turn <span class="pd-ref">303.2.a.4.7</span>. Once you declare an attack, it must go ahead <span class="pd-ref">303.2.a.4.5</span>.</p>
+      <h3>3. Range: who can you reach? <span class="pd-ref">303.2.a.4.3.1.1</span></h3>
+      <p>Count the steps from your attacker to the target. Each step is 1. The attacker can choose a target whose distance is <b>equal to or less than its R</b>:</p>
+      <div class="pd-line ln-dist"><span>Your BACK</span><i>1</i><span>Your WING</span><i>1</i><span>Your FRONT</span><i>1</i>
+      <span class="op">Opp. FRONT</span><i>1</i><span class="op">Opp. WING</span><i>1</i><span class="op">Opp. BACK</span></div>
+      <table class="pd-table"><tr><th>Attacker in</th><th>Opp. FRONT</th><th>Opp. WING</th><th>Opp. BACK</th></tr>
+        <tr><td>FRONT</td><td>R1</td><td>R2</td><td>R3</td></tr>
+        <tr><td>WING</td><td>R2</td><td>R3</td><td>R4</td></tr>
+        <tr><td>BACK</td><td>R3</td><td>R4</td><td>R5</td></tr></table>
+      <p>The target is either an opposing <b>Character in BATTLE</b> or an empty spot, a <b>Weakness</b>. A Character with R0, or with nothing in range, cannot attack <span class="pd-ref">303.2.a.4.6</span>. Characters in BASE can never be attacked.</p>
+      <h3>4. Counter Step: both players may respond <span class="pd-ref">303.2.a.4.3.2</span></h3>
+      <p>After the target is chosen, players take turns, <b>starting with the defending player</b> <span class="pd-ref">303.2.a.4.3.2.1</span>. Each time, a player may:</p>
+      <ul><li><b>COUNTER CALL</b> a Character with COUNTER (each player at most once per turn for <b>all</b> attacks in the Battle Phase together, not once per attack; the Counter Phase has its own separate one) <span class="pd-ref">303.2.a.4.3.2.3.1</span>,</li><li>use a <b>COUNTER ACTI</b> effect, or</li><li><b>pass</b>.</li></ul>
+      <p>When both pass one after the other, the step ends. If the target stops being a legal target (for example, the defender COUNTER CALLs a Character into the empty spot being attacked), the attacker chooses a target again <span class="pd-ref">303.2.a.4.3.2.2</span>.</p>
+      <div class="ln-cards"></div>
+      <h3>5. Who wins? <span class="pd-ref">303.2.a.4.3.3</span></h3>
+      <div class="pd-grid2">
+        <div class="pd-term"><span class="k">Character vs Character</span><p>Compare Attack Power. The higher one <b>Wins the Fight</b>; the other is Retreated. <b>Equal = BOTH LOSE</b>: both are Retreated <span class="pd-ref">303.2.a.4.3.3.1</span>. The attacker is not safe just because it attacked.</p></div>
+        <div class="pd-term"><span class="k">Character vs Weakness</span><p>The attack succeeds: move the top card of your Rush Point Deck to your Timeline <span class="pd-ref">303.2.a.4.3.3.2.1</span>.</p></div>
+      </div>
+      <div class="pd-box ln-ex"><b>Example:</b> your 「Hero File」Hulk (FRONT, R1, 4500) attacks their 「Hero File」Falcon in FRONT (3500): Falcon is Retreated. Next your 「Hero File」Thor (WING, R4) can reach any spot: if their WINGs and BACK are empty, Thor attacks one of them and you score a Rush Point.</div>
+      <div class="ln-new"><span class="ln-new-tag">NEW in CR 1.05</span><div>If the attacking Character leaves BATTLE at any moment during the Select Target Step or the Counter Step, or stops being a Character (for example it is turned face-down), the battle simply ends <span class="pd-ref">303.2.a.4.3.1.7–8 · 303.2.a.4.3.2.8–9</span>. Under CR 1.03 the battle ended only if the attacker left the FIELD or could no longer attack.<small>CR 1.05 is released in China; CR 1.03 is still the reference for Indonesian events.</small></div></div>
+      <div class="pd-box ln-tip"><b>Defending:</b> your best defence is a full battle line. Every empty BATTLE spot your opponent can reach is a possible Rush Point for them.</div>
+      <div class="pd-box warn ln-oops"><b>Common mistake:</b> thinking a tie favours the attacker. Equal Attack Power means BOTH LOSE.</div></div>
+  <h2>Key terms</h2>
+  <dl><dt>Rearrange</dt><dd>Once per Battle Phase, swap your BATTLE Characters around. Not a move.</dd><dt>Distance</dt><dd>Steps between two spots. Your BACK to the opposing BACK is 5.</dd><dt>Attack Target</dt><dd>The Character or Weakness being attacked.</dd><dt>Counter Step</dt><dd>The response window inside every attack. Defender acts first.</dd><dt>Win the Fight / Lose the Fight</dt><dd>Higher Attack Power wins; the loser is Retreated.</dd><dt>BOTH LOSE</dt><dd>Equal Attack Power: both Characters are Retreated.</dd></dl>
+  <p class="note">Written by MHR Deck Lab in plain words. If anything here differs from the Marvel Hero Rush Comprehensive Rules or an official ruling, the official text wins.</p>
+</main>
+<script>location.replace("https://mhrdecklab.com/#learn/battle");</script>
+</body>
+</html>

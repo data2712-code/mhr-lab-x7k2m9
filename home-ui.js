@@ -600,14 +600,40 @@
     const news = `<div id="hmNews">${cache.news ? newsHTML(cache.news) : '<div class="hm-news hm-skel"><div class="hm-lead"></div><div class="hm-side"></div></div>'}</div>`;
     const pop = `<section class="hm-sec" id="hmPopular">${cache.popular ? popularHTML(cache.popular) : ''}</section>`;
     const rk = `<div id="hmRank">${rankHTML(rank)}</div>`;
-    if(mode === 'user') return [simHeroHTML(mode), rk, `<div id="hmMe">${welcomeHTML(me.data)}</div>`, cd, news, pop,
+    const learn = learnHTML(mode);   /* v8.04 */
+    if(mode === 'user') return [simHeroHTML(mode), rk, `<div id="hmMe">${welcomeHTML(me.data)}</div>`, learn, cd, news, pop,
       featsHTML('Everything on MHR Deck Lab', 'Tools you might not have tried yet.'), seriesHTML()];
-    if(mode === 'short') return [simHeroHTML(mode), rk, introShortHTML(), cd, news, pop,
+    if(mode === 'short') return [simHeroHTML(mode), learn, rk, introShortHTML(), cd, news, pop,
       featsHTML('What you can do here', 'Everything for Marvel Hero Rush players — from your first deck to your next tournament.'),
       pathsHTML(), seriesHTML(), accountHTML(), finalHTML()];
-    return [simHeroHTML(mode), rk, heroHTML(), statsHTML(),
+    return [simHeroHTML(mode), learn, rk, heroHTML(), statsHTML(),
       featsHTML('What you can do here', 'Everything for Marvel Hero Rush players — from your first deck to your next tournament.'),
       cd, pathsHTML(), news, pop, seriesHTML(), accountHTML(), finalHTML()];
+  }
+
+  /* v8.04 — K1 "Start Here": pintu masuk belajar bermain (learn-ui.js, #learn), tanpa login.
+     full/short: pita menonjol tepat di bawah hero Battle Sim (4 langkah + Start learning + Practise in Battle Sim).
+     user: kartu kecil yang hilang sendiri setelah semua pelajaran selesai. Aman gagal: learn-ui.js tidak
+     termuat / error → pita tetap tampil tanpa progres (full/short) atau tidak tampil (user). */
+  function learnHTML(mode){
+    try{
+      const L = window.MHRLearn;
+      const pr = L ? L.progress() : null, nx = L ? L.nextLesson() : null;
+      if(mode === 'user'){
+        if(!L || L.allDone()) return '';
+        return `<a class="ln-mini" href="#learn${pr && pr.done && nx ? '/'+nx.slug : ''}"><span class="ic" aria-hidden="true">🎓</span>
+          <span><b>${pr && pr.done ? `Continue learning: ${E(nx.n+'. '+nx.title)}` : 'New to Marvel Hero Rush? Learn to play'}</b><small>${pr ? `${pr.done} of ${pr.total} lessons complete` : 'Short lessons, no account needed'}</small></span><span class="go">${pr && pr.done ? 'Continue' : 'Start'} →</span></a>`;
+      }
+      const go = pr && pr.done && nx ? `#learn/${nx.slug}` : '#learn';
+      const S = (n, t, d) => `<li><b>${n}</b><span><strong>${t}</strong>${d}</span></li>`;
+      return `<section class="ln-band" aria-label="Learn to play">
+        <div><span class="nh-kick">🎓 Start Here · free · no account needed</span>
+          <h2>New to Marvel Hero Rush? <em>Learn to play.</em></h2></div>
+        <ol>${S(1,'Score 9 Rush Points','Hit empty spots on your opponent\'s side to win.')}${S(2,'Build a 50-card deck','Up to 2 colours, up to 3 of each name.')}${S(3,'Set, CALL, attack','What you do in each turn, step by step.')}${S(4,'Defend with COUNTER','Answer attacks during your opponent\'s turn.')}</ol>
+        <div class="ln-try-a"><a class="nw-btn ln-main" href="${go}">${pr && pr.done ? `▶ Continue (${pr.done}/${pr.total})` : '▶ Start learning'}</a><a class="hm-link" href="#sim/learn">Practise it in Battle Sim →</a></div>
+        <small>Short lessons with pictures and a quick quiz. Battle Sim practice needs a free account; the lessons don't.</small>
+      </section>`;
+    }catch(e){ return ''; }
   }
 
   let curMode = '';

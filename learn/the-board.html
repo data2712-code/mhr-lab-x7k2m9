@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2. The board: FIELD, BATTLE, BASE and the other areas — Learn Marvel Hero Rush — MHR Deck Lab</title>
+<meta name="description" content="The Marvel Hero Rush playing field explained: BATTLE (FRONT, two WINGs, BACK), BASE with 6 slots, and the Deck, Rush Point Deck, Timeline, RETREAT, VOID and HAND.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MHR Deck Lab">
+<meta property="og:title" content="Lesson 2: The board: FIELD, BATTLE, BASE and the other areas">
+<meta property="og:description" content="The Marvel Hero Rush playing field explained: BATTLE (FRONT, two WINGs, BACK), BASE with 6 slots, and the Deck, Rush Point Deck, Timeline, RETREAT, VOID and HAND.">
+<meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
+<meta property="og:url" content="https://mhrdecklab.com/learn/the-board.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 2: The board: FIELD, BATTLE, BASE and the other areas">
+<meta name="twitter:description" content="The Marvel Hero Rush playing field explained: BATTLE (FRONT, two WINGs, BACK), BASE with 6 slots, and the Deck, Rush Point Deck, Timeline, RETREAT, VOID and HAND.">
+<meta name="twitter:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
+<link rel="canonical" href="https://mhrdecklab.com/learn/the-board.html">
+<link rel="icon" href="https://mhrdecklab.com/icons/favicon-32.png">
+<meta http-equiv="refresh" content="0; url=https://mhrdecklab.com/#learn/the-board">
+<style>
+  :root{--ink:#0E1216;--panel:#171D24;--panel2:#1F2731;--line:#2C3644;--paper:#EDE7DA;--muted:#8B96A5;--accent:#F2B01E}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6}
+  header{border-bottom:2px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header img{height:36px;display:block;max-width:55vw}
+  .open{background:var(--accent);color:#1A1206;text-decoration:none;font-weight:800;font-size:13px;border-radius:999px;padding:9px 16px;white-space:nowrap}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+  .kick{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:clamp(22px,4.6vw,30px);line-height:1.25;margin:8px 0 16px}
+  h2,h3{margin:18px 0 6px} p,ul,ol{margin:0 0 10px} ul,ol{padding-left:20px} li{margin:3px 0}
+  a{color:var(--accent)}
+  .pd-ref{font-family:Consolas,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+  .pd-box,.pd-term,.ln-new{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+  .ln-board,.ln-dist{display:none}
+  table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 8px}
+  dt{font-weight:700}dd{margin:0 0 8px;color:#C9CFD8}
+  .note{color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<header><a href="https://mhrdecklab.com/"><img src="https://mhrdecklab.com/icons/logo-header.png" alt="MHR Deck Lab"></a><a class="open" href="https://mhrdecklab.com/#learn/the-board">Open in MHR Deck Lab →</a></header>
+<main>
+  <div class="kick">Start Here · Lesson 2 of 7</div>
+  <h1>The board: FIELD, BATTLE, BASE and the other areas</h1>
+  <p><b>Goal:</b> Know every area of the table and what happens there.</p>
+  <div>
+      <div class="ln-board" aria-label="Diagram of the playing field">
+      <div class="ln-side op"><b class="ln-who">Opponent</b><div class="ln-base"><span>BASE · up to 6 cards</span><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="ln-row"><span class="ln-sl ">BACK</span></div><div class="ln-row"><span class="ln-sl ">WING</span><span class="ln-sl ">WING</span></div><div class="ln-row"><span class="ln-sl fr">FRONT</span></div></div>
+      <div class="ln-mid">⇅ the two FRONTs face each other</div>
+      <div class="ln-side me"><b class="ln-who">You</b><div class="ln-row"><span class="ln-sl fr">FRONT</span></div><div class="ln-row"><span class="ln-sl ">WING</span><span class="ln-sl ">WING</span></div><div class="ln-row"><span class="ln-sl ">BACK</span></div><div class="ln-base"><span>BASE · up to 6 cards</span><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="ln-off"><span>Deck</span><span>Rush Point Deck</span><span>Timeline</span><span>RETREAT</span><span>VOID</span><span>HAND</span></div>
+    </div>
+      <h3>The FIELD <span class="pd-ref">102.2</span></h3>
+      <p>Your side of the table in play is the <b>FIELD</b>. It has two parts:</p>
+      <ul>
+        <li><b>BATTLE</b> <span class="pd-ref">302.2–302.5</span> — four spots, each holding <b>1 Character</b>: the <b>FRONT</b>, two <b>WINGs</b> and the <b>BACK</b>. Only Characters in BATTLE can attack <span class="pd-ref">302.2.b</span>.</li>
+        <li><b>BASE</b> <span class="pd-ref">302.6</span> — up to <b>6 cards</b> in total: Characters and face-down cards together. Characters in BASE are safe from attacks but cannot attack either.</li>
+      </ul>
+      <p>An empty spot in BATTLE is a <b>Weakness</b> <span class="pd-ref">301.20</span>. If your opponent can reach it, they can score a Rush Point there.</p>
+      <h3>Face-down cards in BASE <span class="pd-ref">301.21</span></h3>
+      <p>Once per turn you may put a card from your HAND <b>face-down</b> into your BASE (Lesson 4). A face-down card has no effects and only you may look at it. Its job is to help pay for big Characters: it counts as <b>Lv1</b> when you send it away to pay a cost <span class="pd-ref">301.21.g</span>.</p>
+      <h3>Areas outside the FIELD <span class="pd-ref">102.4 · 302.7–302.13</span></h3>
+      <div class="pd-grid2">
+        <div class="pd-term"><span class="k">Deck</span><p>Face-down pile. Nobody may look at it or change its order, but anyone may count it. 0 cards = its owner loses.</p></div>
+        <div class="pd-term"><span class="k">Rush Point Deck</span><p>Your 9 Rush Points, face-down.</p></div>
+        <div class="pd-term"><span class="k">Timeline</span><p>Where scored Rush Points go. 9 here = you win.</p></div>
+        <div class="pd-term"><span class="k">RETREAT</span><p>Face-up pile for Retreated cards (for example, Characters that lost a fight or paid a cost) and discarded cards. Both players may look at it any time. (Other games call this a discard pile or graveyard.)</p></div>
+        <div class="pd-term"><span class="k">VOID</span><p>Face-up pile for <b>Pruned</b> cards: cards removed by an effect. Also public.</p></div>
+        <div class="pd-term"><span class="k">HAND</span><p>Your cards in hand. Secret, but the number of cards is public. No limit during the turn; at the end of your own turn you discard down to 9.</p></div>
+      </div>
+      <div class="pd-box warn ln-oops"><b>Common mistake:</b> thinking BASE is only for face-down cards. Characters can be in BASE too, and face-down cards share the same 6 spots.</div></div>
+  <h2>Key terms</h2>
+  <dl><dt>FIELD</dt><dd>BATTLE + BASE: everything you have in play.</dd><dt>BATTLE</dt><dd>FRONT, two WINGs and BACK. 1 Character each. Attacks happen here.</dd><dt>BASE</dt><dd>Up to 6 cards: Characters and face-down cards.</dd><dt>Weakness</dt><dd>An empty BATTLE spot.</dd><dt>Face-down card</dt><dd>A card set face-down in BASE. No effects; worth Lv1 when paying a cost.</dd><dt>RETREAT</dt><dd>Public pile for defeated and discarded cards.</dd><dt>VOID</dt><dd>Public pile for Pruned (removed) cards.</dd><dt>Prune</dt><dd>To put a card into the VOID.</dd></dl>
+  <p class="note">Written by MHR Deck Lab in plain words. If anything here differs from the Marvel Hero Rush Comprehensive Rules or an official ruling, the official text wins.</p>
+</main>
+<script>location.replace("https://mhrdecklab.com/#learn/the-board");</script>
+</body>
+</html>

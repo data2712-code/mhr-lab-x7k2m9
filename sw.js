@@ -45,6 +45,8 @@ const STATIC_ASSETS = [
   './home-ui.js', // v6.63 — halaman Beranda
   './spoilers.js', // v6.64 — kartu yang diungkap tapi belum rilis
   './set-ui.js', // v6.64 — halaman Set & Spoiler
+  './learn-ui.js', // v8.04 — Start Here: How to Play (#learn); non-gambar: CACHE_VERSION tidak dinaikkan
+  './buy-us.js', // v8.03 — tombol Buy in the US + label afiliasi (non-gambar: CACHE_VERSION tidak dinaikkan)
   './tournaments.js', // v6.65 — servis data Turnamen (Supabase public.tournaments, Fase 4)
   './promo-popup.js', // v6.88 — pop-up iklan carousel (CACHE_VERSION sengaja tidak dinaikkan: berkas lokal non-gambar sudah network-first, daftar ini hanya untuk mode offline)
 ];

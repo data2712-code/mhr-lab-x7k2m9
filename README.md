@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.02** · 7 Desember 2026
+**Versi saat ini: v8.04** · 7 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -39,6 +39,8 @@ mhr-lab-x7k2m9/
 ├── faq/ · errata/     ← halaman statis per poin Rules FAQ (EN & -id) & Errata untuk preview WhatsApp — DIBUAT tools/generate_faq_pages.js, jangan diedit tangan (v7.27)
 ├── promo-popup.js     ← pop-up iklan carousel kampanye (v6.89; TIDAK dimuat sejak v7.05, disimpan untuk kampanye berikutnya)
 ├── home-ui.js         ← halaman Beranda (#beranda): perkenalan fitur untuk pengunjung baru, "Welcome back" untuk akun login (v6.63, dirombak v7.16)
+├── learn-ui.js        ← halaman Start Here / How to Play (#learn, #learn/<slug>): pelajaran bertahap tanpa login, progres di localStorage (v8.04)
+├── learn/             ← halaman statis per pelajaran untuk Google & preview link — DIBUAT tools/generate_learn_pages.js, jangan diedit tangan (v8.04)
 ├── usage.js           ← statistik pemakaian fitur anonim (guest vs login) + laporan "📊 Usage" di 🗼 Control Tower (v7.25; v7.44)
 ├── binders.js         ← servis Supabase binder kartu 3×3 (v7.06, tanpa DOM)
 ├── binders-ui.js      ← tab Binders di My Dashboard + halaman publik #binder/<kode> (v7.06)
@@ -612,6 +614,32 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.04 — K1 "Start Here: How to Play Marvel Hero Rush" (halaman belajar bertahap, tanpa login) — 7 Desember 2026 *(`learn-ui.js` baru, `learn/` baru, `tools/generate_learn_pages.js` baru, `home-ui.js`, `index.html`, `sw.js`, `sitemap.xml`)*
+
+Pintu masuk belajar bermain untuk pemula total dan pemain TCG lain (gaya kurikulum: pelajaran pendek, visual, cek pemahaman). Tidak menggantikan Site Guide (`GUIDE`), Learn to Play Battle Sim, maupun tab Rules Battle Sim; halaman ini menaut ke Learn to Play untuk latihan langsung.
+- **Rute** `#learn` (daftar tahap + bilah progres + tombol Continue) dan `#learn/<slug>`. Terdaftar di `PAGES`, `setPage` (`learn/<slug>`), hash awal dan `hashchange`. Judul tab dan meta description/og diganti per pelajaran lalu dikembalikan saat keluar (`MHRLearn.leave()` di `setPage`).
+- **Isi pelajaran 0–5** (bahasa Inggris sederhana, kata-kata sendiri, nomor pasal CR lewat `pd-ref`): 0 apa itu MHR & cara menang · 1 deck & anatomi kartu · 2 papan (FIELD/BATTLE/BASE + area luar) · 3 memulai permainan · 4 satu giliran (Base Deployment, CALL & biaya Lv4+, BATTLE-BASE MOVE, Counter Phase, End Phase) · 5 bertarung (rearrange, urutan FRONT→WING→BACK, R & jarak, Counter Step, BOTH LOSE, Rush Point). Tiap pelajaran: tujuan, isi, Key terms, Check yourself (3 pilihan ganda + penjelasan), Previous/Next, kotak **Try it** ke `#sim/learn` (pelajaran Learn to Play yang sesuai disebut nomornya; Battle Sim butuh akun). Pelajaran 6–7 masih kerangka ("coming soon").
+- Aturan **baru CR 1.05** (303.2.a.4.3.1.7–8 / .2.8–9: penyerang keluar dari BATTLE atau berubah tipe → battle berakhir) ditandai kotak ungu NEW + catatan "CR 1.05 is released in China; CR 1.03 is still the reference for Indonesian events."
+- Kartu contoh (SD02-004, SD01-013) digambar dari `cards.js` (gambar thumbnail + `nm_en`/`e_en` resmi), tidak ada teks kartu yang diterjemahkan sendiri.
+- **Progres**: `localStorage` `mhr_learn_v1` (`done`, `ans`, `last`). Pelajaran selesai otomatis bila semua soal dijawab benar, atau lewat tombol "Mark as complete".
+- **Beranda** (`home-ui.js` `learnHTML`): tampilan full/short = pita "New to Marvel Hero Rush? Learn to play." tepat di bawah hero Battle Sim (4 langkah + Start learning/Continue + "Practise it in Battle Sim" → `#sim/learn`); tampilan user = kartu kecil "Continue learning" yang hilang setelah 6 pelajaran selesai. Aman gagal: tanpa `MHRLearn` pita tetap tampil tanpa progres (user: disembunyikan).
+- **Panduan**: kotak tautan "New to Marvel Hero Rush? Start Here" di atas sub-tab Panduan + item pertama "Start Here: Learn to Play" di sub-menu Guide.
+- Akhir pelajaran terakhir yang sudah jadi (5) memanggil `MHRBuyUS.render('k1-start-here')` (komponen tetap mati, konfigurasi `buy-us.js` tidak diubah).
+- **SEO**: `tools/generate_learn_pages.js` membuat `learn/index.html` + `learn/<slug>.html` (title, meta description, og, isi pelajaran, redirect ke `#learn/<slug>`) dan memperbarui blok `learn/` di `sitemap.xml`. **Jalankan ulang setiap isi/judul pelajaran berubah:** `node tools/generate_learn_pages.js`.
+- `learn-ui.js?v=8.04`, `home-ui.js?v=8.04`, `sw.js` STATIC_ASSETS + `./learn-ui.js` (CACHE_VERSION tidak dinaikkan, sama seperti v8.03), CSS `.ln-*` dan `.pd-learn` di `index.html`.
+- **Site Guide (`GUIDE`) diperbarui ke kondisi terbaru** (keputusan Data, 7 Des 2026): warna Orange/Purple sudah rilis (SD05/SD06); kata kunci QUICK ATTACK & ONSLAUGHT (305.7–8) ditambahkan dengan **nama dari teks kartu resmi Inggris** (terjemahan CR 1.05 memakai QUICK STRIKE/RAMPAGE); kotak ungu NEW 1.04/1.05 untuk: battle berakhir bila penyerang keluar dari BATTLE/berubah tipe, kartu HAND wajib di-reveal (304.1.g.4, 304.2.d), efek yang tak bisa menaruh kartu tidak boleh dipakai (304.1.m, 304.2.e), 304.2.f, aturan loop (304.1.n, 304.3, 304.4), Attached Card = [Card] (301.25.o), GAINED/Lose versi 1.04/1.05 (301.32–33); ACTI dipakai oleh *controller* (201.10.f.2). Ruling yang dikonfirmasi Data ditulis eksplisit: batas COUNTER CALL 1× per giliran untuk semua Counter Step digabung + 1× terpisah di Counter Phase; Lv4+ boleh langsung ke slot BATTLE yang dikosongkan biayanya (301.43, juga COUNTER CALL); nama dengan gelar = nama berbeda untuk batas 3 kopi (「Hero File」Hulk vs 「Tough Guardian」Hulk, 201.7.b). Tautan ke `#learn` di paragraf pembuka. Tab Official Rules 1.03 tidak diubah. CSS `.pd-box.new`, `.pd-new`.
+
+### v8.03 — Komponen "Buy in the US" + label afiliasi (MATI secara default) — 7 Desember 2026 *(`buy-us.js` baru, `set-ui.js`, `index.html`, `sw.js`)*
+
+Persiapan teknis Minggu 0 rencana promosi US. Belum ada yang tampil di situs: komponen dimatikan sampai link afiliasi G4F resmi ada dan produk MHR benar-benar dijual di sana.
+- `buy-us.js` (baru): `window.MHRBuyUS` dengan `config` (`enabled:false`, `url:''`, `retailer:'Goods4Fans'`, `sets:null`), `render(campaign, setKode)` dan `buildUrl(campaign)`. Selama `enabled:false` atau `url` kosong, `render()` mengembalikan string kosong.
+- Saat aktif: tombol **🛒 Buy in the US** (`rel="sponsored nofollow noopener"`, tab baru) + label *"Affiliate link to Goods4Fans, a US retailer. We may earn a commission when you buy through this link, at no extra cost to you."* (G4F ditulis "US retailer", bukan official partner/authorized distributor).
+- UTM otomatis: `utm_source=mhrdecklab`, `utm_medium=affiliate`, `utm_campaign=<halaman>` (mis. `set-sd01`); parameter yang sudah ada di link afiliasi dipertahankan. Hanya URL `https:` yang diterima.
+- `sets:[...]` membatasi tombol ke set yang benar-benar distok toko (mis. `['SD01','BP01']`); `null` = semua set non-spoiler.
+- Terpasang di halaman Set (`set-ui.js`, baris `st-actions`, tidak tampil untuk set spoiler). Halaman K1/K2/K3/K4/K7 nanti memanggil `MHRBuyUS.render('k2-starter')` dst.
+- **Cara mengaktifkan** (oleh Data, setelah G4F mengirim link): edit `buy-us.js` → `url:'https://…'`, `enabled:true`, isi `sets` bila perlu, naikkan `?v=` script, lalu commit + push.
+- `buy-us.js?v=8.03`, `set-ui.js?v=8.03`, `sw.js` (daftar STATIC_ASSETS; `CACHE_VERSION` tidak dinaikkan karena bukan gambar), CSS `.buyus`/`.buyus-btn`/`.buyus-note` di `index.html`.
 
 ### v8.02 — Events: Export CSV untuk organizer terverifikasi (standings, hasil match, decklist) — 7 Desember 2026 *(`events.js`, `events-ui.js`, `index.html`)*
 

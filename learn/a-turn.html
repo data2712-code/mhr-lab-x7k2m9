@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4. One turn, phase by phase — Learn Marvel Hero Rush — MHR Deck Lab</title>
+<meta name="description" content="The six phases of a Marvel Hero Rush turn: draw 2, Base Deployment, CALL up to 3 Characters, paying for Lv4+ Characters, BATTLE-BASE MOVE, Counter Phase and the 9-card hand limit.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MHR Deck Lab">
+<meta property="og:title" content="Lesson 4: One turn, phase by phase">
+<meta property="og:description" content="The six phases of a Marvel Hero Rush turn: draw 2, Base Deployment, CALL up to 3 Characters, paying for Lv4+ Characters, BATTLE-BASE MOVE, Counter Phase and the 9-card hand limit.">
+<meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
+<meta property="og:url" content="https://mhrdecklab.com/learn/a-turn.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 4: One turn, phase by phase">
+<meta name="twitter:description" content="The six phases of a Marvel Hero Rush turn: draw 2, Base Deployment, CALL up to 3 Characters, paying for Lv4+ Characters, BATTLE-BASE MOVE, Counter Phase and the 9-card hand limit.">
+<meta name="twitter:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
+<link rel="canonical" href="https://mhrdecklab.com/learn/a-turn.html">
+<link rel="icon" href="https://mhrdecklab.com/icons/favicon-32.png">
+<meta http-equiv="refresh" content="0; url=https://mhrdecklab.com/#learn/a-turn">
+<style>
+  :root{--ink:#0E1216;--panel:#171D24;--panel2:#1F2731;--line:#2C3644;--paper:#EDE7DA;--muted:#8B96A5;--accent:#F2B01E}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6}
+  header{border-bottom:2px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header img{height:36px;display:block;max-width:55vw}
+  .open{background:var(--accent);color:#1A1206;text-decoration:none;font-weight:800;font-size:13px;border-radius:999px;padding:9px 16px;white-space:nowrap}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+  .kick{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:clamp(22px,4.6vw,30px);line-height:1.25;margin:8px 0 16px}
+  h2,h3{margin:18px 0 6px} p,ul,ol{margin:0 0 10px} ul,ol{padding-left:20px} li{margin:3px 0}
+  a{color:var(--accent)}
+  .pd-ref{font-family:Consolas,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+  .pd-box,.pd-term,.ln-new{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+  .ln-board,.ln-dist{display:none}
+  table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 8px}
+  dt{font-weight:700}dd{margin:0 0 8px;color:#C9CFD8}
+  .note{color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<header><a href="https://mhrdecklab.com/"><img src="https://mhrdecklab.com/icons/logo-header.png" alt="MHR Deck Lab"></a><a class="open" href="https://mhrdecklab.com/#learn/a-turn">Open in MHR Deck Lab →</a></header>
+<main>
+  <div class="kick">Start Here · Lesson 4 of 7</div>
+  <h1>One turn, phase by phase</h1>
+  <p><b>Goal:</b> Know what you may do in each phase, and how to pay for big Characters.</p>
+  <div>
+      <div class="ln-flow"><span><b>1</b>Start of Turn</span><span><b>2</b>Draw Phase</span><span><b>3</b>Action Phase</span><span><b>4</b>Battle Phase</span><span><b>5</b>Counter Phase</span><span><b>6</b>End Phase</span></div>
+      <h3>1. Start of Turn <span class="pd-ref">303.2.a.1</span></h3>
+      <p>Effects that say "at the start of the turn" happen now.</p>
+      <h3>2. Draw Phase <span class="pd-ref">303.2.a.2</span></h3>
+      <p>You draw <b>2 cards</b>.</p>
+      <h3>3. Action Phase <span class="pd-ref">303.2.a.3</span></h3>
+      <p>This is where you build your board. Do any of these, in any order, then say you are done <span class="pd-ref">303.2.a.3.2</span>:</p>
+      <div class="ln-acts">
+        <div><b>Base Deployment</b> <small>once per turn</small> <span class="pd-ref">303.2.a.3.1.1</span><p>Put 1 card from your HAND face-down into your BASE, then draw 1 card. It costs nothing and gives you a card back, so it is almost always worth doing.</p></div>
+        <div><b>CALL</b> <small>up to 3 times (1 on the first player's first turn)</small> <span class="pd-ref">303.2.a.3.1.2</span><p>Put a Character from your HAND onto your FIELD: into an empty BATTLE spot or into your BASE.</p></div>
+        <div><b>BATTLE-BASE MOVE</b> <small>once per Character per turn</small> <span class="pd-ref">303.2.a.3.1.3</span><p>Move a Character between BATTLE and BASE. A Character that came onto the FIELD this turn cannot do this yet <span class="pd-ref">303.2.a.3.1.3.3</span>. A face-down card that was flipped face-up is the exception <span class="pd-ref">301.22.b</span>.</p></div>
+        <div><b>Activated effects</b> <span class="pd-ref">303.2.a.3.1.4</span><p>Use an ACTI or COUNTER ACTI effect on one of your cards (Lesson 6).</p></div>
+      </div>
+      <h3>What does a CALL cost? <span class="pd-ref">301.19</span></h3>
+      <div class="pd-grid2">
+        <div class="pd-term"><span class="k">Lv1 – Lv3</span><p>Free. Just put the Character onto your FIELD <span class="pd-ref">301.19.a</span>.</p></div>
+        <div class="pd-term"><span class="k">Lv4 – Lv6</span><p>First Retreat cards from <b>your FIELD</b> (BATTLE or BASE) whose Lv adds up to <b>exactly</b> the new Character's Lv. Each face-down card counts as Lv1 <span class="pd-ref">301.19.b · 301.21.g</span>.</p></div>
+      </div>
+      <div class="pd-box ln-ex"><b>Example:</b> to CALL 「Hero File」Iron Man (Lv6), Retreat 「Hero File」Thor (Lv3) from BATTLE plus 3 face-down cards from BASE: 3 + 1 + 1 + 1 = 6. A Lv4 plus a Lv3 (= 7) would <b>not</b> work: the total must match exactly.</div>
+      <div class="pd-box ln-tip"><b>Free spot:</b> if a card you Retreat as the cost was in BATTLE, its spot is free again, so the new Character may go right there <span class="pd-ref">301.43</span>.</div>
+      <div class="pd-box warn ln-oops"><b>Common mistake:</b> trying to pay a cost with cards from your HAND. The cost always comes from your FIELD.</div>
+      <h3>4. Battle Phase <span class="pd-ref">303.2.a.4</span></h3>
+      <p>Your Characters in BATTLE attack. This has its own lesson: <a href="#learn/battle">Lesson 5</a>.</p>
+      <h3>5. Counter Phase <span class="pd-ref">303.2.a.5</span></h3>
+      <p>After the battles, both players get one more chance to act. Your <b>opponent goes first</b>, then you, taking turns. Each time you may <span class="pd-ref">303.2.a.5.2</span>:</p>
+      <ul><li><b>COUNTER CALL</b> a Character that has the COUNTER ability (each player at most once in this phase; this is separate from the one COUNTER CALL allowed in the Battle Phase),</li><li>use a <b>COUNTER ACTI</b> effect, or</li><li><b>pass</b>.</li></ul>
+      <p>When both players pass one after the other, the phase ends <span class="pd-ref">303.2.a.5.3</span>.</p>
+      <h3>6. End Phase <span class="pd-ref">303.2.a.6</span></h3>
+      <p>"At the end of the turn" effects happen, effects that last "this turn" stop, and if the Turn Player has more than 9 cards in HAND they discard down to 9 <span class="pd-ref">303.2.a.6.1.3</span>. Then the other player's turn begins.</p>
+      <div class="pd-box ln-tip"><b>Your Action Phase can feel quiet.</b> Nothing happens until you act and then end it. In Battle Sim, the big button "⚔ Start Battle" ends your Action Phase.</div></div>
+  <h2>Key terms</h2>
+  <dl><dt>Phase</dt><dd>One part of a turn. A turn has 6, always in the same order.</dd><dt>Base Deployment</dt><dd>Once per turn: set 1 card from HAND face-down in BASE, then draw 1.</dd><dt>CALL</dt><dd>Put a Character from HAND onto your FIELD. Up to 3 per turn.</dd><dt>Cost (Lv4+)</dt><dd>Retreat cards from your FIELD whose Lv adds up exactly to the new Character&#39;s Lv.</dd><dt>Retreat</dt><dd>Send a card to the RETREAT pile.</dd><dt>BATTLE-BASE MOVE</dt><dd>Move a Character between BATTLE and BASE, once per Character per turn.</dd><dt>COUNTER CALL</dt><dd>Calling a Character with the COUNTER ability outside your Action Phase.</dd><dt>Pass</dt><dd>Choosing to do nothing when it is your chance to act.</dd></dl>
+  <p class="note">Written by MHR Deck Lab in plain words. If anything here differs from the Marvel Hero Rush Comprehensive Rules or an official ruling, the official text wins.</p>
+</main>
+<script>location.replace("https://mhrdecklab.com/#learn/a-turn");</script>
+</body>
+</html>

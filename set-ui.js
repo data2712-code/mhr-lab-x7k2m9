@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — set-ui.js (halaman Set & Spoiler, v6.64; v6.93 label "Released in China")
+   MHR DECK LAB — set-ui.js (halaman Set & Spoiler, v6.64; v6.93 label "Released in China"; v8.03 tombol Buy in the US)
    ===================================================================
    Rute:
      #set          daftar set: "Segera rilis" (spoiler) + "Sudah rilis"
@@ -168,6 +168,7 @@
           <div class="st-actions">
             ${s.berita?`<a class="nw-btn" href="#berita/${E(s.berita)}">📰 Read the news</a>`:''}
             ${series.length===1?`<button class="nw-btn" data-stseri="${E(series[0])}">🃏 View in Cards page</button>`:''}
+            ${!d.spoiler && window.MHRBuyUS ? window.MHRBuyUS.render('set-'+kode.toLowerCase(), kode) : ''}
           </div>
         </div>
       </div>
