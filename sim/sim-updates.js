@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-07', t: 'rules', v: 'o2.80',
+      en: { h: 'ONSLAUGHT + ASSAULT: 2 Rush Points', b: [
+        'Owner ruling changed: a Character with both [ASSAULT] and ONSLAUGHT that attacks a Character and wins the fight now gets 2 Rush Points: 1 from [ASSAULT] (the won fight counts as a successful attack on a Weakness) and 1 more from ONSLAUGHT. This replaces the o2.79 ruling.',
+        'Unchanged: ONSLAUGHT also adds 1 on an empty Weakness and on an AIR STRIKE attack. Never more than 9 Rush Points.',
+        'Rules RS-064.'
+      ] },
+      id: { h: 'ONSLAUGHT + ASSAULT: 2 Rush Point', b: [
+        'Ruling pemilik diubah: Karakter dengan [ASSAULT] dan ONSLAUGHT yang menyerang Karakter dan menang bertarung kini mendapat 2 Rush Point: 1 dari [ASSAULT] (pertarungan yang dimenangkan dihitung berhasil menyerang Weakness) dan 1 lagi dari ONSLAUGHT. Menggantikan ruling o2.79.',
+        'Tidak berubah: ONSLAUGHT juga menambah 1 pada Weakness kosong dan serangan AIR STRIKE. Tidak pernah lebih dari 9 Rush Point.',
+        'Rules RS-064.'
+      ] }
+    },
+    {
       d: '2026-12-07', t: 'rules', v: 'o2.79',
       en: { h: 'Rulings: BLOCK, Double Attack, new target, ONSLAUGHT', b: [
         'ONSLAUGHT now gives its extra Rush Point only for an attack on a Weakness (an empty area, or an area attacked with AIR STRIKE). A fight won with [ASSAULT] still gives 1 Rush Point, but no extra one from ONSLAUGHT.',

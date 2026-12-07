@@ -616,12 +616,12 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
-### v8.11 — Ruling ASSAULT + ONSLAUGHT = 2 Rush Point, Counter Step berhenti saat R jadi 0, Walk through bergaya playmat — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE` + CSS), `learn/`)*
+### v8.11 — Ruling ASSAULT + ONSLAUGHT = 2 Rush Point, Counter Step berhenti saat R jadi 0, Walk through bergaya playmat — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE` + CSS), `learn/`, `sim/` (o2.80))*
 
 - **Keputusan Data (mengubah ruling v8.06/v8.07):** Character dengan ASSAULT + ONSLAUGHT yang menyerang Character lain dan
   Wins the Fight **tetap** mendapat +1 Rush Point dari ONSLAUGHT, jadi total **2 Rush Point**. Diperbarui di tabel hasil serangan
   (pelajaran 5, teks + `<desc>`), kata kunci ONSLAUGHT di pelajaran 6, glossary ONSLAUGHT dan Site Guide (`GUIDE`).
-  **Battle Sim belum ikut:** `sim/sim-rules.js` (RS-064) dan mesinnya di repo `mhr-simulator` masih memakai ruling lama.
+  **Battle Sim o2.80 (mesin 0.14.22) ikut diperbarui:** Rules RS-064 + Updates; rincian di riwayat simulator #186. Perlu deploy server.
 - **Pelajaran 5, Counter Step:** kotak baru "R drops to 0? The battle is over": bila efek membuat R penyerang jadi 0 di Counter
   Step, efek yang sedang berjalan diselesaikan lalu battle berakhir, tanpa Confirmation Step (303.2.a.4.3.2.5; juga di Select
   Target Step, 303.2.a.4.3.1.3). Diagram alur serangan ikut menyebutnya; soal kuis baru (bank 25 → 26).

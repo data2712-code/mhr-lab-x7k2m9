@@ -298,12 +298,12 @@
     'QUICK ATTACK and ONSLAUGHT',
     'QUICK ATTACK: in its controller\'s turn, the card in BATTLE is not retreated by BOTH LOSE.',
     'ONSLAUGHT: when its attack on a Weakness succeeds, you get 1 more Rush Point, unless you already have 9. This includes an AIR STRIKE attack on an area with a Character in it, since that area counts as a Weakness.',
-    'A fight won with [ASSAULT] gets no extra Rush Point from ONSLAUGHT.'
+    'A fight won with [ASSAULT] also counts as a successful attack on a Weakness, so ONSLAUGHT adds 1 more: a Character with both [ASSAULT] and ONSLAUGHT that wins the fight gets 2 Rush Points.'
   ], [
     'QUICK ATTACK dan ONSLAUGHT',
     'QUICK ATTACK: di giliran pengendalinya, kartu di BATTLE tidak di-retreat oleh BOTH LOSE.',
     'ONSLAUGHT: saat serangannya ke Weakness berhasil, Anda mendapat 1 Rush Point tambahan, kecuali sudah 9. Termasuk serangan AIR STRIKE ke area yang berisi Karakter, karena area itu dihitung sebagai Weakness.',
-    'Pertarungan yang dimenangkan lewat [ASSAULT] tidak mendapat Rush Point tambahan dari ONSLAUGHT.'
+    'Pertarungan yang dimenangkan lewat [ASSAULT] juga dihitung berhasil menyerang Weakness, jadi ONSLAUGHT menambah 1 lagi: Karakter dengan [ASSAULT] dan ONSLAUGHT yang menang bertarung mendapat 2 Rush Point.'
   ]);
 
   /* ---------- D. Counter ---------- */
