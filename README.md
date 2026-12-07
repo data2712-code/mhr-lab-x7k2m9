@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.10** · 7 Desember 2026
+**Versi saat ini: v8.11** · 7 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -616,6 +616,22 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v8.11 — Ruling ASSAULT + ONSLAUGHT = 2 Rush Point, Counter Step berhenti saat R jadi 0, Walk through bergaya playmat — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE` + CSS), `learn/`)*
+
+- **Keputusan Data (mengubah ruling v8.06/v8.07):** Character dengan ASSAULT + ONSLAUGHT yang menyerang Character lain dan
+  Wins the Fight **tetap** mendapat +1 Rush Point dari ONSLAUGHT, jadi total **2 Rush Point**. Diperbarui di tabel hasil serangan
+  (pelajaran 5, teks + `<desc>`), kata kunci ONSLAUGHT di pelajaran 6, glossary ONSLAUGHT dan Site Guide (`GUIDE`).
+  **Battle Sim belum ikut:** `sim/sim-rules.js` (RS-064) dan mesinnya di repo `mhr-simulator` masih memakai ruling lama.
+- **Pelajaran 5, Counter Step:** kotak baru "R drops to 0? The battle is over": bila efek membuat R penyerang jadi 0 di Counter
+  Step, efek yang sedang berjalan diselesaikan lalu battle berakhir, tanpa Confirmation Step (303.2.a.4.3.2.5; juga di Select
+  Target Step, 303.2.a.4.3.1.3). Diagram alur serangan ikut menyebutnya; soal kuis baru (bank 25 → 26).
+- **Walk through one turn (pelajaran 5):** papan dua sisi lama (`boardSVG()`, dihapus) diganti `walkBoard()` dengan format
+  playmat pelajaran 2: TIMELINE (jumlah Rush Point) + RUSH POINT DECK (sisa), FIELD emas = panel BATTLE merah + panel BASE biru,
+  VOID / RETREAT / DECK / HAND. Sisi lawan diputar 180° sehingga FRONT berhadapan. Slot BATTLE menampilkan **gambar kartu asli**
+  (SD01-013, SD01-012, SD02-012, SD02-013, SD03-012, SD02-004) dengan nama + Attack Power; kartu baru masuk FIELD = garis putih
+  putus-putus, yang berubah di langkah itu = emas. Layar ≤640px: bisa digeser ke samping.
+- Narasi Walk through: 「Hero File」Vision ditulis Lv2 (sesuai `cards.js`), sebelumnya keliru Lv3.
+
 ### v8.10 — Pelajaran 3: giliran pertama tetap boleh Base Deployment — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE`), `learn/`)*
 
 Permintaan pemilik: pemain pertama di giliran pertamanya selain hanya boleh CALL 1 Character, tetap boleh set kartu face-down
@@ -624,7 +640,7 @@ dan draw 1 kartu. Sebelumnya hanya disebut sekilas ("may still do Base Deploymen
   dan **"Still allowed on that turn"**: Base Deployment = set 1 kartu dari HAND face-down ke BASE lalu draw 1 (303.2.a.3.1.1),
   plus Draw Phase biasa (draw 2, 303.2.a.2.1).
 - Soal baru di "Check yourself" pelajaran 3 (bank kuis 24 → 25 soal).
-- Pelajaran 5: label Base Deployment jadi "once per turn, first turn included".
+- Pelajaran 4 (One turn, phase by phase): label Base Deployment jadi "once per turn, first turn included".
 - Rules (`GUIDE`, kotak giliran pertama): kalimat Base Deployment diperjelas dengan set face-down + draw 1.
 
 ### v8.09 — Pelajaran 2: papan bergaya playmat — 7 Desember 2026 *(`learn-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `learn/`)*

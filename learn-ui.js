@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.10) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.11) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -78,45 +78,6 @@
   }
   const R = (x,y,w,h,cls,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx==null?7:rx}" class="${cls}"/>`;
 
-  /* --- papan: posisi tiap area (lawan di atas, Anda di bawah) --- */
-  const SLOT_W = 96, SLOT_H = 42;
-  const SLOTPOS = {
-    op:{ BACK:[122,60], W1:[14,106], W2:[230,106], FRONT:[122,152], BASE:26 },
-    me:{ FRONT:[122,210], W1:[14,256], W2:[230,256], BACK:[122,302], BASE:352 }
-  };
-  const SLOTNAME = { FRONT:'FRONT', BACK:'BACK', W1:'WING', W2:'WING' };
-  const center = key => { const [s,a] = key.split('.'), P = SLOTPOS[s][a]; return [P[0]+SLOT_W/2, P[1]+SLOT_H/2]; };
-  /* st = { me:{FRONT:{n,p,nw}, W1, W2, BACK, base:['fd'|{n}], rp, hand}, op:{…}, hl:['me.FRONT'…], arrow:['me.FRONT','op.FRONT'] } */
-  function boardSVG(st, title, desc, cap){
-    st = st || {}; const hl = st.hl || [];
-    const side = s => {
-      const d = st[s] || {}, out = [];
-      out.push(R(6, s==='op'?4:204, 328, 194, 'lnv-side lnv-'+s, 12));
-      ['FRONT','W1','W2','BACK'].forEach(a=>{
-        const [x,y] = SLOTPOS[s][a], c = d[a], on = hl.includes(s+'.'+a);
-        out.push(R(x,y,SLOT_W,SLOT_H,'lnv-sl'+(a==='FRONT'?' lnv-fr':'')+(c?' lnv-full':'')+(on?' lnv-hl':'')+(c&&c.nw?' lnv-nw':'')));
-        out.push(T(x+SLOT_W/2, y+11, SLOTNAME[a], 'lnv-k'));
-        if(c){ out.push(T(x+SLOT_W/2, y+25, c.n, 'lnv-n')); out.push(T(x+SLOT_W/2, y+37, String(c.p), 'lnv-p')); }
-        else if(st.wk) out.push(T(x+SLOT_W/2, y+29, 'Weakness', 'lnv-w'));
-      });
-      const by = SLOTPOS[s].BASE, base = d.base || [], onB = hl.includes(s+'.BASE');
-      for(let i=0;i<6;i++){
-        const x = 17 + i*52, b = base[i];
-        out.push(R(x, by, 46, 26, 'lnv-bs'+(b==='fd'?' lnv-fd':b?' lnv-full':'')+(onB&&b?' lnv-hl':''), 5));
-        if(b && b!=='fd') out.push(T(x+23, by+17, b.n, 'lnv-n lnv-sm'));
-      }
-      const ly = s==='op' ? 18 : 393, who = s==='op' ? 'OPPONENT' : 'YOU';
-      out.push(T(14, ly, `${who} · BASE`, 'lnv-k', 'start'));
-      if(d.rp!=null || d.hand!=null) out.push(T(326, ly, `${d.rp!=null?'Rush Points '+d.rp:''}${d.hand!=null?'  ·  HAND '+d.hand:''}`, 'lnv-k'+(hl.includes(s+'.rp')?' lnv-gold':''), 'end'));
-      return out.join('');
-    };
-    const inner = m => {
-      let s = side('op') + side('me');
-      if(st.arrow){ const [a,b] = st.arrow.map(center); s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="lnv-atk" marker-end="${m}"/>`; }
-      return s;
-    };
-    return fig('0 0 340 402', title || 'The playing field', desc || 'Each player has a BATTLE line of four spots (FRONT, two WINGs, BACK) with a BASE of six cards behind it. The two FRONTs face each other in the middle.', inner, cap);
-  }
   /* v8.09 — pelajaran 2: satu sisi meja seperti playmat (permintaan pemilik, contoh gambar playmat): kiri TIMELINE +
      RUSH DECK, tengah BATTLE berbentuk belah ketupat (FRONT 1, WING 2, WING 2, BACK 3 = urutan serang),
      bawah BASE 6 slot, kanan VOID / RETREAT / DECK. FIELD (BATTLE + BASE) diberi garis putus-putus. Digambar sendiri
@@ -211,18 +172,18 @@
       let s = '';
       s += R(34, 8, 220, 52, 'lnv-sl', 9) + T(144, 29, '1 · Select Target Step', 'lnv-n lnv-l') + T(144, 47, 'a Character or Weakness within R', 'lnv-m');
       s += `<line x1="144" y1="60" x2="144" y2="84" class="lnv-ar" marker-end="${m}"/>`;
-      s += R(34, 86, 220, 78, 'lnv-sl lnv-hl', 9) + T(144, 107, '2 · Counter Step', 'lnv-n lnv-l') + T(144, 125, ['Defender acts first, then you, in turn:','COUNTER CALL, COUNTER ACTI or pass.','Ends when both pass in a row.'], 'lnv-m', null, 13);
-      s += `<line x1="144" y1="164" x2="144" y2="188" class="lnv-ar" marker-end="${m}"/>`;
-      s += R(34, 190, 220, 52, 'lnv-sl', 9) + T(144, 211, '3 · Confirmation Step', 'lnv-n lnv-l') + T(144, 229, 'compare Attack Power, or score', 'lnv-m');
+      s += R(34, 86, 220, 92, 'lnv-sl lnv-hl', 9) + T(144, 107, '2 · Counter Step', 'lnv-n lnv-l') + T(144, 125, ['Defender acts first, then you, in turn:','COUNTER CALL, COUNTER ACTI or pass.','Ends when both pass in a row, or at','once if the attacker\'s R becomes 0.'], 'lnv-m', null, 13);
+      s += `<line x1="144" y1="178" x2="144" y2="202" class="lnv-ar" marker-end="${m}"/>`;
+      s += R(34, 204, 220, 52, 'lnv-sl', 9) + T(144, 225, '3 · Confirmation Step', 'lnv-n lnv-l') + T(144, 243, 'compare Attack Power, or score', 'lnv-m');
       /* kembali memilih target */
       s += `<path d="M254 125 H296 V34 H258" class="lnv-ar" marker-end="${m}"/>`;
       s += `<text x="312" y="84" class="lnv-m" text-anchor="middle" transform="rotate(90 312 84)">target no longer legal: retarget</text>`;
       /* NEW 1.05: pertempuran berakhir */
-      s += `<path d="M34 34 H16 V278 H30" class="lnv-ar lnv-dash"/><path d="M34 125 H16" class="lnv-ar lnv-dash"/><line x1="16" y1="278" x2="32" y2="278" class="lnv-ar lnv-dash" marker-end="${m}"/>`;
-      s += R(34, 256, 292, 46, 'lnv-new', 9) + T(46, 274, 'NEW in CR 1.05', 'lnv-newk', 'start') + T(46, 292, 'Attacker left BATTLE or is no longer a Character: battle ends', 'lnv-m', 'start');
+      s += `<path d="M34 34 H16 V292 H30" class="lnv-ar lnv-dash"/><path d="M34 125 H16" class="lnv-ar lnv-dash"/><line x1="16" y1="292" x2="32" y2="292" class="lnv-ar lnv-dash" marker-end="${m}"/>`;
+      s += R(34, 270, 292, 46, 'lnv-new', 9) + T(46, 288, 'NEW in CR 1.05', 'lnv-newk', 'start') + T(46, 306, 'Attacker left BATTLE or is no longer a Character: battle ends', 'lnv-m', 'start');
       return s;
     };
-    return fig('0 0 340 310', 'The flow of one attack', 'Three boxes from top to bottom: Select Target Step, Counter Step, Confirmation Step. An arrow loops from the Counter Step back to Select Target, labelled: target no longer legal, retarget. A dashed line from the first two steps leads to a purple box marked NEW in CR 1.05: if the attacker has left BATTLE or is no longer a Character, the battle ends.', inner,
+    return fig('0 0 340 324', 'The flow of one attack', 'Three boxes from top to bottom: Select Target Step, Counter Step, Confirmation Step. The Counter Step ends when both players pass in a row, or at once if the attacker\'s R becomes 0. An arrow loops from the Counter Step back to Select Target, labelled: target no longer legal, retarget. A dashed line from the first two steps leads to a purple box marked NEW in CR 1.05: if the attacker has left BATTLE or is no longer a Character, the battle ends.', inner,
       'Every attack goes through these three steps, and the Counter Step can send it back to choosing a target.');
   }
 
@@ -231,7 +192,7 @@
       ['lnv-g','Higher Attack Power','attacker wins',['The defending Character is','Retreated. Yours stays.'],null],
       ['lnv-r','Lower Attack Power','attacker loses',['Your attacking Character','is Retreated.'],null],
       ['lnv-o','Equal Attack Power','BOTH LOSE',['Both Characters are Retreated.'],['QUICK ATTACK: not Retreated by BOTH LOSE','in your own turn (NEW 1.04).']],
-      ['lnv-y','Target is a Weakness','empty spot',['Place 1 Rush Point into','your Timeline.'],['ONSLAUGHT: 1 more, not on an ASSAULT win (NEW 1.04).','ASSAULT: a won fight also counts as a Weakness hit.']]
+      ['lnv-y','Target is a Weakness','empty spot',['Place 1 Rush Point into','your Timeline.'],['ONSLAUGHT: 1 more, also on an ASSAULT win (NEW 1.04).','ASSAULT: a won fight also counts as a Weakness hit.']]
     ];
     const inner = () => {
       let s = '', y = 6;
@@ -245,7 +206,7 @@
       });
       return s;
     };
-    return fig('0 0 340 328', 'Attack results', 'Four rows. Higher Attack Power: the defending Character is Retreated. Lower Attack Power: your attacking Character is Retreated. Equal: BOTH LOSE, both are Retreated, except a QUICK ATTACK Character in your own turn. Weakness: place 1 Rush Point into your Timeline; ONSLAUGHT adds 1 more except for a fight won with ASSAULT, and with ASSAULT a won fight counts as hitting a Weakness.', inner,
+    return fig('0 0 340 328', 'Attack results', 'Four rows. Higher Attack Power: the defending Character is Retreated. Lower Attack Power: your attacking Character is Retreated. Equal: BOTH LOSE, both are Retreated, except a QUICK ATTACK Character in your own turn. Weakness: place 1 Rush Point into your Timeline; with ASSAULT a won fight counts as hitting a Weakness; ONSLAUGHT adds 1 more Rush Point, also for a fight won with ASSAULT.', inner,
       'The Confirmation Step has only four possible results, and three keywords change them.');
   }
 
@@ -280,9 +241,71 @@
   }
 
   /* --- "Walk through one turn": langkah Next/Back + narasi, tanpa mesin permainan --- */
-  const C_ = (n,p,nw) => ({n,p,nw});
-  const HULK = C_('Hulk',4500), IRON = C_('Iron Man',6000,1), THOR = C_('Thor',2500,1), VIS = C_('Vision',2500,1);
-  const CAP = C_('Captain America',5500), OVIS = C_('Vision',2500), GUARD = C_('Guardian Hulk',3000,1);
+  /* v8.11: tiap kartu membawa nomor kartunya (no) → gambar asli di papan playmat (walkBoard) */
+  const C_ = (n,p,nw,no) => ({n,p,nw,no});
+  const HULK = C_('Hulk',4500,0,'SD01-013'), IRON = C_('Iron Man',6000,1,'SD01-012'), THOR = C_('Thor',2500,1,'SD02-012'), VIS = C_('Vision',2500,1,'SD02-013');
+  const CAP = C_('Cap. America',5500,0,'SD03-012'), OVIS = C_('Vision',2500,0,'SD02-013'), GUARD = C_('Guardian Hulk',3000,1,'SD02-004');
+
+  /* v8.11 — papan Walk through dengan format playmat pelajaran 2 (permintaan pemilik): dua sisi meja, sisi lawan
+     diputar 180° (FRONT lawan berhadapan dengan FRONT Anda, TIMELINE lawan di kanan). Tiap sisi: TIMELINE (jumlah
+     Rush Point) + RUSH POINT DECK di kiri, FIELD emas = panel BATTLE merah (belah ketupat, gambar kartu asli) + panel
+     BASE biru (kartu tertutup), VOID / RETREAT / DECK / HAND di kanan. st (format lama boardSVG(), kini dihapus):
+     { me:{FRONT,W1,W2,BACK,base,rp,hand}, op:{…}, hl:[…], arrow:[a,b], wk } */
+  function walkBoard(st, title, desc){
+    st = st || {}; const hl = st.hl || [];
+    const W = 920, SH = 340, GAP = 26, Y0 = { op:0, me:SH + GAP };
+    const CW = 80, CH = 112;
+    /* posisi lokal (orientasi "Anda": BATTLE di atas menghadap tengah); sisi lawan dicerminkan dua sumbu */
+    const LOC = { FRONT:[420,14], W1:[322,74], W2:[518,74], BACK:[420,134] };
+    const box = (s, x, y, w, h) => s === 'me' ? [x, Y0.me + y, w, h] : [W - x - w, Y0.op + (SH - y - h), w, h];
+    const img = no => (typeof artThumb === 'function') ? artThumb(no) : 'images/en/t/' + no + '.jpg';
+    const ctr = key => { const [s,a] = key.split('.'), b = box(s, LOC[a][0], LOC[a][1], CW, CH); return [b[0] + CW/2, b[1] + CH/2]; };
+    const area = (s, x, y, w, h, ti, val, sub, on) => {
+      const [X, Y] = box(s, x, y, w, h);
+      return R(X, Y, w, h, 'lnm-box' + (on ? ' lnw-hlbox' : ''), 9) + T(X + 10, Y + 20, ti, 'lnw-ti', 'start')
+        + (val != null ? T(X + 10, Y + h - (sub ? 24 : 12), String(val), 'lnw-big', 'start') : '')
+        + (sub ? T(X + 10, Y + h - 10, sub, 'lnm-sub', 'start') : '');
+    };
+    const side = s => {
+      const d = st[s] || {}, out = [], rp = d.rp || 0;
+      let [X, Y] = box(s, 2, 0, 916, SH); out.push(R(X, Y, 916, SH, 'lnm-bg', 14));
+      /* kiri (Anda) / kanan (lawan): TIMELINE + RUSH POINT DECK */
+      out.push(area(s, 12, 8, 138, 212, 'TIMELINE', d.rp, 'Rush Points', hl.includes(s + '.rp')));
+      out.push(area(s, 12, 228, 138, 104, 'RUSH POINT DECK', 9 - rp, 'left'));
+      /* kanan (Anda) / kiri (lawan): VOID, RETREAT, DECK, HAND */
+      out.push(area(s, 770, 8, 138, 64, 'VOID'), area(s, 770, 80, 138, 64, 'RETREAT'), area(s, 770, 152, 138, 64, 'DECK'));
+      out.push(area(s, 770, 228, 138, 104, 'HAND', d.hand, 'not on the table', hl.includes(s + '.hand')));
+      /* FIELD = BATTLE + BASE */
+      [X, Y] = box(s, 160, 2, 600, 334); out.push(R(X, Y, 600, 334, 'lnm-field', 12));
+      [X, Y] = box(s, 172, 8, 576, 248); out.push(R(X, Y, 576, 248, 'lnm-battle', 9) + T(X + 14, Y + 24, 'BATTLE', 'lnm-flb', 'start') + T(X + 14, Y + 42, s === 'me' ? 'YOU' : 'OPPONENT', 'lnw-who', 'start'));
+      ['FRONT','W1','W2','BACK'].forEach(a => {
+        const [x, y] = box(s, LOC[a][0], LOC[a][1], CW, CH), c = d[a], on = hl.includes(s + '.' + a);
+        if(c){
+          out.push(`<image href="${E(img(c.no))}" x="${x}" y="${y}" width="${CW}" height="${CH}" preserveAspectRatio="xMidYMid slice"/>`);
+          out.push(R(x, y + CH - 30, CW, 30, 'lnw-band', 0) + T(x + CW/2, y + CH - 17, c.n, 'lnw-nm') + T(x + CW/2, y + CH - 5, String(c.p), 'lnw-pw'));
+          out.push(R(x, y, CW, CH, 'lnw-card' + (c.nw ? ' lnw-nw' : '') + (on ? ' lnw-hl' : ''), 5));
+        } else {
+          out.push(R(x, y, CW, CH, 'lnw-slot' + (on ? ' lnw-hl' : ''), 5) + T(x + CW/2, y + 50, a === 'FRONT' || a === 'BACK' ? a : 'WING', 'lnw-lb'));
+          if(st.wk) out.push(T(x + CW/2, y + 68, 'Weakness', 'lnw-wk'));
+        }
+      });
+      [X, Y] = box(s, 172, 264, 576, 66); out.push(R(X, Y, 576, 66, 'lnm-base' + (hl.includes(s + '.BASE') ? ' lnw-hlbox' : ''), 9) + T(X + 14, Y + 40, 'BASE', 'lnm-fls', 'start'));
+      const base = d.base || [];
+      for(let i = 0; i < 6; i++){
+        const [x, y] = box(s, 262 + i * 56, 269, 42, 56), b = base[i];
+        out.push(R(x, y, 42, 56, b === 'fd' ? 'lnw-fd' : 'lnm-bs', 5));
+        if(b === 'fd') out.push(T(x + 21, y + 32, '?', 'lnw-fdq'));
+      }
+      return out.join('');
+    };
+    const inner = m => {
+      let s = side('op') + side('me');
+      s += T(W/2, SH + GAP/2 + 5, '▲ OPPONENT  ·  their FRONT faces your FRONT  ·  YOU ▼', 'lnw-mid');
+      if(st.arrow){ const [a, b] = st.arrow.map(ctr); s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="lnv-atk lnw-atk" marker-end="${m}"/>`; }
+      return s;
+    };
+    return fig(`0 0 ${W} ${SH * 2 + GAP}`, title, desc, inner, '', 'ln-mat ln-wmat');
+  }
   const fd = n => Array(n).fill('fd');
   const WALK = (()=>{
     const op0 = { FRONT:CAP, W1:OVIS, base:fd(2), rp:4, hand:4 };
@@ -293,7 +316,7 @@
         b:S({ FRONT:HULK, base:fd(3), rp:4, hand:5 }, op0) },
       { ph:'1–2 · Start of Turn, Draw Phase', t:'Draw 2',
         n:`Nothing happens at the start of the turn here, so you go straight to drawing <b>2 cards</b>: 「Hero File」Thor and a second 「Hero File」Vision. HAND: 7.`,
-        b:S({ FRONT:HULK, base:fd(3), rp:4, hand:7 }, op0, { hl:['me.rp'] }) },
+        b:S({ FRONT:HULK, base:fd(3), rp:4, hand:7 }, op0, { hl:['me.hand'] }) },
       { ph:'3 · Action Phase', t:'The quiet phase', tricky:1,
         n:`Now nothing happens until <b>you</b> act. You may do Base Deployment, CALL up to 3 times, move and use ACTI effects, <b>in any order you like</b>, and the phase only ends when you say so. Make a plan first: Hulk (4500) would lose to Captain America (5500), so you want something bigger in FRONT.`,
         b:S({ FRONT:HULK, base:fd(3), rp:4, hand:7 }, op0, { hl:['me.FRONT','op.FRONT'] }) },
@@ -304,7 +327,7 @@
         n:`「Hero File」Iron Man is <b>Lv6</b>, so you must Retreat cards from your FIELD whose Lv adds up to exactly 6: Hulk from FRONT (Lv3) plus 3 face-down cards (Lv1 each). Hulk's spot is now free, so Iron Man goes straight into <b>FRONT</b> ${ref('301.19.b · 301.43')}.`,
         b:S({ FRONT:IRON, base:fd(1), rp:4, hand:6 }, op0, { hl:['me.FRONT','me.BASE'] }) },
       { ph:'3 · Action Phase', t:'Two more CALLs (2 and 3 of 3)',
-        n:`CALL 「Hero File」Thor (Lv3, free) into a WING and 「Hero File」Vision (Lv3, free) into BACK. That is 3 CALLs: the limit. Characters CALLed into BATTLE can attack this turn; they just can't do a BATTLE-BASE MOVE yet. Now <b>end the Action Phase</b> (in Battle Sim: "⚔ Start Battle").`,
+        n:`CALL 「Hero File」Thor (Lv3, free) into a WING and 「Hero File」Vision (Lv2, free) into BACK. That is 3 CALLs: the limit. Characters CALLed into BATTLE can attack this turn; they just can't do a BATTLE-BASE MOVE yet. Now <b>end the Action Phase</b> (in Battle Sim: "⚔ Start Battle").`,
         b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:4, hand:4 }, op0, { hl:['me.W1','me.BACK'] }) },
       { ph:'4 · Battle Phase', t:'FRONT attacks first',
         n:`You skip the optional rearrange. Attacks go FRONT, then WINGs, then BACK. 「Hero File」Iron Man (R2) chooses Captain America in the opposing FRONT: distance 1.`,
@@ -338,13 +361,13 @@
     if(typeof document === 'undefined') return `<h3>Walk through one turn</h3><ol>${WALK.map(w=>`<li><b>${E(w.ph)}: ${E(w.t)}.</b> ${w.n}</li>`).join('')}</ol>`;
     return `<section class="ln-walk" data-lnwalk aria-roledescription="step-by-step example" aria-label="Walk through one turn">
       <h3>🚶 Walk through one turn</h3>
-      <p class="ln-walk-i">A worked example with real cards. Use <b>Next</b> and <b>Back</b> (or the ← → keys). The <span class="ln-walk-tk">Tricky moment</span> steps are the ones new players most often get wrong. A dashed outline marks a Character that came onto the FIELD this turn.</p>
+      <p class="ln-walk-i">A worked example with real cards. Use <b>Next</b> and <b>Back</b> (or the ← → keys). The <span class="ln-walk-tk">Tricky moment</span> steps are the ones new players most often get wrong. The board uses the playmat layout from <a href="#learn/the-board">Lesson 2</a>, with your opponent's side turned to face yours. A white dashed outline marks a Character that came onto the FIELD this turn; gold marks what changed in that step. <span class="ln-mat-hint">Swipe the board sideways to see all of it.</span></p>
       <div class="ln-walk-c"><button type="button" class="nw-btn" data-wgo="-1" disabled>← Back</button><span class="ln-walk-x">Step 1 of ${N}</span><button type="button" class="nw-btn ln-main" data-wgo="1">Next →</button></div>
       <p class="ln-sr" aria-live="polite"></p>
       <ol class="ln-walk-s">${WALK.map((w,i)=>`<li data-ws="${i}"${i?' hidden':''}>
         <div class="ln-walk-h"><span class="ln-kick">${E(w.ph)}</span><b>${w.tricky?'<span class="ln-walk-tk">Tricky moment</span> ':''}${E(w.t)}</b></div>
         <p class="ln-walk-n">${w.n}</p>
-        ${boardSVG(w.b, 'Board at step '+(i+1)+': '+w.t, 'Board diagram for this step. '+w.n.replace(/<[^>]+>/g,''), '')}</li>`).join('')}</ol>
+        ${walkBoard(w.b, 'Board at step '+(i+1)+': '+w.t, 'Board diagram for this step. '+w.n.replace(/<[^>]+>/g,''))}</li>`).join('')}</ol>
     </section>`;
   }
   function walkGo(box, d){
@@ -608,6 +631,7 @@
       <p>After the target is chosen, players take turns, <b>starting with the defending player</b> ${ref('303.2.a.4.3.2.1')}. Each time, a player may:</p>
       <ul><li><b>COUNTER CALL</b> a Character with COUNTER (each player at most once per turn for <b>all</b> attacks in the Battle Phase together, not once per attack; the Counter Phase has its own separate one) ${ref('303.2.a.4.3.2.3.1')},</li><li>use a <b>COUNTER ACTI</b> effect, or</li><li><b>pass</b>.</li></ul>
       <p>When both pass one after the other, the step ends. If the target stops being a legal target (for example, the defender COUNTER CALLs a Character into the empty spot being attacked), the attacker chooses a target again ${ref('303.2.a.4.3.2.2')}. The new target may even be the Character that was just COUNTER CALLed.</p>
+      <div class="pd-box warn"><b>R drops to 0? The battle is over.</b> If an effect makes the attacking Character's <b>R become 0</b> during the Counter Step, finish resolving the effects already in progress, then the battle <b>ends</b> ${ref('303.2.a.4.3.2.5')}. There is no Confirmation Step: no fight, no Retreat and no Rush Point from this attack. The same applies if it happens in the Select Target Step ${ref('303.2.a.4.3.1.3')}.</div>
       <div class="ln-cards">${cardBox('SD02-004','Hold this in your HAND during your opponent\'s turn: COUNTER CALL it into the empty spot they attack.')}</div>
       <h3>5. Who wins? ${ref('303.2.a.4.3.3')}</h3>
       ${svgResults()}
@@ -631,7 +655,8 @@
     quiz:[
       {q:'Your Character in FRONT has R1. Which opposing spot can it attack?', o:['Only the opposing FRONT','The FRONT or a WING','Any spot'], a:0, why:'From your FRONT, the opposing FRONT is 1 step away, a WING is 2 and the BACK is 3 (303.2.a.4.3.1.1).'},
       {q:'Your 4000 Attack Power Character attacks a 4000 Attack Power Character. Result?', o:['The attacker wins','Nothing happens','BOTH LOSE: both are Retreated'], a:2, why:'Equal Attack Power means BOTH LOSE and both are Retreated (303.2.a.4.3.3.1.3).'},
-      {q:'In the Counter Step, who may act first?', o:['The attacking player','The defending player (the opponent of the Turn Player)','Whoever is faster'], a:1, why:'The opponent chooses first, then the Turn Player, and so on until both pass in a row (303.2.a.4.3.2.1).'}
+      {q:'In the Counter Step, who may act first?', o:['The attacking player','The defending player (the opponent of the Turn Player)','Whoever is faster'], a:1, why:'The opponent chooses first, then the Turn Player, and so on until both pass in a row (303.2.a.4.3.2.1).'},
+      {q:'During the Counter Step, an effect makes your attacker\'s R become 0. What happens?', o:['You choose a new target within range','The effects finish resolving, then the battle ends','Nothing: R only matters when you choose the target'], a:1, why:'If the attacker\'s R becomes 0 in the Counter Step, finish resolving the effects, then the battle ends with no fight and no Rush Point (303.2.a.4.3.2.5).'}
     ],
     sim:{k:4, t:'Defend with a COUNTER'}, sim2:{k:5, t:'Finish the game'}
   },
@@ -674,7 +699,7 @@
         <div class="pd-term"><span class="k">AIR STRIKE</span><p>It may attack an opposing BATTLE spot that has a Character in it as if that spot were a Weakness (rulebook: AIR-ATTACK) ${ref('305.5')}.</p></div>
         <div class="pd-term"><span class="k">UNIQUE</span><p>You can't have another card with the same name on your FIELD. This can't be taken away by other effects ${ref('305.6')}.</p></div>
         <div class="pd-term"><span class="k">QUICK ATTACK <span class="pd-new">NEW 1.04</span></span><p>During your own turn, this Character is not Retreated by BOTH LOSE ${ref('305.7')}.</p></div>
-        <div class="pd-term"><span class="k">ONSLAUGHT <span class="pd-new">NEW 1.04</span></span><p>When it successfully attacks a Weakness, you place 1 more Rush Point into your Timeline: 2 instead of 1 ${ref('305.8')}. It also counts when AIR STRIKE lets it attack a spot with a Character in it as a Weakness. A fight won with ASSAULT does not get the extra Rush Point.</p></div>
+        <div class="pd-term"><span class="k">ONSLAUGHT <span class="pd-new">NEW 1.04</span></span><p>When it successfully attacks a Weakness, you place 1 more Rush Point into your Timeline: 2 instead of 1 ${ref('305.8')}. It also counts when AIR STRIKE lets it attack a spot with a Character in it as a Weakness. A fight won with ASSAULT gets it too: a Character with both ASSAULT and ONSLAUGHT that Wins the Fight scores <b>2 Rush Points</b>.</p></div>
       </div>
       ${tip('QUICK ATTACK and ONSLAUGHT are official.','They became official keywords with the release of SD05 and SD06. The rulebook lists them from CR 1.04 ' + ref('305.7–305.8') + '.')}
       <div class="pd-box ln-ex"><b>Example (Double Attack):</b> your Double Attack Character in one WING attacks. Next, your Character in the other WING attacks. Then the first one may use its second attack. If your BACK attacks first, that second attack is gone.</div>
@@ -769,7 +794,7 @@
     {t:'QUICK ATTACK', ref:'305.7', ls:['effects-and-keywords','battle'], sim:['RS-064'],
       d:'During your own turn, this Character is not Retreated by BOTH LOSE. In the rulebook since CR 1.04; on cards since SD05 and SD06.'},
     {t:'ONSLAUGHT', ref:'305.8', ls:['effects-and-keywords','battle'], sim:['RS-064','RS-098'],
-      d:'When this Character successfully attacks a Weakness, you place 2 Rush Points into your Timeline instead of 1. A fight won with ASSAULT does not get the extra point. In the rulebook since CR 1.04.'}
+      d:'When this Character successfully attacks a Weakness, you place 2 Rush Points into your Timeline instead of 1. This includes a fight won with ASSAULT: with both keywords, a won fight scores 2 Rush Points. In the rulebook since CR 1.04.'}
   ];
   /* tautan Rules Battle Sim untuk Key terms pelajaran (kunci = teks istilah persis) */
   const TERM_SIM = {
