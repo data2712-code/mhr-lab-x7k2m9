@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.08) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.09) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -117,9 +117,51 @@
     };
     return fig('0 0 340 402', title || 'The playing field', desc || 'Each player has a BATTLE line of four spots (FRONT, two WINGs, BACK) with a BASE of six cards behind it. The two FRONTs face each other in the middle.', inner, cap);
   }
-  const svgBoard = () => boardSVG({ wk:false },
-    'The playing field', 'Opponent at the top, you at the bottom. Each side has a BASE row of 6 card spaces, then a BATTLE line: BACK, two WINGs and FRONT. The two FRONTs face each other in the middle.',
-    'Your BATTLE line (FRONT, two WINGs, BACK) sits in front of your BASE, and your FRONT faces the opposing FRONT.');
+  /* v8.09 — pelajaran 2: satu sisi meja seperti playmat (permintaan pemilik, contoh gambar playmat): kiri TIMELINE +
+     RUSH DECK, tengah BATTLE berbentuk belah ketupat (FRONT 1, WING 2, WING 2, BACK 3 = urutan serang),
+     bawah BASE 6 slot, kanan VOID / RETREAT / DECK. FIELD (BATTLE + BASE) diberi garis putus-putus. Digambar sendiri
+     (bukan salinan art playmat). Di layar sempit SVG bisa digeser ke samping (.ln-mat, CSS di index.html). */
+  function svgMat(){
+    /* kotak area: judul & keterangan boleh array (beberapa baris), ditulis dari bawah ke atas */
+    const box = (x, y, w, h, title, sub) => {
+      const ti = [].concat(title), su = [].concat(sub || []);
+      const ySub = y + h - 14 - (su.length - 1) * 15, yTi = ySub - (su.length ? 22 : 0) - (ti.length - 1) * 22;
+      return R(x, y, w, h, 'lnm-box', 10) + T(x + 14, yTi, ti, 'lnm-ti', 'start', 22) + (su.length ? T(x + 14, ySub, su, 'lnm-sub', 'start', 15) : '');
+    };
+    /* Revisi: tanpa daftar fase (sudah ada di pelajaran lain) dan tanpa keterangan posisi di slot BATTLE.
+       Tiga lapis area: FIELD (emas, putus-putus) membungkus panel BATTLE (merah) dan panel BASE (biru). */
+    const slot = (x, y, name, num) => R(x, y, 92, 112, 'lnm-bt', 8)
+      + T(x + 70, y + 56, String(num), 'lnm-num') + T(x + 10, y + 98, name, 'lnm-ti', 'start');
+    const inner = () => [
+      R(2, 2, 916, 466, 'lnm-bg', 16),
+      /* lapis 1: FIELD = BATTLE + BASE */
+      R(190, 10, 550, 450, 'lnm-field', 14),
+      T(206, 32, 'FIELD', 'lnm-fl', 'start'), T(272, 32, '= BATTLE + BASE', 'lnm-sub', 'start'),
+      /* kiri */
+      box(12, 12, 166, 280, 'TIMELINE', ['Your scored Rush Points.', '9 here = you win.']),
+      box(12, 304, 166, 154, ['RUSH POINT', 'DECK'], ['9 Rush Points,', 'face-down.']),
+      /* lapis 2a: BATTLE */
+      R(204, 44, 522, 252, 'lnm-battle', 10),
+      T(218, 68, 'BATTLE', 'lnm-flb', 'start'), T(218, 86, '1 Character per spot', 'lnm-sub', 'start'), T(218, 102, 'Only these can attack', 'lnm-sub', 'start'),
+      slot(419, 54, 'FRONT', 1),
+      slot(309, 114, 'WING', 2),
+      slot(529, 114, 'WING', 2),
+      slot(419, 176, 'BACK', 3),
+      /* lapis 2b: BASE */
+      R(204, 308, 522, 140, 'lnm-base', 10),
+      T(218, 332, 'BASE', 'lnm-fls', 'start'), T(272, 332, "Up to 6 Characters or face-down cards. Can't attack or be attacked.", 'lnm-sub', 'start'),
+      [0,1,2,3,4,5].map(i => R(219 + i * 84, 344, 72, 92, 'lnm-bs', 6)).join(''),
+      /* kanan */
+      box(752, 12, 156, 124, 'VOID', ['Pruned cards.', 'Face-up, public.']),
+      box(752, 148, 156, 146, 'RETREAT', ['Retreated and', 'discarded cards.', 'Face-up, public.']),
+      box(752, 306, 156, 152, 'DECK', ['50 Characters,', 'face-down.', '0 cards = you lose.'])
+    ].join('');
+    return fig('0 0 920 470', 'Your side of the table, laid out like a playmat',
+      'Left: TIMELINE, where scored Rush Points go (9 wins), and below it the RUSH POINT DECK with 9 face-down Rush Points. In the middle, the FIELD, drawn as a dashed outline around two panels: BATTLE: FRONT at the top, a WING on each side, BACK behind the FRONT; the numbers 1, 2, 2, 3 are the attack order. Below it, the BASE panel with 6 card spaces. Right: VOID for Pruned cards, RETREAT for Retreated and discarded cards, and your DECK.',
+      inner,
+      'Your side of the table. The gold dashed line is your <b>FIELD</b>: the red <b>BATTLE</b> panel plus the blue <b>BASE</b> panel. Everything else sits around it. The big numbers are the attack order: FRONT first, then the WINGs, then the BACK (Lesson 5). Your opponent has the same layout, with their FRONT facing yours. <span class="ln-mat-hint">Swipe sideways to see the whole board.</span>',
+      'ln-mat');
+  }
 
   function svgRange(){
     const rows = ['Opp. BACK','Opp. WING','Opp. FRONT','Your FRONT','Your WING','Your BACK'];
@@ -408,8 +450,8 @@
     goal:'Know every area of the table and what happens there.',
     ref:'102 · 302',
     body:()=>`
-      ${svgBoard()}
-      <div class="ln-off" aria-label="Areas outside the FIELD"><span>Deck</span><span>Rush Point Deck</span><span>Timeline</span><span>RETREAT</span><span>VOID</span><span>HAND</span></div>
+      ${svgMat()}
+      <p class="ln-mat-hand"><b>Not on the table:</b> your <b>HAND</b>. Keep it secret; only the number of cards is public.</p>
       <h3>The FIELD ${ref('102.2')}</h3>
       <p>Your side of the table in play is the <b>FIELD</b>. It has two parts:</p>
       <ul>

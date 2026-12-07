@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.08">
+<meta name="version" content="8.09">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -1519,6 +1519,31 @@
   .lnv-pn{fill:var(--accent);font-family:var(--mono);font-weight:800;font-size:17px}
   .lnv-pl{stroke:var(--accent);stroke-width:2.5}
   .lnv-pd{fill:var(--accent)}
+  /* v8.09 — pelajaran 2: papan bergaya playmat (svgMat di learn-ui.js) */
+  .ln-fig.ln-mat{max-width:100%;margin:8px 0 14px}
+  .ln-mat svg{border-radius:16px}
+  .lnm-bg{fill:#101826;stroke:var(--line)}
+  .lnm-field{fill:rgba(242,176,30,.06);stroke:var(--accent);stroke-width:2;stroke-dasharray:8 5}
+  .lnm-box{fill:#0B111B;stroke:#4A5A73;stroke-width:1.5}
+  /* lapis area: BATTLE merah, BASE biru, di dalam FIELD emas */
+  .lnm-battle{fill:rgba(228,68,46,.09);stroke:#E4442E;stroke-width:1.5}
+  .lnm-base{fill:rgba(91,123,213,.12);stroke:#5B7BD5;stroke-width:1.5}
+  .lnm-flb{fill:#FF7A66;font-family:var(--disp) !important;font-size:19px !important;font-weight:800;letter-spacing:.05em}
+  .lnm-fls{fill:#8FA8F0;font-family:var(--disp) !important;font-size:19px !important;font-weight:800;letter-spacing:.05em}
+  .lnm-bt{fill:rgba(180,40,40,.38);stroke:#E4442E;stroke-width:2}
+  .lnm-bs{fill:#0B111B;stroke:#7189D8;stroke-width:1.2;stroke-dasharray:5 4}
+  .lnm-ti{fill:var(--paper);font-family:var(--disp) !important;font-size:21px !important;font-weight:800;letter-spacing:.03em}
+  .lnm-sub{fill:#C9CFD8;font-size:12.5px !important}
+  .lnm-fl{fill:var(--accent);font-family:var(--disp) !important;font-size:19px !important;font-weight:800;letter-spacing:.05em}
+  .lnm-num{fill:rgba(255,255,255,.16);font-family:var(--disp) !important;font-size:64px !important;font-weight:800}
+  .ln-mat-hint{display:none}
+  .ln-mat-hand{margin:0 0 10px;font-size:13.5px;color:#C9CFD8}
+  @media (max-width:640px){
+    .ln-fig.ln-mat{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .ln-mat svg{min-width:600px}
+    .ln-mat figcaption{position:sticky;left:0;max-width:calc(100vw - 32px);text-align:left}
+    .ln-mat-hint{display:inline;color:var(--accent);font-weight:700}
+  }
   .ln-walk{margin:18px 0 6px;border:1.5px solid var(--accent);border-radius:14px;padding:14px;background:rgba(242,176,30,.05)}
   .ln-walk h3{margin-top:0 !important}
   .ln-walk-i{font-size:13.5px}
@@ -4054,7 +4079,7 @@
 <script src="buy-us.js?v=8.03"></script>
 <script src="set-ui.js?v=8.08"></script>
 <!-- v8.04 — K1 "Start Here: How to Play" (#learn, #learn/<slug>), tanpa login, progres di localStorage -->
-<script src="learn-ui.js?v=8.08"></script>
+<script src="learn-ui.js?v=8.09"></script>
 <!-- v6.65 — halaman Tournament Decks (Fase 4): servis data Supabase public.tournaments -->
 <script src="tournaments.js?v=7.02"></script>
 <script src="events.js?v=8.02"></script>
@@ -4101,7 +4126,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.08</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.09</div>
 </footer>
 
 <div class="dview" id="simView" hidden>

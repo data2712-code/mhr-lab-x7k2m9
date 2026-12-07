@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.08** · 7 Desember 2026
+**Versi saat ini: v8.09** · 7 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,24 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.09 — Pelajaran 2: papan bergaya playmat — 7 Desember 2026 *(`learn-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `learn/`)*
+
+Permintaan pemilik: diagram papan lama di pelajaran 2 (dua sisi, kotak polos) kurang informatif untuk pemain baru. Diganti dengan
+`svgMat()`, satu sisi meja yang disusun seperti playmat (struktur mengikuti contoh gambar playmat dari pemilik; digambar sendiri
+sebagai SVG, bukan salinan art):
+- kiri **TIMELINE** ("9 here = you win") dan **RUSH POINT DECK** (9, face-down). Urutan fase **tidak** digambar di sini (sudah dibahas di pelajaran lain);
+- tengah **BATTLE** berbentuk belah ketupat: FRONT di atas, WING kiri/kanan, BACK di belakang FRONT, dengan angka besar
+  1 · 2 · 2 · 3 = urutan serang (dijelaskan di pelajaran 5). Slot hanya berisi nama + angka, tanpa keterangan posisi;
+- bawah **BASE** 6 slot ("Up to 6 Characters or face-down cards. Can't attack or be attacked.");
+- kanan **VOID**, **RETREAT** (face-up, public) dan **DECK** ("0 cards = you lose");
+- Tiga lapis area: **FIELD** = bingkai putus-putus emas yang membungkus panel **BATTLE** (isian & garis merah) dan panel
+  **BASE** (isian & garis biru, slot putus-putus biru); label BATTLE/BASE ikut berwarna merah/biru. HAND tidak ada di meja → satu kalimat di bawah diagram
+  (menggantikan deretan chip area lama).
+- Tiap area punya keterangan singkat di dalam kotaknya. Teks alternatif (`<desc>`) menjelaskan seluruh tata letak, dan halaman
+  statis `learn/the-board.html` memakai teks itu.
+- Layar ≤640px: diagram tetap utuh (min. 600px) dan bisa digeser ke samping, dengan petunjuk "Swipe sideways…". Halaman tidak
+  melebar dan keterangan gambar tetap terlihat. Fungsi `boardSVG()` dua sisi tetap dipakai "Walk through one turn" di akhir pelajaran 5.
 
 ### v8.08 — K1 penutup: Glossary, Final quiz, Next steps + SEO Start Here — 7 Desember 2026 *(`learn-ui.js`, `home-ui.js`, `set-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/generate_card_pages.py`, `cards/*.html`, `tools/check_learn.js` baru, `learn/` (+ `glossary.html`, `quiz.html`, `next-steps.html`), `og-learn.jpg` baru, `sitemap.xml`)*
 

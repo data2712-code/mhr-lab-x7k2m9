@@ -38,7 +38,7 @@
   a{color:var(--accent)}
   .pd-ref{font-family:Consolas,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px}
   .pd-box,.pd-term,.ln-new{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
-  .ln-board,.ln-dist{display:none}
+  .ln-board,.ln-dist,.ln-mat-hint{display:none}
   .ln-fig{margin:8px 0}.ln-fig p{margin:0}.ln-fig figcaption{color:var(--muted);font-size:13px}
   table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 8px}
   dt{font-weight:700}dd{margin:0 0 8px;color:#C9CFD8}
@@ -53,8 +53,8 @@
   <h1>The board: FIELD, BATTLE, BASE and the other areas</h1>
   <p><b>Goal:</b> Know every area of the table and what happens there.</p>
   <div>
-      <figure class="ln-fig"><p>Opponent at the top, you at the bottom. Each side has a BASE row of 6 card spaces, then a BATTLE line: BACK, two WINGs and FRONT. The two FRONTs face each other in the middle.</p><figcaption>Your BATTLE line (FRONT, two WINGs, BACK) sits in front of your BASE, and your FRONT faces the opposing FRONT.</figcaption></figure>
-      <div class="ln-off" aria-label="Areas outside the FIELD"><span>Deck</span><span>Rush Point Deck</span><span>Timeline</span><span>RETREAT</span><span>VOID</span><span>HAND</span></div>
+      <figure class="ln-fig"><p>Left: TIMELINE, where scored Rush Points go (9 wins), and below it the RUSH POINT DECK with 9 face-down Rush Points. In the middle, the FIELD, drawn as a dashed outline around two panels: BATTLE: FRONT at the top, a WING on each side, BACK behind the FRONT; the numbers 1, 2, 2, 3 are the attack order. Below it, the BASE panel with 6 card spaces. Right: VOID for Pruned cards, RETREAT for Retreated and discarded cards, and your DECK.</p><figcaption>Your side of the table. The gold dashed line is your <b>FIELD</b>: the red <b>BATTLE</b> panel plus the blue <b>BASE</b> panel. Everything else sits around it. The big numbers are the attack order: FRONT first, then the WINGs, then the BACK (Lesson 5). Your opponent has the same layout, with their FRONT facing yours. <span class="ln-mat-hint">Swipe sideways to see the whole board.</span></figcaption></figure>
+      <p class="ln-mat-hand"><b>Not on the table:</b> your <b>HAND</b>. Keep it secret; only the number of cards is public.</p>
       <h3>The FIELD <span class="pd-ref">102.2</span></h3>
       <p>Your side of the table in play is the <b>FIELD</b>. It has two parts:</p>
       <ul>
