@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.07">
+<meta name="version" content="8.08">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -1572,6 +1572,64 @@
   .ln-mini .ic{font-size:22px}.ln-mini>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .ln-mini b{font-size:13.5px}.ln-mini small{color:var(--muted);font-size:12px}
   .ln-mini .go{flex:none;color:var(--accent);font-weight:800;font-size:12.5px}
+  /* v8.08 — penutup K1: Glossary, Final quiz, Next steps, tile "After the lessons", tautan di popup kartu */
+  .ln-wrap .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .ln-gl-more{margin:8px 0 0;font-size:13px}
+  .ln-terms dt a{color:var(--paper) !important;text-decoration:none;border-bottom:1px dotted var(--muted)}
+  .ln-terms dt a:hover{color:var(--accent) !important;border-color:var(--accent)}
+  .ln-after h2{font-family:var(--disp);font-size:20px;letter-spacing:.03em;margin:4px 0 8px}
+  .ln-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+  .ln-tile{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--paper) !important;text-decoration:none;min-height:48px}
+  .ln-tile:hover{border-color:var(--accent)}
+  .ln-tile .ic{font-size:20px;line-height:1.2}.ln-tile>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .ln-tile b{font-size:14px}.ln-tile small{color:var(--muted);font-size:12px;line-height:1.45}
+  .ln-gl-tools{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;background:var(--ink)}
+  .ln-gl-q{flex:1 1 260px;min-width:0}
+  .ln-gl-q input{width:100%;font:inherit;font-size:16px;color:var(--paper);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+  .ln-gl-q input:focus{outline:none;border-color:var(--accent)}
+  .ln-gl-f{display:flex;gap:6px}
+  .ln-gl-f button{font:inherit;font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border:1.5px solid var(--line);border-radius:99px;padding:8px 12px;min-height:40px;cursor:pointer}
+  .ln-gl-f button[aria-pressed="true"]{color:#1A1206;background:var(--accent);border-color:var(--accent)}
+  .ln-gl-none{margin:0;font-size:13.5px;color:var(--muted)}
+  .ln-gl-g h2{font-family:var(--disp);font-size:20px;color:var(--accent);margin:10px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  .ln-gl-g dl{margin:0;display:flex;flex-direction:column;gap:8px}
+  .ln-gl-e{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;scroll-margin-top:72px}
+  .ln-gl-e.kw{border-left:3px solid #8B5CF6}
+  .ln-gl-e.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(242,176,30,.35)}
+  .ln-gl-e[hidden],.ln-gl-g[hidden]{display:none !important}
+  .ln-gl-e dt{font-weight:800;font-size:14.5px;color:var(--paper);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .ln-gl-tag{font-family:var(--mono);font-size:10px;font-weight:800;color:#fff;background:#8B5CF6;border-radius:5px;padding:1px 5px;letter-spacing:.04em;text-transform:uppercase}
+  .ln-gl-a{margin-left:auto;color:var(--muted) !important;text-decoration:none;font-family:var(--mono);font-size:13px;padding:0 4px}
+  .ln-gl-e dd{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#C9CFD8}
+  .ln-gl-e dd.ln-gl-l{font-size:12.5px;color:var(--muted)}
+  .ln-gl-l span{font-weight:700}
+  .ln-qz-best{margin:0 0 10px;font-size:13.5px;color:#C9CFD8}
+  .ln-qz-note{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+  .ln-qz .ln-o button[disabled]{cursor:default;opacity:1}
+  .ln-qz .ln-o button[disabled]:not(.r):not(.w){opacity:.6}
+  .ln-why b.ok,.ln-q .ln-why b.ok{color:#4FC97A}
+  .ln-why small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+  .ln-qz-score{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:4px 0 8px}
+  .ln-qz-score>b{font-family:var(--disp);font-size:44px;line-height:1;color:var(--accent)}
+  .ln-qz-score>b small{font-size:20px;color:var(--muted)}
+  .ln-qz-score span{font-size:14.5px;line-height:1.5}
+  .ln-qz-rev{margin:0;padding-left:18px}.ln-qz-rev li{margin:5px 0;font-size:14px}.ln-qz-rev small{color:var(--muted)}
+  .ln-hero h1 em{font-style:normal;color:var(--accent)}
+  .ln-nsl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .ln-ns{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .ln-ns>.ic{font-size:26px;line-height:1}
+  .ln-ns>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .ln-ns h2{font-family:var(--disp);font-size:19px;letter-spacing:.03em;margin:0}
+  .ln-ns p{margin:0;font-size:14px;line-height:1.6;color:#C9CFD8}
+  .lb-learn{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+  .lb-learn span{font-weight:700}
+  .lb-learn a{color:var(--accent);text-decoration:none;font-weight:700}
+  .lb-learn a:hover{text-decoration:underline}
+  @media (max-width:520px){
+    .ln-gl-f{width:100%}.ln-gl-f button{flex:1}
+    .ln-ns{padding:12px}.ln-ns>.ic{font-size:22px}
+    .ln-qz-score>b{font-size:36px}
+  }
   body:not(.page-set) #setPage{display:none}
   body.page-set .filters, body.page-set .cards, body.page-set .deck{display:none}
   body.page-set .layout{grid-template-columns:minmax(0,1fr)}
@@ -3989,14 +4047,14 @@
 <script src="news.js?v=7.08"></script>
 <script src="news-ui.js?v=7.02"></script>
 <!-- v6.63 — halaman Beranda (#beranda). v7.17: teks My Lab. v7.16: home baru (perkenalan fitur, Welcome back untuk akun login) -->
-<script src="home-ui.js?v=8.04"></script>
+<script src="home-ui.js?v=8.08"></script>
 <!-- v6.64 — halaman Set & Spoiler (#set, #set/<kode>) -->
 <script src="spoilers.js?v=7.02"></script>
 <!-- v8.03 — tombol "Buy in the US" + label afiliasi (mati sampai CFG.enabled=true di buy-us.js) -->
 <script src="buy-us.js?v=8.03"></script>
-<script src="set-ui.js?v=8.03"></script>
+<script src="set-ui.js?v=8.08"></script>
 <!-- v8.04 — K1 "Start Here: How to Play" (#learn, #learn/<slug>), tanpa login, progres di localStorage -->
-<script src="learn-ui.js?v=8.07"></script>
+<script src="learn-ui.js?v=8.08"></script>
 <!-- v6.65 — halaman Tournament Decks (Fase 4): servis data Supabase public.tournaments -->
 <script src="tournaments.js?v=7.02"></script>
 <script src="events.js?v=8.02"></script>
@@ -4043,7 +4101,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.07</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.08</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -7122,6 +7180,7 @@ function openLightbox(no){
       </div>
       <div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:10px">${c.f}</div>
       <div class="lb-eff">${cardEff(c)}</div>
+      ${lbLearnHTML(c)}
       ${isFanEn(c) ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFan2Note')}</div>`
         : li.fanId ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFanNote')}</div>` : ''}
       ${c.np ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:4px 0 0">${t('npNote')}</div>` : ''}
@@ -7184,6 +7243,15 @@ function pilihVarian(no, rar, tombol){
   probe.src = berkas;
 }
 
+/* v8.08 — kata kunci bab 305 di kartu ini → Glossary Start Here (#learn/glossary/<id>), plus cara membaca kartu */
+function lbLearnHTML(c){
+  try{
+    if(!window.MHRLearn || !window.MHRLearn.cardKeywords) return '';
+    const ci = typeof counterInfo === 'function' ? counterInfo(c) : null;
+    const kw = window.MHRLearn.cardKeywords(c.e_en || '', ci && ci.type);
+    return `<div class="lb-learn">${kw.length ? `<span>Keywords:</span> ${kw.map(k=>`<a href="#learn/glossary/${k.id}">${k.t}</a>`).join(' · ')} · ` : ''}<a href="#learn/deck-and-cards">How to read a card</a></div>`;
+  }catch(e){ return ''; }
+}
 function closeLightbox(){
   $('#lightbox').hidden = true; lbNo = null; lbRp = null;
   // layar "Lihat deck" bisa saja masih terbuka di belakang popup
@@ -7194,6 +7262,7 @@ function closeLightbox(){
 }
 $('#lbClose').addEventListener('click', closeLightbox);
 $('#lightbox').addEventListener('click', e=>{
+  if(e.target.closest('.lb-learn a')){ closeLightbox(); return; }   /* v8.08 — tautan Start Here: tutup popup, hash berpindah seperti biasa */
   const rz = e.target.closest('.lb-related [data-zoom]');
   if(rz){ openLightbox(rz.dataset.zoom); return; }
   const rv = e.target.closest('[data-rpvar]');              /* v6.86 — varian Rush Point */
@@ -11278,7 +11347,7 @@ if(hashAwal.startsWith('#d=')){
   setPage('berita/' + window.beritaSlugFromHash(hashAwal), true);
 } else if(/^#sim(\/|$)/.test(hashAwal)){   /* v7.29 — Battle Sim & link undangan room */
   setPage(decodeURIComponent(hashAwal.slice(1)), true);
-} else if(/^#learn\/[a-z0-9-]+$/.test(hashAwal)){   /* v8.04 — satu pelajaran Start Here */
+} else if(/^#learn\/[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(hashAwal)){   /* v8.04 — satu pelajaran Start Here; v8.08: + #learn/glossary/<istilah> */
   setPage(hashAwal.slice(1), true);
 } else if(/^#tower\//.test(hashAwal)){   /* v7.44 — Control Tower #tower/<tab> */
   setPage(decodeURIComponent(hashAwal.slice(1)), true);
@@ -11301,7 +11370,7 @@ window.addEventListener('hashchange', ()=>{
   }
   if(/^#sim(\/|$)/.test(h)){ setPage(decodeURIComponent(h.slice(1)), true); return; }   /* v7.29 */
   if(/^#tower(\/|$)/.test(h)){ setPage(decodeURIComponent(h.slice(1)), true); return; }   /* v7.44 */
-  if(/^#learn(\/[a-z0-9-]+)?$/.test(h)){ setPage(h.slice(1), true); return; }   /* v8.04 — juga pindah antar pelajaran */
+  if(/^#learn(\/[a-z0-9-]+){0,2}$/.test(h)){ setPage(h.slice(1), true); return; }   /* v8.04 — juga pindah antar pelajaran; v8.08: + #learn/glossary/<istilah> */
   if(h.startsWith('#binder/')){                                       /* v7.06 */
     const code = window.binderCodeFromHash ? window.binderCodeFromHash(h) : null;
     setPage(code ? 'binder/'+code : 'dashboard', true); return;

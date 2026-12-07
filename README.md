@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.07** · 7 Desember 2026
+**Versi saat ini: v8.08** · 7 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -36,6 +36,7 @@ mhr-lab-x7k2m9/
 ├── icons/               ← ikon PWA berbagai ukuran (sejak v6.6)
 ├── og-image.jpg      ← gambar preview saat link dibagikan
 ├── og-faq.jpg · og-errata.jpg ← banner preview link Rules FAQ / Errata (v7.27)
+├── og-learn.jpg       ← banner preview link Start Here / learn/ (v8.08)
 ├── faq/ · errata/     ← halaman statis per poin Rules FAQ (EN & -id) & Errata untuk preview WhatsApp — DIBUAT tools/generate_faq_pages.js, jangan diedit tangan (v7.27)
 ├── promo-popup.js     ← pop-up iklan carousel kampanye (v6.89; TIDAK dimuat sejak v7.05, disimpan untuk kampanye berikutnya)
 ├── home-ui.js         ← halaman Beranda (#beranda): perkenalan fitur untuk pengunjung baru, "Welcome back" untuk akun login (v6.63, dirombak v7.16)
@@ -614,6 +615,35 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.08 — K1 penutup: Glossary, Final quiz, Next steps + SEO Start Here — 7 Desember 2026 *(`learn-ui.js`, `home-ui.js`, `set-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/check_learn.js` baru, `learn/` (+ `glossary.html`, `quiz.html`, `next-steps.html`), `og-learn.jpg` baru, `sitemap.xml`)*
+
+Semua tanpa login dan tanpa database baru. Bahasa Inggris, fan-made.
+- **`#learn/glossary`** (+ `#learn/glossary/<istilah>` untuk tautan langsung): 56 istilah = 8 kata kunci bab 305 CR (COUNTER,
+  BLOCK, DOUBLE ATTACK, ASSAULT, AIR STRIKE, UNIQUE, QUICK ATTACK, ONSLAUGHT; nomor pasal ditampilkan) + semua Key terms
+  pelajaran (diambil otomatis dari `LESSONS[].terms`, istilah yang sama digabung). Pencarian langsung (saring DOM, fokus
+  keyboard HP tetap), filter All / Keywords, tautan balik ke pelajaran asal, dan tautan ke entri **Rules Battle Sim**
+  (`#sim/rules/GB-xx|RS-xxx`, 29 entri; judul disalin dari `sim/sim-rules.js`). Key terms di tiap pelajaran kini menaut ke glossary.
+- **`#learn/quiz`**: 10 soal acak dari bank "Check yourself" (24 soal): 1 soal per pelajaran + 2 acak. Jawaban + penjelasan per
+  soal, skor di akhir, daftar pelajaran yang perlu diulang dan daftar kesalahan. Skor terbaik hanya di `localStorage`
+  (`mhr_learn_v1.quiz`), tidak dikirim ke server.
+- **`#learn/next-steps`**: Deck Builder, Tournament Decks, Battle Sim (Learn to Play → latihan lawan bot, butuh akun gratis),
+  Weekly Rush, dan placeholder "coming soon" Starter Deck guide (K2) dan Where to buy (K7) tanpa tautan.
+- **Daftar `#learn`**: blok "After the lessons" (kuis, glossary, next steps); tombol utama ke Next steps setelah semua selesai.
+  Kotak akhir pelajaran 7: "Continue: Next steps" + "Take the final quiz".
+- **Beranda** (`home-ui.js`): setelah semua pelajaran selesai, pita/kartu ajakan belajar disembunyikan di semua mode
+  (termasuk sudah-login) dan diganti kartu kecil "Continue →" ke Next steps.
+- **Tautan internal**: popup kartu menampilkan kata kunci 305 di teks kartu (+ COUNTER ACTI) → glossary, plus "How to read a
+  card" → pelajaran 1 (popup tertutup saat tautan diklik). Halaman Set starter deck (SD..) dapat tombol "Learn to play".
+- **SEO / berbagi**: `share-preview.js` hanya untuk link binder/deck (Worker `/b/`, `/d/`), jadi Start Here tetap memakai
+  halaman statis `learn/*.html`. Generator kini: banner baru **`og-learn.jpg`** (1200×630) + `og:image:width/height/alt`,
+  `og:locale`, JSON-LD (Course / Article / DefinedTermSet / Quiz), tautan prev/next & "Start Here" antar halaman statis, Key
+  terms menaut ke `learn/glossary.html#<id>`, dan 3 halaman baru masuk `sitemap.xml`.
+- **`tools/check_learn.js`** (baru): cek id & judul Rules Battle Sim vs `sim/sim-rules.js` dan rute `sim-host.js`, id glossary
+  unik, semua tautan `#…` di halaman Start Here menuju halaman yang dikenal, dan bank kuis valid. Jalankan setelah mengubah
+  `learn-ui.js`: `node tools/check_learn.js` lalu `node tools/generate_learn_pages.js`.
+- Catatan: `tools/generate_card_pages.py` menulis ulang seluruh `sitemap.xml` (beranda + kartu saja). Setelah menjalankannya,
+  jalankan lagi `node tools/generate_learn_pages.js` supaya URL `learn/` kembali ada di sitemap.
 
 ### v8.07 — Ruling K-52: ONSLAUGHT + AIR STRIKE tetap dapat +1 Rush Point — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE`), `learn/effects-and-keywords.html`, `learn/battle.html`)*
 

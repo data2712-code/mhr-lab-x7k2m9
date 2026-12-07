@@ -169,6 +169,7 @@
             ${s.berita?`<a class="nw-btn" href="#berita/${E(s.berita)}">📰 Read the news</a>`:''}
             ${series.length===1?`<button class="nw-btn" data-stseri="${E(series[0])}">🃏 View in Cards page</button>`:''}
             ${!d.spoiler && window.MHRBuyUS ? window.MHRBuyUS.render('set-'+kode.toLowerCase(), kode) : ''}
+            ${/^SD\d/.test(kode) && !d.spoiler ? '<a class="nw-btn" href="#learn">🎓 New to the game? Learn to play</a>' : ''}
           </div>
         </div>
       </div>

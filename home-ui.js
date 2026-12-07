@@ -619,8 +619,14 @@
     try{
       const L = window.MHRLearn;
       const pr = L ? L.progress() : null, nx = L ? L.nextLesson() : null;
+      /* v8.08 — semua pelajaran selesai: ajakan belajar disembunyikan (semua mode), diganti satu kartu
+         kecil "Continue" ke Next steps (#learn/next-steps). */
+      if(L && L.allDone()){
+        return `<a class="ln-mini" href="#learn/next-steps"><span class="ic" aria-hidden="true">🎓</span>
+          <span><b>You finished Start Here. Next steps: build a deck and practise</b><small>Deck Builder, Tournament Decks and Battle Sim${pr ? ` · ${pr.done} of ${pr.total} lessons complete` : ''}</small></span><span class="go">Continue →</span></a>`;
+      }
       if(mode === 'user'){
-        if(!L || L.allDone()) return '';
+        if(!L) return '';
         return `<a class="ln-mini" href="#learn${pr && pr.done && nx ? '/'+nx.slug : ''}"><span class="ic" aria-hidden="true">🎓</span>
           <span><b>${pr && pr.done ? `Continue learning: ${E(nx.n+'. '+nx.title)}` : 'New to Marvel Hero Rush? Learn to play'}</b><small>${pr ? `${pr.done} of ${pr.total} lessons complete` : 'Short lessons, no account needed'}</small></span><span class="go">${pr && pr.done ? 'Continue' : 'Start'} →</span></a>`;
       }

@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.07) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.08) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -17,6 +17,10 @@
    kartu beranotasi (SD05-003) di pelajaran 1, dan "Walk through one turn" (langkah Next/Back,
    tanpa mesin permainan) di akhir pelajaran 5. Interaksi papan sungguhan tetap di Battle Sim
    (#sim/learn, app/sim-learn.js di repo mhr-simulator); halaman ini hanya menaut ke sana.
+   v8.08 (penutup K1): #learn/glossary[/<id>] (kata kunci bab 305 + semua Key terms, pencarian,
+   tautan balik ke pelajaran & ke #sim/rules/<id>), #learn/quiz (10 soal acak dari bank Check
+   yourself, skor hanya di localStorage), #learn/next-steps (Deck Builder, Tournament Decks, Battle
+   Sim Learn to Play → bot, placeholder K2/K7). Cek otomatis: node tools/check_learn.js.
    Flag soon:true masih didukung untuk pelajaran baru yang belum ditulis.
    Halaman statis learn/<slug>.html (untuk Google & preview link) dibuat oleh
    tools/generate_learn_pages.js dari data LESSONS di berkas ini — WAJIB dijalankan ulang
@@ -693,10 +697,116 @@
   }
   ];
   const READY = LESSONS.filter(L=>!L.soon);
+  const lessonBy = slug => LESSONS.find(L=>L.slug===slug);
+
+  /* ======================= v8.08 — GLOSSARY (#learn/glossary) =======================
+     Isi = kata kunci bab 305 Comprehensive Rules (KW, ditulis ulang dengan kata sendiri, sama
+     dengan pelajaran 6) + semua Key terms pelajaran (diambil otomatis dari LESSONS[].terms;
+     istilah yang sama di beberapa pelajaran digabung, definisi terpanjang dipakai).
+     sim = entri tab Rules Battle Sim (#sim/rules/<id>, rute di sim-host.js VIEW_RE: RS-\d{3} | GB-\d{2}).
+     Judul di SIMT disalin dari sim/sim-rules.js (en[0]); tools/check_learn.js memastikan id & judul
+     masih cocok. Battle Sim butuh akun gratis; glossary sendiri tidak. */
+  const KW = [
+    {t:'COUNTER', ref:'305.1', ls:['effects-and-keywords','battle'], sim:['RS-017','RS-006'],
+      d:'An ability. A card with COUNTER can be COUNTER CALLed from your HAND in the Counter Step or a Counter Phase, also during your opponent\'s turn.'},
+    {t:'BLOCK', ref:'305.2', ls:['effects-and-keywords'], sim:['RS-007','RS-017'],
+      d:'A COUNTER ACTI usable once per turn while the card is in BATTLE: if an opposing attacker could attack this card, its target changes to this card. A bodyguard.'},
+    {t:'DOUBLE ATTACK', ref:'305.3', ls:['effects-and-keywords'], sim:['RS-098'],
+      d:'The Character gets a second chance to attack in the same Battle Phase. The second attack is lost once attacks move on to the next group (FRONT → WINGs → BACK).'},
+    {t:'ASSAULT', ref:'305.4', ls:['effects-and-keywords','battle'], sim:['RS-034','RS-064'],
+      d:'If this Character attacks and Wins the Fight, it also counts as a successful attack on a Weakness, so you score a Rush Point.'},
+    {t:'AIR STRIKE', ref:'305.5', ls:['effects-and-keywords'], sim:['RS-026'],
+      d:'The Character may attack an opposing BATTLE spot that has a Character in it as if that spot were a Weakness. Called AIR-ATTACK in the rulebook.'},
+    {t:'UNIQUE', ref:'305.6', ls:['effects-and-keywords'], sim:['RS-029'],
+      d:'You can\'t have another card with the same name on your FIELD. Other effects can\'t take this away.'},
+    {t:'QUICK ATTACK', ref:'305.7', ls:['effects-and-keywords','battle'], sim:['RS-064'],
+      d:'During your own turn, this Character is not Retreated by BOTH LOSE. In the rulebook since CR 1.04; on cards since SD05 and SD06.'},
+    {t:'ONSLAUGHT', ref:'305.8', ls:['effects-and-keywords','battle'], sim:['RS-064','RS-098'],
+      d:'When this Character successfully attacks a Weakness, you place 2 Rush Points into your Timeline instead of 1. A fight won with ASSAULT does not get the extra point. In the rulebook since CR 1.04.'}
+  ];
+  /* tautan Rules Battle Sim untuk Key terms pelajaran (kunci = teks istilah persis) */
+  const TERM_SIM = {
+    'Rush Point':['GB-01'], 'Timeline':['GB-01'], 'Weakness':['GB-08','RS-007'],
+    'FIELD':['GB-04'], 'BATTLE':['GB-04'], 'BASE':['GB-04'], 'Face-down card':['GB-04','RS-015','RS-028'],
+    'RETREAT':['RS-030'], 'Retreat':['RS-030'], 'VOID':['GB-04','RS-059'],
+    'First player / second player':['GB-02'], 'Mulligan':['GB-02'], 'Turn Player':['GB-03','RS-017'],
+    'Phase':['GB-03'], 'Base Deployment':['GB-05'], 'CALL':['GB-05','RS-038'], 'Cost (Lv4+)':['GB-09','RS-012'],
+    'BATTLE-BASE MOVE':['GB-05','RS-035'], 'COUNTER CALL':['RS-006','RS-011'], 'Pass':['RS-017'],
+    'R (Range)':['GB-06'], 'Distance':['GB-06'], 'Rearrange':['GB-07'], 'Attack Target':['GB-08','RS-011'],
+    'Counter Step':['RS-017'], 'Win the Fight / Lose the Fight':['GB-08'], 'BOTH LOSE':['RS-034'],
+    'TRIG (Trigger)':['RS-016','RS-002'], 'Mandatory effect':['RS-014'], 'Resolve':['RS-016'], 'Effect':['RS-022']
+  };
+  const SIMT = {
+    'GB-01':'How to win', 'GB-02':'Starting the game', 'GB-03':'Turn order', 'GB-04':'The areas of the FIELD',
+    'GB-05':'Actions in the Action Phase', 'GB-06':'Range (R) and who can be attacked', 'GB-07':'The Battle Phase',
+    'GB-08':'Resolving an attack', 'GB-09':'CALL cost for Lv4 and higher',
+    'RS-002':'Declining an optional "once per turn" trigger does not use it up',
+    'RS-006':'A Character called this turn can attack this turn',
+    'RS-007':'Any empty BATTLE area within R is a valid Weakness target',
+    'RS-011':'Choosing a new target after a COUNTER CALL or another change',
+    'RS-012':'Attached Cards are not Characters',
+    'RS-014':'An optional trigger with nothing it can do is skipped without asking',
+    'RS-015':'A retreated Face-Down Card does not use its own trigger',
+    'RS-016':'A trigger created while an effect is resolving resolves right after that effect',
+    'RS-017':'Counter Step and Counter Phase: players alternate until both pass',
+    'RS-022':'An effect can be used even if its result has no valid target',
+    'RS-026':'AIR STRIKE', 'RS-028':'Flipping a Face-Down Card face-up is not placing it onto the FIELD',
+    'RS-029':'UNIQUE', 'RS-030':'RETREAT (area) vs retreat (action)',
+    'RS-034':'BOTH LOSE counts as losing the fight for both Characters',
+    'RS-035':'A BATTLE-BASE MOVE made by an effect ignores the action\'s limits',
+    'RS-038':'"When ... enters the field" counts every face-up arrival', 'RS-059':'"Enters VOID"',
+    'RS-064':'QUICK ATTACK and ONSLAUGHT', 'RS-098':'DOUBLE ATTACK: the second attack does not have to come right away'
+  };
+  const GID_FIX = { 'RETREAT':'retreat-area', 'Retreat':'retreat' };
+  const gid = t => GID_FIX[t] || String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  let GLOSS = null;
+  function glossary(){
+    if(GLOSS) return GLOSS;
+    const map = new Map();
+    KW.forEach(k=>map.set(k.t, { id:gid(k.t), t:k.t, d:k.d, ref:k.ref, kw:true, ls:k.ls.slice(), sim:k.sim.slice() }));
+    READY.forEach(L=>L.terms.forEach(([t, d])=>{
+      const g = map.get(t);
+      if(g){ if(!g.ls.includes(L.slug)) g.ls.push(L.slug); if(d.length > g.d.length && !g.kw) g.d = d; return; }
+      map.set(t, { id:gid(t), t, d, ref:'', kw:false, ls:[L.slug], sim:(TERM_SIM[t]||[]).slice() });
+    }));
+    const key = s => s.toLowerCase().replace(/[^a-z0-9]/g,'');
+    GLOSS = [...map.values()].sort((a,b)=>key(a.t) < key(b.t) ? -1 : key(a.t) > key(b.t) ? 1 : 0);
+    return GLOSS;
+  }
+  /* kata kunci 305 yang muncul di teks Inggris sebuah kartu (dipakai lightbox kartu di index.html).
+     ctype = counterInfo(c).type di index.html: 'call' → COUNTER, 'acti' → COUNTER ACTI (istilah pelajaran 6). */
+  function cardKeywords(textEn, ctype){
+    const s = String(textEn||''), out = [];
+    if(ctype === 'acti') out.push({ t:'COUNTER ACTI' });
+    KW.forEach(k=>{
+      if(k.t === 'COUNTER'){ if(ctype === 'call') out.push(k); return; }
+      /* huruf besar saja (nama kartu seperti 「Soul-Shattering Assault」 tidak ikut); Double Attack juga ditulis begitu di beberapa kartu */
+      const re = k.t === 'DOUBLE ATTACK' ? /(^|[^A-Za-z])(DOUBLE ATTACK|Double Attack)(?![A-Za-z])/ : new RegExp('(^|[^A-Za-z])' + k.t + '(?![A-Za-z])');
+      if(re.test(s)) out.push(k);
+    });
+    return out.map(k=>({ id:gid(k.t), t:k.t }));
+  }
+
+  /* ======================= v8.08 — FINAL QUIZ (#learn/quiz) =======================
+     10 soal acak dari bank "Check yourself" semua pelajaran: 1 soal per pelajaran (8) + 2 acak
+     dari sisanya, lalu diacak urutannya. Urutan pilihan jawaban tidak diacak (beberapa pilihan
+     "Yes: … / No: …" bergantung urutan). Skor hanya di perangkat ini (localStorage, kunci
+     yang sama 'mhr_learn_v1' → quiz:{best,last,runs}); TIDAK dikirim ke server. */
+  const QN = 10;
+  const BANK = () => READY.flatMap(L=>L.quiz.map((q,i)=>({ ...q, slug:L.slug, qi:i })));
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+  function pickQuiz(){
+    const bank = BANK(), per = {};
+    bank.forEach(q=>(per[q.slug] = per[q.slug] || []).push(q));
+    const one = Object.values(per).map(arr=>arr[Math.floor(Math.random()*arr.length)]).slice(0, QN);
+    const rest = shuffle(bank.filter(q=>!one.includes(q)));
+    return shuffle(one.concat(rest.slice(0, Math.max(0, QN - one.length))));
+  }
+  let QZ = null;   /* {qs:[…], i, picks:[…]} — hanya di memori; mulai ulang saat halaman dimuat ulang */
 
   /* ---------------- progres (localStorage, perangkat ini saja) ---------------- */
   const KEY = 'mhr_learn_v1';
-  function load(){ try{ const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return { done: o.done || {}, ans: o.ans || {}, last: o.last || '' }; }catch(e){ return { done:{}, ans:{}, last:'' }; } }
+  function load(){ try{ const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return { done: o.done || {}, ans: o.ans || {}, last: o.last || '', quiz: o.quiz || null }; }catch(e){ return { done:{}, ans:{}, last:'', quiz:null }; } }
   function save(p){ try{ localStorage.setItem(KEY, JSON.stringify(p)); }catch(e){} }
   const progress = () => { const p = load(); return { done: READY.filter(L=>p.done[L.slug]).length, total: READY.length, last: p.last }; };
   const allDone = () => { const p = progress(); return p.total > 0 && p.done >= p.total; };
@@ -722,6 +832,19 @@
   const pageTitle = L => `${L.n}. ${L.title} — Learn Marvel Hero Rush — MHR Deck Lab`;
   const INDEX_TITLE = 'Start Here: How to Play Marvel Hero Rush — MHR Deck Lab';
   const INDEX_DESC = 'Learn to play the Marvel Hero Rush TCG step by step: short lessons with pictures and quick quizzes, for new players and players coming from other card games. Free, no account needed.';
+  /* v8.08 — halaman penutup K1 (juga dipakai tools/generate_learn_pages.js untuk learn/<slug>.html) */
+  const EXTRA = {
+    glossary:{ slug:'glossary', title:'Marvel Hero Rush Glossary: keywords and game terms',
+      h1:'Glossary', kick:'Start Here · Glossary',
+      desc:'Every Marvel Hero Rush keyword (COUNTER, BLOCK, ASSAULT, AIR STRIKE, UNIQUE, QUICK ATTACK, ONSLAUGHT and more) and game term in plain English, with a link to the lesson that explains it. Free, no account needed.' },
+    quiz:{ slug:'quiz', title:'Marvel Hero Rush rules quiz: 10 questions',
+      h1:'Final quiz', kick:'Start Here · Final quiz',
+      desc:'Test what you know about the Marvel Hero Rush TCG rules: 10 random questions from the Start Here lessons, your score at the end and the lessons worth reading again. Free, no account needed.' },
+    'next-steps':{ slug:'next-steps', title:'Next steps after learning Marvel Hero Rush',
+      h1:'Next steps', kick:'Start Here · Next steps',
+      desc:'You know the Marvel Hero Rush rules. Next: build a legal deck in the Deck Builder, copy ideas from Tournament Decks and practise in Battle Sim against a bot.' }
+  };
+  const extraTitle = x => `${x.title} — MHR Deck Lab`;
 
   /* ---------------- tampilan ---------------- */
   function tryBox(L){
@@ -760,11 +883,12 @@
       <h1>${E(L.title)}</h1>
       <p class="ln-goal"><b>Goal:</b> ${E(L.goal)}</p>
       <div class="ln-body pd-sec">${L.body()}</div>
-      <section class="ln-terms"><h2>📖 Key terms</h2><dl>${L.terms.map(([k,v])=>`<div><dt>${E(k)}</dt><dd>${E(v)}</dd></div>`).join('')}</dl></section>
+      <section class="ln-terms"><h2>📖 Key terms</h2><dl>${L.terms.map(([k,v])=>`<div><dt><a href="#learn/glossary/${gid(k)}" title="Open in the Glossary">${E(k)}</a></dt><dd>${E(v)}</dd></div>`).join('')}</dl>
+        <p class="ln-gl-more"><a href="#learn/glossary">All terms and keywords in the Glossary →</a></p></section>
       ${quizHTML(L, p)}
       ${tryBox(L)}
       ${lastReady?`<section class="ln-endbox"><h2>🎉 You're ready to play</h2><p>You know the board, a whole turn, battles, effects and keywords. Next: play a full game against the bot in Battle Sim, build your first deck, or find a Weekly Rush. You have finished all the lessons.</p>
-        <div class="ln-try-a"><a class="nw-btn ln-main" href="${SIM}">⚔️ Practise in Battle Sim</a><a class="nw-btn" href="#build">🛠 Build a deck</a><a class="nw-btn" href="#lgs">📅 Find a Weekly Rush</a></div>${buy?`<div class="st-actions ln-buy">${buy}</div>`:''}</section>`:''}
+        <div class="ln-try-a"><a class="nw-btn ln-main" href="#learn/next-steps">➡️ Continue: Next steps</a><a class="nw-btn" href="#learn/quiz">✅ Take the final quiz</a><a class="nw-btn" href="${SIM}">⚔️ Practise in Battle Sim</a><a class="nw-btn" href="#lgs">📅 Find a Weekly Rush</a></div>${buy?`<div class="st-actions ln-buy">${buy}</div>`:''}</section>`:''}
       <p class="ln-src">Rule numbers refer to the Marvel Hero Rush Comprehensive Rules. They are the same in CR 1.03 and CR 1.05 unless marked NEW. Written in plain words by MHR Deck Lab; if anything here differs from the rulebook or an official ruling, the official text wins. Full text: <a href="#rules">Official Rules 1.03</a>.</p>
     </article>${pn}`;
   }
@@ -776,22 +900,138 @@
       <h1>How to Play <em>Marvel Hero Rush</em></h1>
       <p class="lead">Short lessons with pictures and a quick quiz at the end of each. Made for complete beginners and for players coming from other card games. About 40 minutes in total.</p>
       <div class="ln-prog"><div class="ln-bar"><i style="width:${pct}%"></i></div><span>${pr.done} of ${pr.total} lessons complete${pr.done?'':' · progress is saved on this device'}</span></div>
-      <div class="ln-try-a">${nx?`<a class="nw-btn ln-main" href="#learn/${nx.slug}">${pr.done?'▶ Continue':'▶ Start learning'}: ${nx.n}. ${E(nx.title)}</a>`:`<a class="nw-btn ln-main" href="${SIM}">⚔️ Practise in Battle Sim</a>`}<a class="nw-btn" href="${SIM}">🎮 Learn to Play in Battle Sim</a></div>
+      <div class="ln-try-a">${nx?`<a class="nw-btn ln-main" href="#learn/${nx.slug}">${pr.done?'▶ Continue':'▶ Start learning'}: ${nx.n}. ${E(nx.title)}</a>`:`<a class="nw-btn ln-main" href="#learn/next-steps">➡️ Continue: Next steps</a>`}<a class="nw-btn" href="${SIM}">🎮 Learn to Play in Battle Sim</a></div>
     </div>
     <ol class="ln-list">${LESSONS.map(L=>`<li class="${p.done[L.slug]?'ok':''}${L.soon?' soon':''}"><a href="#learn/${L.slug}">
       <span class="ln-n">${p.done[L.slug]?'✓':L.n}</span>
       <span class="ln-t"><b>${E(L.title)}</b><small>${L.soon?'Coming soon':E(L.goal)+' · '+L.min+' min'}</small></span><span class="ln-go">${L.soon?'Soon':p.done[L.slug]?'Review':'Open'} →</span></a></li>`).join('')}</ol>
+    ${afterHTML(p)}
     <div class="pd-box ln-also"><b>Other ways to learn on MHR Deck Lab:</b>
       <ul><li><a href="${SIM}">Learn to Play in Battle Sim</a>: 5 interactive lessons on a real board, then practice against a bot (free account).</li>
       <li><a href="#panduan">Site Guide</a>: all the rules on one page, for quick reference.</li>
       <li><a href="#faq">Rules FAQ</a> and <a href="#sim/rules">Battle Sim Rules</a>: answers to common questions.</li></ul></div>`;
   }
 
+  /* ---------------- v8.08 — halaman penutup: Glossary, Final quiz, Next steps ---------------- */
+  const crumbX = t => `<nav class="ln-crumb"><a href="#learn">Start Here</a> › ${E(t)}</nav>`;
+  function afterHTML(p, skip){
+    const q = p && p.quiz;
+    const T = (href, ic, t, d) => `<a class="ln-tile" href="${href}"><span class="ic" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${d}</small></span></a>`;
+    return `<section class="ln-after" aria-label="After the lessons"><h2>${skip?'More from Start Here':'After the lessons'}</h2><div class="ln-tiles">
+      ${T('#learn/quiz','✅','Final quiz',`${QN} random questions from all lessons.${q&&q.best!=null?` Your best: ${q.best}/${QN}.`:''}`)}
+      ${T('#learn/glossary','📖','Glossary','Every keyword and game term, with the lesson that explains it.')}
+      ${skip==='next-steps'?'':T('#learn/next-steps','➡️','Next steps','Build a deck, copy ideas from tournaments and practise in Battle Sim.')}
+    </div></section>`;
+  }
+  const lessonLink = slug => { const L = lessonBy(slug); return L ? `<a href="#learn/${L.slug}">Lesson ${L.n}: ${E(L.title)}</a>` : ''; };
+
+  function glossaryHTML(){
+    const G = glossary(), nKw = G.filter(g=>g.kw).length;
+    const letters = [];
+    G.forEach(g=>{ const ch = (g.t.match(/[A-Za-z]/)||['#'])[0].toUpperCase(); let grp = letters.find(x=>x.ch===ch); if(!grp) letters.push(grp = { ch, items:[] }); grp.items.push(g); });
+    const entry = g => `<div class="ln-gl-e${g.kw?' kw':''}" id="gl-${g.id}" data-s="${E((g.t+' '+g.d).toLowerCase())}" data-kw="${g.kw?1:0}">
+        <dt>${E(g.t)}${g.kw?' <span class="ln-gl-tag">Keyword</span>':''}${g.ref?' '+ref(g.ref):''}<a class="ln-gl-a" href="#learn/glossary/${g.id}" aria-label="Link to ${E(g.t)}">#</a></dt>
+        <dd>${E(g.d)}</dd>
+        <dd class="ln-gl-l"><span>Learn it in:</span> ${g.ls.map(lessonLink).join(' · ')}</dd>
+        ${g.sim.length?`<dd class="ln-gl-l"><span>Battle Sim rules:</span> ${g.sim.map(id=>`<a href="#sim/rules/${id}">${E(SIMT[id]||id)}</a>`).join(' · ')}</dd>`:''}
+      </div>`;
+    return `${crumbX('Glossary')}
+      <div class="ln-hero"><span class="ln-kick">Start Here · ${G.length} terms · free · no account needed</span>
+        <h1>Glossary</h1>
+        <p class="lead">Every keyword from chapter 305 of the Comprehensive Rules and every term used in the lessons, in plain English. Each entry links back to the lesson that explains it.</p></div>
+      <div class="ln-gl-tools">
+        <label class="ln-gl-q"><span class="sr-only">Search the glossary</span><input type="search" id="lnGlQ" placeholder="Search terms, e.g. Weakness or COUNTER" autocomplete="off" enterkeyhint="search"></label>
+        <div class="ln-gl-f" role="group" aria-label="Filter"><button type="button" data-glf="all" aria-pressed="true">All (${G.length})</button><button type="button" data-glf="kw" aria-pressed="false">Keywords (${nKw})</button></div>
+      </div>
+      <p class="ln-gl-none" id="lnGlNone" hidden>No term matches your search. Try a shorter word, or read the <a href="#panduan">Site Guide</a>.</p>
+      <div class="ln-gl">${letters.map(grp=>`<section class="ln-gl-g" data-gl-g><h2>${grp.ch}</h2><dl>${grp.items.map(entry).join('')}</dl></section>`).join('')}</div>
+      <p class="ln-src">Keyword numbers refer to chapter 305 of the Marvel Hero Rush Comprehensive Rules. Written in plain words by MHR Deck Lab (fan-made); if anything here differs from the rulebook or an official ruling, the official text wins. Battle Sim rules need a free MHR Deck Lab account; this page doesn't.</p>`;
+  }
+  function glFilter(w){
+    const inp = w.querySelector('#lnGlQ'), fb = w.querySelector('[data-glf][aria-pressed="true"]');
+    const q = (inp && inp.value || '').trim().toLowerCase(), kwOnly = fb && fb.dataset.glf === 'kw';
+    let any = 0;
+    w.querySelectorAll('[data-gl-g]').forEach(sec=>{
+      let n = 0;
+      sec.querySelectorAll('.ln-gl-e').forEach(e=>{ const ok = (!q || e.dataset.s.includes(q)) && (!kwOnly || e.dataset.kw === '1'); e.hidden = !ok; if(ok) n++; });
+      sec.hidden = !n; any += n;
+    });
+    const none = w.querySelector('#lnGlNone'); if(none) none.hidden = !!any;
+  }
+
+  function finalQuizHTML(){
+    const p = load(), best = p.quiz && p.quiz.best;
+    const head = `${crumbX('Final quiz')}<div class="ln-hero"><span class="ln-kick">Start Here · ${QN} questions · free · no account needed</span><h1>Final quiz</h1>`;
+    if(!QZ) return `${head}
+      <p class="lead">${QN} random questions from the lessons' "Check yourself" sections, at least one from every lesson. You see the answer after each question and your score at the end, with the lessons worth reading again.</p>
+      ${best!=null?`<p class="ln-qz-best">Your best score on this device: <b>${best}/${QN}</b></p>`:''}
+      <div class="ln-try-a"><button type="button" class="nw-btn ln-main" data-qz="start">▶ Start the quiz</button><a class="nw-btn" href="#learn">Back to the lessons</a></div>
+      <small class="ln-qz-note">Your score stays on this device only. Nothing is sent to a server, and you don't need an account.</small></div>`;
+    const n = QZ.qs.length;
+    if(QZ.i >= n){
+      const right = QZ.picks.filter((j,i)=>j === QZ.qs[i].a).length;
+      const wrong = QZ.qs.map((q,i)=>({ q, j:QZ.picks[i] })).filter(x=>x.j !== x.q.a);
+      const bySlug = {}; wrong.forEach(x=>{ bySlug[x.q.slug] = (bySlug[x.q.slug]||0) + 1; });
+      const review = READY.filter(L=>bySlug[L.slug]);
+      const msg = right === n ? 'Perfect score. You\'re ready to play.' : right >= 8 ? 'Great result. A quick look at the lessons below and you\'ve got it all.' : right >= 5 ? 'Good start. Read the lessons below again, then try once more.' : 'Worth another read. Go through the lessons below, then try again.';
+      return `${head}<div class="ln-qz-score" role="status"><b>${right}<small>/${n}</small></b><span>${msg}</span></div>
+        ${p.quiz && p.quiz.best!=null?`<p class="ln-qz-best">Best on this device: <b>${p.quiz.best}/${QN}</b></p>`:''}</div>
+        ${review.length?`<section class="ln-quiz"><h2>📚 Lessons to read again</h2><ul class="ln-qz-rev">${review.map(L=>`<li><a href="#learn/${L.slug}">Lesson ${L.n}: ${E(L.title)}</a> <small>${bySlug[L.slug]} wrong</small></li>`).join('')}</ul></section>`:''}
+        ${wrong.length?`<section class="ln-quiz"><h2>Your mistakes</h2>${wrong.map(x=>`<div class="ln-q no"><p>${E(x.q.q)}</p><div class="ln-why"><b>Your answer:</b> ${E(x.q.o[x.j])}<br><b class="ok">Right answer:</b> ${E(x.q.o[x.q.a])}<br>${E(x.q.why)}</div></div>`).join('')}</section>`:''}
+        <div class="ln-try-a"><button type="button" class="nw-btn ln-main" data-qz="start">↻ Try 10 new questions</button><a class="nw-btn" href="#learn/next-steps">➡️ Next steps</a><a class="nw-btn" href="#learn/glossary">📖 Glossary</a></div>
+        <small class="ln-qz-note">Your score stays on this device only. Nothing is sent to a server.</small>`;
+    }
+    const q = QZ.qs[QZ.i], pick = QZ.picks[QZ.i], answered = pick != null, ok = pick === q.a, L = lessonBy(q.slug);
+    return `${head}<div class="ln-prog"><div class="ln-bar"><i style="width:${Math.round(QZ.i/n*100)}%"></i></div><span>Question ${QZ.i+1} of ${n}</span></div></div>
+      <section class="ln-quiz ln-qz" aria-live="polite">
+        <div class="ln-q${answered?(ok?' ok':' no'):''}"><p><b>${QZ.i+1}.</b> ${E(q.q)}</p>
+          <div class="ln-o">${q.o.map((o,j)=>`<button type="button" data-qzo="${j}" aria-pressed="${pick===j}"${answered?' disabled':''}${answered&&j===q.a?' class="r"':answered&&j===pick?' class="w"':''}>${E(o)}</button>`).join('')}</div>
+          ${answered?`<div class="ln-why"><b>${ok?'Right.':'Not quite.'}</b> ${ok?'':'The right answer is <b class="ok">'+E(q.o[q.a])+'</b>. '}${E(q.why)}<br><small>From ${lessonLink(q.slug)}</small></div>`:''}
+        </div>
+        <div class="ln-qs">${answered?`<button type="button" class="nw-btn ln-main" data-qz="next">${QZ.i+1 < n ? 'Next question →' : 'See my score →'}</button>`:`<small>Pick an answer. ${L?'This question is from Lesson '+L.n+'.':''}</small>`}</div>
+      </section>`;
+  }
+
+  function nextHTML(){
+    const pr = progress(), all = pr.total && pr.done >= pr.total, nx = nextLesson();
+    const step = (ic, t, d, links) => `<li class="ln-ns"><span class="ic" aria-hidden="true">${ic}</span><div><h2>${t}</h2><p>${d}</p><div class="ln-try-a">${links}</div></div></li>`;
+    return `${crumbX('Next steps')}
+      <div class="ln-hero"><span class="ln-kick">Start Here · Next steps</span>
+        <h1>${all?'You know the rules. <em>What next?</em>':'Next steps'}</h1>
+        <p class="lead">${all?'You finished every lesson. Here is how to get from the rules to real games.':`You have finished ${pr.done} of ${pr.total} lessons. You can look ahead here, or <a href="#learn${nx?'/'+nx.slug:''}">continue learning</a> first.`}</p></div>
+      <ol class="ln-nsl">
+        ${step('🛠','Build your first deck','The Deck Builder counts your 50 Characters, colours and copies for you, and warns you before you share a deck that breaks a rule.',
+          '<a class="nw-btn ln-main" href="#build">Open the Deck Builder</a><a class="nw-btn" href="#learn/your-first-deck">Tips for a first deck</a>')}
+        ${step('🏆','Look at decks that win','Tournament Decks lists decklists from real events. Open one to see the cards, or copy it into the Deck Builder as a starting point.',
+          '<a class="nw-btn ln-main" href="#tourney">Open Tournament Decks</a>')}
+        ${step('⚔️','Practise in Battle Sim','Play on a real board with every rule handled for you. Start with <b>Learn to Play</b> (5 short interactive lessons with a coach), then play a full game against a bot. Battle Sim needs a free MHR Deck Lab account.',
+          `<a class="nw-btn ln-main" href="${SIM}">1. Learn to Play</a><a class="nw-btn" href="#sim/practice">2. Practise against a bot</a>`)}
+        ${step('📅','Play in person','Find a Weekly Rush at a local game store. Bring your 50-card deck and 9 Rush Points.',
+          '<a class="nw-btn" href="#lgs">Find a Weekly Rush</a>')}
+      </ol>
+      <div class="pd-box ln-soon"><b>Coming soon on MHR Deck Lab:</b><ul>
+        <li><b>Starter Deck guide</b>: what is in each starter deck and which one to pick first. Until then, see the starter decks on the <a href="#set">Set pages</a>.</li>
+        <li><b>Where to buy</b>: where to find Marvel Hero Rush products.</li></ul></div>
+      ${afterHTML(load(), 'next-steps')}
+      <div class="pd-box ln-also"><b>Keep learning:</b><ul><li><a href="#panduan">Site Guide</a>: all the rules on one page.</li><li><a href="#faq">Rules FAQ</a>: answers to common questions.</li><li><a href="#rules">Official Rules 1.03</a>: the full rulebook.</li></ul></div>`;
+  }
+
   function render(sub){
     const w = $q('#learnWrap'); if(!w) return;
-    const L = sub ? LESSONS.find(x=>x.slug === String(sub).toLowerCase()) : null;
+    const s = String(sub||'').toLowerCase(), parts = s.split('/');
+    const L = sub ? LESSONS.find(x=>x.slug === s) : null;
+    const X = !L && EXTRA[parts[0]] ? EXTRA[parts[0]] : null;
     try{
-      if(L){
+      if(X){
+        setMeta(extraTitle(X), X.desc);
+        if(X.slug === 'glossary'){
+          w.innerHTML = glossaryHTML();
+          const id = parts[1], el = id && w.querySelector('#gl-' + id.replace(/[^a-z0-9-]/g,''));
+          if(el){ el.classList.add('on'); setTimeout(()=>el.scrollIntoView({ block:'center' }), 40); }
+          else if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+        } else if(X.slug === 'quiz'){ w.innerHTML = finalQuizHTML(); }
+        else w.innerHTML = nextHTML();
+      } else if(L){
         const p = load(); p.last = L.slug; save(p);
         setMeta(pageTitle(L), L.short);
         w.innerHTML = lessonHTML(L);
@@ -808,6 +1048,27 @@
   /* klik: jawaban kuis, tandai selesai, Next, langkah Walk through */
   if(typeof document !== 'undefined') document.addEventListener('click', e=>{
     const w = e.target.closest && e.target.closest('#learnWrap'); if(!w) return;
+    /* v8.08 — final quiz */
+    const qz = e.target.closest('[data-qz],[data-qzo]');
+    if(qz){
+      if(qz.dataset.qz === 'start'){ QZ = { qs:pickQuiz(), i:0, picks:[] }; }
+      else if(qz.dataset.qz === 'next' && QZ){
+        QZ.i++;
+        if(QZ.i >= QZ.qs.length){
+          const right = QZ.picks.filter((j,i)=>j === QZ.qs[i].a).length, p = load();
+          const old = p.quiz || {}; p.quiz = { best: Math.max(old.best||0, right), last: right, runs: (old.runs||0) + 1 }; save(p);
+        }
+      } else if(qz.dataset.qzo != null && QZ && QZ.picks[QZ.i] == null){ QZ.picks[QZ.i] = +qz.dataset.qzo; }
+      else return;
+      w.innerHTML = finalQuizHTML();
+      const focus = w.querySelector('[data-qz="next"]') || w.querySelector('[data-qzo]') || w.querySelector('.ln-qz-score');
+      if(qz.dataset.qz){ const top = w.querySelector('.ln-hero'); if(top && top.scrollIntoView) top.scrollIntoView({ block:'start' }); }
+      if(focus && focus.focus) focus.focus({ preventScroll: !qz.dataset.qz });
+      return;
+    }
+    /* v8.08 — glossary: filter Keyword / All */
+    const gf = e.target.closest('[data-glf]');
+    if(gf){ w.querySelectorAll('[data-glf]').forEach(b=>b.setAttribute('aria-pressed', String(b === gf))); glFilter(w); return; }
     const wg = e.target.closest('[data-wgo]');
     if(wg){ const box = wg.closest('[data-lnwalk]'); if(box) walkGo(box, +wg.dataset.wgo); return; }
     const ob = e.target.closest('.ln-q [data-o]');
@@ -837,8 +1098,16 @@
     e.preventDefault(); walkGo(box, e.key === 'ArrowRight' ? 1 : -1);
   });
 
+  /* v8.08 — pencarian glossary: saring DOM langsung (tanpa render ulang, fokus & keyboard HP tetap) */
+  if(typeof document !== 'undefined') document.addEventListener('input', e=>{
+    if(!e.target || e.target.id !== 'lnGlQ') return;
+    const w = e.target.closest('#learnWrap'); if(w) glFilter(w);
+  });
+
   const slugFromHash = h => { const m = /^#learn\/([a-z0-9-]+)$/.exec(h||''); return m && LESSONS.some(L=>L.slug===m[1]) ? m[1] : null; };
-  const api = { render, leave, progress, allDone, nextLesson, slugFromHash, lessons: LESSONS, NEWNOTE };
+  const api = { render, leave, progress, allDone, nextLesson, slugFromHash, lessons: LESSONS, NEWNOTE,
+    glossary, cardKeywords, gid, extra: EXTRA, extraTitle, KW, SIMT, QN, bank: BANK, pickQuiz,
+    views: { index: indexHTML, lesson: lessonHTML, glossary: glossaryHTML, quiz: finalQuizHTML, next: nextHTML } };   /* v8.08 */
   if(typeof window !== 'undefined'){ window.MHRLearn = api; window.renderLearn = render; }
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
