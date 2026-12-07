@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.05** · 7 Desember 2026
+**Versi saat ini: v8.06** · 7 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -614,6 +614,17 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.06 — Ruling terkonfirmasi: BLOCK, Double Attack, target baru, ONSLAUGHT vs ASSAULT — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE`), `learn/battle.html`, `learn/effects-and-keywords.html`)*
+
+Jawaban Data atas pertanyaan ruling di laporan v8.05, kini ditulis di pelajaran 5–6, Walk through one turn dan Site Guide (`GUIDE`):
+- **BLOCK**: setelah BLOCK memindahkan target, Counter Step tetap berlanjut bergantian sampai kedua pemain pass berturut-turut.
+- **Double Attack**: serangan kedua tidak harus langsung; Character lain di kelompok yang sama boleh menyerang dulu (WING 1 → WING 2 → WING 1 lagi), tetapi kesempatan itu hilang begitu giliran serang pindah kelompok (FRONT → WING → BACK).
+- **Target baru**: setelah target tidak sah, penyerang boleh memilih Character yang baru di-COUNTER CALL sebagai target baru.
+- **ONSLAUGHT vs ASSAULT**: ONSLAUGHT hanya menambah Rush Point bila menyerang Weakness kosong, tidak untuk fight yang dimenangkan lewat ASSAULT.
+- **QUICK ATTACK dan ONSLAUGHT** sudah resmi sejak SD05/SD06 rilis.
+- Pelajaran 6: kotak NEW "CR 1.03 tidak mencantumkan QUICK ATTACK/ONSLAUGHT" diganti tip "sudah resmi sejak SD05/SD06"; contoh urutan Double Attack; tabel hasil serangan: "ONSLAUGHT: 1 more, empty spot only". Walk through langkah 11 kini menyebut 「Tough Guardian」Hulk yang baru di-COUNTER CALL sebagai target sah (tapi Thor kalah).
+- `learn-ui.js?v=8.06`; halaman statis dibuat ulang.
 
 ### v8.05 — K1 lanjutan: visual How to Play + pelajaran 6–7 — 7 Desember 2026 *(`learn-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `learn/`, `sitemap.xml`)*
 

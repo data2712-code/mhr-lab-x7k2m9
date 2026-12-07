@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.05">
+<meta name="version" content="8.06">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -3996,7 +3996,7 @@
 <script src="buy-us.js?v=8.03"></script>
 <script src="set-ui.js?v=8.03"></script>
 <!-- v8.04 — K1 "Start Here: How to Play" (#learn, #learn/<slug>), tanpa login, progres di localStorage -->
-<script src="learn-ui.js?v=8.05"></script>
+<script src="learn-ui.js?v=8.06"></script>
 <!-- v6.65 — halaman Tournament Decks (Fase 4): servis data Supabase public.tournaments -->
 <script src="tournaments.js?v=7.02"></script>
 <script src="events.js?v=8.02"></script>
@@ -4043,7 +4043,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.05</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.06</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -8412,6 +8412,10 @@ const GUIDE = `
   <ul>
     <li>Each Character gets <b>1 attack opportunity</b> per turn ([DOUBLE ATTACK] grants a second
       one). You may choose not to attack, but the opportunity is lost for this turn.</li>
+    <li><b>DOUBLE ATTACK timing</b> (confirmed ruling): the second attack doesn't have to follow the
+      first right away. Another Character in the same group may attack in between (e.g. WING 1, then
+      WING 2, then WING 1 again), but once attacks move on to the next group (FRONT → WING → BACK) the
+      unused second attack is lost.</li>
     <li>Once an attack is declared, it's locked in and must be resolved to completion.</li>
   </ul>
   <h4>Each attack goes through 3 steps:</h4>
@@ -8422,7 +8426,7 @@ const GUIDE = `
     <li><b>Counter Step</b> — alternating, <b>opponent first</b>, each player picks 1 of 3 options:
       COUNTER CALL a Character with [COUNTER], activate a [COUNTER-ACTI], or do nothing. This step
       ends once both players pass in a row. If the target becomes illegal, return to the Select
-      Target Step.
+      Target Step; the new target may be the Character that was just COUNTER CALLed (confirmed ruling).
       <div class="pd-box"><b>COUNTER CALL limit:</b> each player may COUNTER CALL at most <b>once per
         turn across all Counter Steps of the Battle Phase combined</b> (not once per attack)
         <span class="pd-ref">303.2.a.4.3.2.3.1.1</span>. The Counter Phase has its own separate limit of
@@ -8509,7 +8513,8 @@ const GUIDE = `
       normal CALL cost still applies (Lv4+ pays with a RETREAT).</p></div>
     <div class="pd-term"><span class="k">BLOCK</span><p>[COUNTER-ACTI] (BATTLE / 1× per turn): if
       this card can be chosen as a target by an attacking opponent Character, redirect that attack's
-      target to this card instead.</p></div>
+      target to this card instead. The Counter Step then continues in turn until both players pass
+      in a row (confirmed ruling).</p></div>
     <div class="pd-term"><span class="k">DOUBLE ATTACK</span><p>[AUTO] (BATTLE): this card gets a
       second attack opportunity.</p></div>
     <div class="pd-term"><span class="k">ASSAULT</span><p>[AUTO] (BATTLE): if this card Wins the
@@ -8526,10 +8531,11 @@ const GUIDE = `
       First seen on SD05-003.</p></div>
     <div class="pd-term"><span class="k">ONSLAUGHT</span><p><span class="pd-new">NEW 1.04/1.05</span>[AUTO] (BATTLE): if this card
       successfully attacks a Weakness, you place 1 more Rush Point onto your Timeline
-      <span class="pd-ref">305.8</span>. First seen on SD06-001.</p></div>
+      <span class="pd-ref">305.8</span>. Only an attack on an empty Weakness counts: a fight won with
+      ASSAULT gets no extra Rush Point (confirmed ruling). First seen on SD06-001.</p></div>
   </div>
-  <p style="color:var(--muted);font-size:11px">QUICK ATTACK and ONSLAUGHT use the names printed on the
-    official English cards. Early English translations of the rules called them QUICK STRIKE and
+  <p style="color:var(--muted);font-size:11px">QUICK ATTACK and ONSLAUGHT are official keywords since the release of SD05 and SD06, using the
+    names printed on the official English cards. Early English translations of the rules called them QUICK STRIKE and
     RAMPAGE.</p>
 </div>
 

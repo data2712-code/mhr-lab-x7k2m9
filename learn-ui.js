@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.05) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.06) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -185,7 +185,7 @@
       ['lnv-g','Higher Attack Power','attacker wins',['The defending Character is','Retreated. Yours stays.'],null],
       ['lnv-r','Lower Attack Power','attacker loses',['Your attacking Character','is Retreated.'],null],
       ['lnv-o','Equal Attack Power','BOTH LOSE',['Both Characters are Retreated.'],['QUICK ATTACK: not Retreated by BOTH LOSE','in your own turn (NEW 1.04).']],
-      ['lnv-y','Target is a Weakness','empty spot',['Place 1 Rush Point into','your Timeline.'],['ONSLAUGHT: 1 more Rush Point (NEW 1.04).','ASSAULT: a won fight also counts as a Weakness hit.']]
+      ['lnv-y','Target is a Weakness','empty spot',['Place 1 Rush Point into','your Timeline.'],['ONSLAUGHT: 1 more, empty spot only (NEW 1.04).','ASSAULT: a won fight also counts as a Weakness hit.']]
     ];
     const inner = () => {
       let s = '', y = 6;
@@ -199,7 +199,7 @@
       });
       return s;
     };
-    return fig('0 0 340 328', 'Attack results', 'Four rows. Higher Attack Power: the defending Character is Retreated. Lower Attack Power: your attacking Character is Retreated. Equal: BOTH LOSE, both are Retreated, except a QUICK ATTACK Character in your own turn. Weakness: place 1 Rush Point into your Timeline; ONSLAUGHT adds 1 more, and with ASSAULT a won fight counts as hitting a Weakness.', inner,
+    return fig('0 0 340 328', 'Attack results', 'Four rows. Higher Attack Power: the defending Character is Retreated. Lower Attack Power: your attacking Character is Retreated. Equal: BOTH LOSE, both are Retreated, except a QUICK ATTACK Character in your own turn. Weakness: place 1 Rush Point into your Timeline; ONSLAUGHT adds 1 more when the spot was empty, and with ASSAULT a won fight counts as hitting a Weakness.', inner,
       'The Confirmation Step has only four possible results, and three keywords change them.');
   }
 
@@ -273,7 +273,7 @@
         n:`Your opponent acts first and <b>COUNTER CALLs</b> 「Tough Guardian」Hulk from their HAND into that empty WING. That uses their one COUNTER CALL for this whole Battle Phase. The spot Thor chose is no longer a Weakness, so the target is no longer legal ${ref('303.2.a.4.3.2.2')}.`,
         b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:4, hand:4 }, { W1:OVIS, W2:GUARD, base:fd(2), rp:4, hand:3 }, { hl:['op.W2'] }) },
       { ph:'4 · Select Target again', t:'Choose a new target',
-        n:`Back to choosing a target. Attacking their Vision (2500) would be a tie, BOTH LOSE. But the opposing FRONT is <b>empty</b> since Captain America left: distance 2, within R4. Thor chooses the FRONT.`,
+        n:`Back to choosing a target. Attacking their Vision (2500) would be a tie, BOTH LOSE. The 「Tough Guardian」Hulk that just arrived is a legal target too, but at 3000 it would beat Thor. The opposing FRONT, though, is <b>empty</b> since Captain America left: distance 2, within R4. Thor chooses the FRONT.`,
         b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:4, hand:4 }, { W1:OVIS, W2:GUARD, base:fd(2), rp:4, hand:3 }, { hl:['op.FRONT'], arrow:['me.W1','op.FRONT'] }) },
       { ph:'4 · Counter Step', t:'A new Counter Step',
         n:`The new target gets a new Counter Step, defender first again. Your opponent can't COUNTER CALL a second time in this Battle Phase. Both pass. Weakness hit: <b>Rush Point 5</b> goes to your Timeline.`,
@@ -556,7 +556,7 @@
       <h3>4. Counter Step: both players may respond ${ref('303.2.a.4.3.2')}</h3>
       <p>After the target is chosen, players take turns, <b>starting with the defending player</b> ${ref('303.2.a.4.3.2.1')}. Each time, a player may:</p>
       <ul><li><b>COUNTER CALL</b> a Character with COUNTER (each player at most once per turn for <b>all</b> attacks in the Battle Phase together, not once per attack; the Counter Phase has its own separate one) ${ref('303.2.a.4.3.2.3.1')},</li><li>use a <b>COUNTER ACTI</b> effect, or</li><li><b>pass</b>.</li></ul>
-      <p>When both pass one after the other, the step ends. If the target stops being a legal target (for example, the defender COUNTER CALLs a Character into the empty spot being attacked), the attacker chooses a target again ${ref('303.2.a.4.3.2.2')}.</p>
+      <p>When both pass one after the other, the step ends. If the target stops being a legal target (for example, the defender COUNTER CALLs a Character into the empty spot being attacked), the attacker chooses a target again ${ref('303.2.a.4.3.2.2')}. The new target may even be the Character that was just COUNTER CALLed.</p>
       <div class="ln-cards">${cardBox('SD02-004','Hold this in your HAND during your opponent\'s turn: COUNTER CALL it into the empty spot they attack.')}</div>
       <h3>5. Who wins? ${ref('303.2.a.4.3.3')}</h3>
       ${svgResults()}
@@ -617,15 +617,16 @@
       <p>Names below are written as they are printed on the English cards. Where the rulebook uses a different name, it is shown in brackets.</p>
       <div class="ln-kw">
         <div class="pd-term"><span class="k">COUNTER</span><p>This card can be COUNTER CALLed from your HAND in the Counter Step or Counter Phase, including on your opponent's turn ${ref('305.1')}.</p></div>
-        <div class="pd-term"><span class="k">BLOCK</span><p>A COUNTER ACTI, once per turn, while this card is in BATTLE: if an opposing attacker could attack this card, its target changes to this card. A bodyguard ${ref('305.2')}.</p></div>
-        <div class="pd-term"><span class="k">Double Attack</span><p>This Character gets a second chance to attack (rulebook: DOUBLE ATTACK) ${ref('305.3')}.</p></div>
+        <div class="pd-term"><span class="k">BLOCK</span><p>A COUNTER ACTI, once per turn, while this card is in BATTLE: if an opposing attacker could attack this card, its target changes to this card. A bodyguard ${ref('305.2')}. The Counter Step then simply carries on: players keep taking turns until both pass in a row.</p></div>
+        <div class="pd-term"><span class="k">Double Attack</span><p>This Character gets a second chance to attack (rulebook: DOUBLE ATTACK) ${ref('305.3')}. The second attack doesn't have to come straight after the first: another Character in the same group may attack in between. But once attacks move on to the next group (FRONT → WINGs → BACK), an unused second attack is lost.</p></div>
         <div class="pd-term"><span class="k">ASSAULT</span><p>If this Character attacks and Wins the Fight, it also counts as a successful attack on a Weakness, so you score a Rush Point ${ref('305.4')}.</p></div>
         <div class="pd-term"><span class="k">AIR STRIKE</span><p>It may attack an opposing BATTLE spot that has a Character in it as if that spot were a Weakness (rulebook: AIR-ATTACK) ${ref('305.5')}.</p></div>
         <div class="pd-term"><span class="k">UNIQUE</span><p>You can't have another card with the same name on your FIELD. This can't be taken away by other effects ${ref('305.6')}.</p></div>
         <div class="pd-term"><span class="k">QUICK ATTACK <span class="pd-new">NEW 1.04</span></span><p>During your own turn, this Character is not Retreated by BOTH LOSE ${ref('305.7')}.</p></div>
-        <div class="pd-term"><span class="k">ONSLAUGHT <span class="pd-new">NEW 1.04</span></span><p>When it successfully attacks a Weakness, you place 1 more Rush Point into your Timeline: 2 instead of 1 ${ref('305.8')}.</p></div>
+        <div class="pd-term"><span class="k">ONSLAUGHT <span class="pd-new">NEW 1.04</span></span><p>When it successfully attacks a Weakness, you place 1 more Rush Point into your Timeline: 2 instead of 1 ${ref('305.8')}. It only counts for an attack on an <b>empty</b> spot: a fight won with ASSAULT does not get the extra Rush Point.</p></div>
       </div>
-      ${isNew('NEW in CR 1.04', `QUICK ATTACK and ONSLAUGHT were added to the keyword list in CR 1.04. CR 1.03 does not list them, so for these two keywords the card's own reminder text is your guide at Indonesian events ${ref('305.7–305.8')}.`)}
+      ${tip('QUICK ATTACK and ONSLAUGHT are official.','They became official keywords with the release of SD05 and SD06. The rulebook lists them from CR 1.04 ' + ref('305.7–305.8') + '.')}
+      <div class="pd-box ln-ex"><b>Example (Double Attack):</b> your Double Attack Character in one WING attacks. Next, your Character in the other WING attacks. Then the first one may use its second attack. If your BACK attacks first, that second attack is gone.</div>
       <h3>Keywords on real cards</h3>
       <div class="ln-cards">${cardBox('SD02-004','COUNTER, with its reminder text in brackets.')}${cardBox('SD04-004','BLOCK, written out as a COUNTER ACTI.')}${cardBox('SD02-016','Gains ASSAULT for the turn it is CALLed.')}${cardBox('SD01-017','Gains Double Attack while it is alone in BATTLE.')}${cardBox('SP01-052','AIR STRIKE, printed without reminder text.')}${cardBox('SD06-001','UNIQUE and ONSLAUGHT.')}</div>
       ${tip('Reminder text','in brackets after a keyword just explains it. If a card and this page ever seem to disagree, the card text and the official rulebook win.')}
