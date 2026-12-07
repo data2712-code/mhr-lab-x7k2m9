@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.04** · 7 Desember 2026
+**Versi saat ini: v8.05** · 7 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -39,7 +39,7 @@ mhr-lab-x7k2m9/
 ├── faq/ · errata/     ← halaman statis per poin Rules FAQ (EN & -id) & Errata untuk preview WhatsApp — DIBUAT tools/generate_faq_pages.js, jangan diedit tangan (v7.27)
 ├── promo-popup.js     ← pop-up iklan carousel kampanye (v6.89; TIDAK dimuat sejak v7.05, disimpan untuk kampanye berikutnya)
 ├── home-ui.js         ← halaman Beranda (#beranda): perkenalan fitur untuk pengunjung baru, "Welcome back" untuk akun login (v6.63, dirombak v7.16)
-├── learn-ui.js        ← halaman Start Here / How to Play (#learn, #learn/<slug>): pelajaran bertahap tanpa login, progres di localStorage (v8.04)
+├── learn-ui.js        ← halaman Start Here / How to Play (#learn, #learn/<slug>): pelajaran bertahap tanpa login, progres di localStorage, diagram SVG & Walk through one turn (v8.04, v8.05)
 ├── learn/             ← halaman statis per pelajaran untuk Google & preview link — DIBUAT tools/generate_learn_pages.js, jangan diedit tangan (v8.04)
 ├── usage.js           ← statistik pemakaian fitur anonim (guest vs login) + laporan "📊 Usage" di 🗼 Control Tower (v7.25; v7.44)
 ├── binders.js         ← servis Supabase binder kartu 3×3 (v7.06, tanpa DOM)
@@ -614,6 +614,18 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.05 — K1 lanjutan: visual How to Play + pelajaran 6–7 — 7 Desember 2026 *(`learn-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `learn/`, `sitemap.xml`)*
+
+Melengkapi #learn dari v8.04. Interaksi papan sungguhan tetap di Learn to Play Battle Sim (`#sim/learn`, 5 pelajaran di `app/sim-learn.js` repo `mhr-simulator`); halaman ini hanya menaut ke sana dan mengisi yang tidak dibahas di sana (efek & keyword, Counter Step dari sisi penyerang, Counter Phase, End Phase).
+- **Diagram SVG inline** (vanilla, warna lewat kelas `.lnv-*` yang memakai variabel CSS situs, tiap diagram punya `<title>`/`<desc>` + satu kalimat caption): papan FRONT/WING/BACK/BASE (pelajaran 2, menggantikan diagram HTML lama), jarak serang FRONT–FRONT = 1 / WING–WING = 3 / BACK–BACK = 5 (pelajaran 5), urutan 6 fase satu giliran (pelajaran 4, menggantikan deretan pil), alur satu serangan Select Target → Counter Step → Confirmation dengan panah "retarget" dan kotak ungu NEW 1.05 (pelajaran 5), tabel hasil menang/kalah/seri/Weakness + QUICK ATTACK/ONSLAUGHT/ASSAULT (pelajaran 5).
+- **Kartu beranotasi** (pelajaran 1): SD05-003 「Guardian of Earth」Ancient One, selalu gambar cetakan Inggris `images/en/`, 11 pin bernomor di margin + daftar keterangan (nilai dari `cards.js`, nomor pasal 201.5–201.14).
+- **Walk through one turn** (akhir pelajaran 5, disebut dari pelajaran 4): 14 langkah Next/Back dengan narasi dan papan SVG per langkah, tanpa mesin permainan; kartu rilis saja (Hero File Hulk/Iron Man/Thor/Vision, Captain America, Tough Guardian Hulk). Fokus dua momen yang paling membingungkan: Action Phase (fase "sunyi", urutan bebas) dan Counter Step (bertahan dulu, COUNTER CALL ke Weakness → target tidak sah → pilih target lagi, batas COUNTER CALL Battle Phase vs Counter Phase). Tombol ≥44px, tombol panah ← → saat fokus di dalam widget, teks langkah diumumkan lewat `aria-live`. Di halaman statis hanya narasi berupa daftar.
+- **Pelajaran 6 Effects and keywords**: cara membaca efek (tipe, lokasi/kondisi, teks), TRIG/AUTO/ACTI/COUNTER ACTI (201.10), "may" = opsional (304.1.a–b), urutan resolusi (304.1.c–g, 304.2.b), kotak NEW 1.04 reveal efek dari HAND (304.1.g.4, 304.2.d), kotak NEW 1.04/1.05 efek yang tak bisa menaruh kartu (304.2.e, 304.1.m), 8 keyword 305.1–305.8 dengan **nama sesuai kartu Inggris** (Double Attack, AIR STRIKE; nama rulebook DOUBLE ATTACK/AIR-ATTACK ditulis dalam kurung), contoh kartu SD02-004, SD04-004, SD02-016, SD01-017, SP01-052, SD06-001.
+- **Pelajaran 7 Your first deck**: starter deck SD01–SD06 (satu warna masing-masing) → tautan `#set/SD01`…`#set/SD06` dan `#set`; Deck Builder (`#build`), Tournament Decks, Battle Sim, Weekly Rush, Site Guide/FAQ/Official Rules. Tips deck pertama ditandai sebagai saran, bukan aturan. **Starter Deck guide** (K2) dan **Where to buy** (K7) hanya placeholder "coming soon" tanpa tautan. Kotak akhir 🎉 + `MHRBuyUS.render('k1-start-here')` pindah ke pelajaran 7 (komponen tetap mati).
+- Pemain yang sudah menyelesaikan 6 pelajaran v8.04 kini melihat progres 6 dari 8; kartu "Continue learning" di Beranda muncul lagi sampai pelajaran 6–7 selesai.
+- `tools/generate_learn_pages.js`: halaman statis kini 8 pelajaran (`learn/effects-and-keywords.html`, `learn/your-first-deck.html` baru) + sitemap; di Node diagram hanya berupa teks deskripsi + caption (tanpa SVG).
+- `learn-ui.js?v=8.05`, CSS `.ln-fig`, `.lnv-*`, `.ln-anno`, `.ln-walk*`, `.ln-kw`, `.ln-tag` di `index.html`. `sw.js` tidak diubah (tidak ada berkas baru yang di-precache).
 
 ### v8.04 — K1 "Start Here: How to Play Marvel Hero Rush" (halaman belajar bertahap, tanpa login) — 7 Desember 2026 *(`learn-ui.js` baru, `learn/` baru, `tools/generate_learn_pages.js` baru, `home-ui.js`, `index.html`, `sw.js`, `sitemap.xml`)*
 

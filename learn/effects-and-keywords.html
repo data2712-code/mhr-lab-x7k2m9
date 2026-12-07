@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6. Effects and keywords — Learn Marvel Hero Rush — MHR Deck Lab</title>
+<meta name="description" content="How to read Marvel Hero Rush card effects: TRIG, AUTO, ACTI and COUNTER ACTI, optional and mandatory effects, and the keywords COUNTER, BLOCK, Double Attack, ASSAULT, AIR STRIKE, UNIQUE, QUICK ATTACK and ONSLAUGHT.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MHR Deck Lab">
+<meta property="og:title" content="Lesson 6: Effects and keywords">
+<meta property="og:description" content="How to read Marvel Hero Rush card effects: TRIG, AUTO, ACTI and COUNTER ACTI, optional and mandatory effects, and the keywords COUNTER, BLOCK, Double Attack, ASSAULT, AIR STRIKE, UNIQUE, QUICK ATTACK and ONSLAUGHT.">
+<meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
+<meta property="og:url" content="https://mhrdecklab.com/learn/effects-and-keywords.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 6: Effects and keywords">
+<meta name="twitter:description" content="How to read Marvel Hero Rush card effects: TRIG, AUTO, ACTI and COUNTER ACTI, optional and mandatory effects, and the keywords COUNTER, BLOCK, Double Attack, ASSAULT, AIR STRIKE, UNIQUE, QUICK ATTACK and ONSLAUGHT.">
+<meta name="twitter:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
+<link rel="canonical" href="https://mhrdecklab.com/learn/effects-and-keywords.html">
+<link rel="icon" href="https://mhrdecklab.com/icons/favicon-32.png">
+<meta http-equiv="refresh" content="0; url=https://mhrdecklab.com/#learn/effects-and-keywords">
+<style>
+  :root{--ink:#0E1216;--panel:#171D24;--panel2:#1F2731;--line:#2C3644;--paper:#EDE7DA;--muted:#8B96A5;--accent:#F2B01E}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6}
+  header{border-bottom:2px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header img{height:36px;display:block;max-width:55vw}
+  .open{background:var(--accent);color:#1A1206;text-decoration:none;font-weight:800;font-size:13px;border-radius:999px;padding:9px 16px;white-space:nowrap}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+  .kick{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:clamp(22px,4.6vw,30px);line-height:1.25;margin:8px 0 16px}
+  h2,h3{margin:18px 0 6px} p,ul,ol{margin:0 0 10px} ul,ol{padding-left:20px} li{margin:3px 0}
+  a{color:var(--accent)}
+  .pd-ref{font-family:Consolas,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+  .pd-box,.pd-term,.ln-new{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+  .ln-board,.ln-dist{display:none}
+  .ln-fig{margin:8px 0}.ln-fig p{margin:0}.ln-fig figcaption{color:var(--muted);font-size:13px}
+  table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 8px}
+  dt{font-weight:700}dd{margin:0 0 8px;color:#C9CFD8}
+  .note{color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<header><a href="https://mhrdecklab.com/"><img src="https://mhrdecklab.com/icons/logo-header.png" alt="MHR Deck Lab"></a><a class="open" href="https://mhrdecklab.com/#learn/effects-and-keywords">Open in MHR Deck Lab →</a></header>
+<main>
+  <div class="kick">Start Here · Lesson 6 of 7</div>
+  <h1>Effects and keywords</h1>
+  <p><b>Goal:</b> Read any effect on a card and know when it happens.</p>
+  <div>
+      <p>Most cards do something extra. That extra is an <b>effect</b>, printed below the name <span class="pd-ref">201.10.a</span>. Every effect answers three questions: <b>what kind</b> is it, <b>where</b> must the card be, and <b>what</b> happens.</p>
+      <h3>How an effect is written <span class="pd-ref">201.10</span></h3>
+      <div class="pd-box ln-ex"><b>Read it left to right:</b> a coloured <b>type</b> tag, then a black box with the <b>location</b> (and sometimes a condition after a slash), then the <b>effect text</b>. For example <code>TRIG【FIELD/ONCE PER TURN】</code> means: a Trigger effect that works while the card is on your FIELD, at most once per turn.</div>
+      <div class="ln-cards"></div>
+      <h3>The four effect types</h3>
+      <div class="pd-grid2 ln-etypes">
+        <div class="pd-term"><span class="k ln-tag ln-trig">TRIG</span><p><b>Trigger effect</b>, red tag. Happens <b>when</b> something specific occurs ("When this card enters the field…") while the card is in the named location <span class="pd-ref">201.10.d</span>.</p></div>
+        <div class="pd-term"><span class="k ln-tag ln-auto">AUTO</span><p><b>Auto effect</b>, green tag. Always on while the card is in the named location. You don't use it; it just applies <span class="pd-ref">201.10.e</span>.</p></div>
+        <div class="pd-term"><span class="k ln-tag ln-acti">ACTI</span><p><b>Activated effect</b>, blue tag. You choose to use it during <b>your own Action Phase</b> <span class="pd-ref">201.10.f.2</span>.</p></div>
+        <div class="pd-term"><span class="k ln-tag ln-acti">COUNTER ACTI</span><p>An ACTI you may also use in <b>either player's Counter Phase</b> and in the <b>Counter Step</b> of an attack <span class="pd-ref">201.10.f.3</span>.</p></div>
+      </div>
+      <p>A word in a black box with no type tag, such as <b>UNIQUE</b> or <b>BLOCK</b>, is an <b>Ability</b>: a keyword that stands for a whole effect <span class="pd-ref">201.10.g</span>. The keyword list is further down.</p>
+      <h3>"May" means you choose <span class="pd-ref">304.1.a–b</span></h3>
+      <p>If a Trigger effect's text says <b>may</b>, you decide whether to use it. If it doesn't, it is <b>mandatory</b>: it happens even if you would rather it didn't.</p>
+      <h3>How effects resolve <span class="pd-ref">304.1.c–g</span></h3>
+      <ul>
+        <li>An effect resolves <b>immediately</b> once it triggers or is activated, and you do <b>as much of it as you can</b>.</li>
+        <li>Several effects at once? They resolve <b>one at a time</b>. If they are all yours, you pick the order.</li>
+        <li>If both players have effects at the same moment, the <b>Turn Player</b> orders theirs first, then the opponent.</li>
+        <li>You may only activate an ACTI if its text has something that can actually happen <span class="pd-ref">304.2.b</span>.</li>
+      </ul>
+      <div class="ln-new"><span class="ln-new-tag">NEW in CR 1.04</span><div>An effect used from your HAND must be shown: reveal the card when a TRIG effect in your HAND resolves, or when you activate an ACTI effect from your HAND <span class="pd-ref">304.1.g.4 · 304.2.d</span>. You don't need to announce a HAND trigger beforehand <span class="pd-ref">304.1.g.2</span>.<small>CR 1.05 is released in China; CR 1.03 is still the reference for Indonesian events.</small></div></div>
+      <div class="ln-new"><span class="ln-new-tag">NEW in CR 1.04 / 1.05</span><div>If an effect's text puts a card onto the FIELD but in the end it can't place that card (for example, there is no free spot), you can't use it at all: an ACTI can't be activated <span class="pd-ref">304.2.e</span> (1.04), and a TRIG can't be resolved <span class="pd-ref">304.1.m</span> (1.05).<small>CR 1.05 is released in China; CR 1.03 is still the reference for Indonesian events.</small></div></div>
+      <h3>Keywords <span class="pd-ref">305</span></h3>
+      <p>Names below are written as they are printed on the English cards. Where the rulebook uses a different name, it is shown in brackets.</p>
+      <div class="ln-kw">
+        <div class="pd-term"><span class="k">COUNTER</span><p>This card can be COUNTER CALLed from your HAND in the Counter Step or Counter Phase, including on your opponent's turn <span class="pd-ref">305.1</span>.</p></div>
+        <div class="pd-term"><span class="k">BLOCK</span><p>A COUNTER ACTI, once per turn, while this card is in BATTLE: if an opposing attacker could attack this card, its target changes to this card. A bodyguard <span class="pd-ref">305.2</span>.</p></div>
+        <div class="pd-term"><span class="k">Double Attack</span><p>This Character gets a second chance to attack (rulebook: DOUBLE ATTACK) <span class="pd-ref">305.3</span>.</p></div>
+        <div class="pd-term"><span class="k">ASSAULT</span><p>If this Character attacks and Wins the Fight, it also counts as a successful attack on a Weakness, so you score a Rush Point <span class="pd-ref">305.4</span>.</p></div>
+        <div class="pd-term"><span class="k">AIR STRIKE</span><p>It may attack an opposing BATTLE spot that has a Character in it as if that spot were a Weakness (rulebook: AIR-ATTACK) <span class="pd-ref">305.5</span>.</p></div>
+        <div class="pd-term"><span class="k">UNIQUE</span><p>You can't have another card with the same name on your FIELD. This can't be taken away by other effects <span class="pd-ref">305.6</span>.</p></div>
+        <div class="pd-term"><span class="k">QUICK ATTACK <span class="pd-new">NEW 1.04</span></span><p>During your own turn, this Character is not Retreated by BOTH LOSE <span class="pd-ref">305.7</span>.</p></div>
+        <div class="pd-term"><span class="k">ONSLAUGHT <span class="pd-new">NEW 1.04</span></span><p>When it successfully attacks a Weakness, you place 1 more Rush Point into your Timeline: 2 instead of 1 <span class="pd-ref">305.8</span>.</p></div>
+      </div>
+      <div class="ln-new"><span class="ln-new-tag">NEW in CR 1.04</span><div>QUICK ATTACK and ONSLAUGHT were added to the keyword list in CR 1.04. CR 1.03 does not list them, so for these two keywords the card's own reminder text is your guide at Indonesian events <span class="pd-ref">305.7–305.8</span>.<small>CR 1.05 is released in China; CR 1.03 is still the reference for Indonesian events.</small></div></div>
+      <h3>Keywords on real cards</h3>
+      <div class="ln-cards"></div>
+      <div class="pd-box ln-tip"><b>Reminder text</b> in brackets after a keyword just explains it. If a card and this page ever seem to disagree, the card text and the official rulebook win.</div>
+      <div class="pd-box warn ln-oops"><b>Common mistake:</b> thinking a TRIG effect without "may" is optional. If the text does not say "may", it must happen.</div></div>
+  <h2>Key terms</h2>
+  <dl><dt>Effect</dt><dd>Anything extra a card does, printed below its name.</dd><dt>TRIG (Trigger)</dt><dd>Red tag. Happens when its condition is met.</dd><dt>AUTO</dt><dd>Green tag. Always on while the card is in the named location.</dd><dt>ACTI (Activated)</dt><dd>Blue tag. You choose to use it in your Action Phase.</dd><dt>COUNTER ACTI</dt><dd>An ACTI you may also use in the Counter Step and either Counter Phase.</dd><dt>Ability</dt><dd>A keyword such as UNIQUE that stands for a whole effect.</dd><dt>Mandatory effect</dt><dd>A TRIG effect without &quot;may&quot;: it must happen.</dd><dt>Resolve</dt><dd>To carry out what an effect says.</dd></dl>
+  <p class="note">Written by MHR Deck Lab in plain words. If anything here differs from the Marvel Hero Rush Comprehensive Rules or an official ruling, the official text wins.</p>
+</main>
+<script>location.replace("https://mhrdecklab.com/#learn/effects-and-keywords");</script>
+</body>
+</html>

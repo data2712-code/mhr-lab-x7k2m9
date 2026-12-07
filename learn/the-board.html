@@ -33,6 +33,7 @@
   .pd-ref{font-family:Consolas,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px}
   .pd-box,.pd-term,.ln-new{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
   .ln-board,.ln-dist{display:none}
+  .ln-fig{margin:8px 0}.ln-fig p{margin:0}.ln-fig figcaption{color:var(--muted);font-size:13px}
   table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 8px}
   dt{font-weight:700}dd{margin:0 0 8px;color:#C9CFD8}
   .note{color:var(--muted);font-size:12px;margin-top:22px}
@@ -45,12 +46,8 @@
   <h1>The board: FIELD, BATTLE, BASE and the other areas</h1>
   <p><b>Goal:</b> Know every area of the table and what happens there.</p>
   <div>
-      <div class="ln-board" aria-label="Diagram of the playing field">
-      <div class="ln-side op"><b class="ln-who">Opponent</b><div class="ln-base"><span>BASE · up to 6 cards</span><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="ln-row"><span class="ln-sl ">BACK</span></div><div class="ln-row"><span class="ln-sl ">WING</span><span class="ln-sl ">WING</span></div><div class="ln-row"><span class="ln-sl fr">FRONT</span></div></div>
-      <div class="ln-mid">⇅ the two FRONTs face each other</div>
-      <div class="ln-side me"><b class="ln-who">You</b><div class="ln-row"><span class="ln-sl fr">FRONT</span></div><div class="ln-row"><span class="ln-sl ">WING</span><span class="ln-sl ">WING</span></div><div class="ln-row"><span class="ln-sl ">BACK</span></div><div class="ln-base"><span>BASE · up to 6 cards</span><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
-      <div class="ln-off"><span>Deck</span><span>Rush Point Deck</span><span>Timeline</span><span>RETREAT</span><span>VOID</span><span>HAND</span></div>
-    </div>
+      <figure class="ln-fig"><p>Opponent at the top, you at the bottom. Each side has a BASE row of 6 card spaces, then a BATTLE line: BACK, two WINGs and FRONT. The two FRONTs face each other in the middle.</p><figcaption>Your BATTLE line (FRONT, two WINGs, BACK) sits in front of your BASE, and your FRONT faces the opposing FRONT.</figcaption></figure>
+      <div class="ln-off" aria-label="Areas outside the FIELD"><span>Deck</span><span>Rush Point Deck</span><span>Timeline</span><span>RETREAT</span><span>VOID</span><span>HAND</span></div>
       <h3>The FIELD <span class="pd-ref">102.2</span></h3>
       <p>Your side of the table in play is the <b>FIELD</b>. It has two parts:</p>
       <ul>

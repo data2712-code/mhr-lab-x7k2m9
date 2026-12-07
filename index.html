@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.04">
+<meta name="version" content="8.05">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -1470,6 +1470,82 @@
   .ln-pn{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
   .ln-pn .nw-btn{max-width:100%;white-space:normal;line-height:1.35}
   .ln-src{color:var(--muted);font-size:11.5px;line-height:1.6;margin:0}
+  /* v8.05 — diagram SVG, kartu beranotasi, Walk through one turn, pelajaran 6–7 (learn-ui.js) */
+  .ln-fig{margin:8px auto 14px;max-width:420px;display:flex;flex-direction:column;gap:6px}
+  .ln-fig svg{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+  .ln-fig figcaption{font-size:12.5px;line-height:1.5;color:var(--muted);text-align:center}
+  .ln-fig text{font-family:var(--body);font-size:11px}
+  .lnv-t{fill:var(--paper);font-size:12px !important}
+  .lnv-n{fill:var(--paper);font-weight:700}
+  .lnv-l{font-size:13px !important}
+  .lnv-sm{font-size:8.5px !important}
+  .lnv-p{fill:var(--accent);font-family:var(--mono) !important;font-size:10.5px !important;font-weight:700}
+  .lnv-k{fill:var(--muted);font-family:var(--mono) !important;font-size:9px !important;letter-spacing:.06em}
+  .lnv-gold{fill:var(--accent);font-weight:800}
+  .lnv-m{fill:#C9CFD8;font-size:10.5px !important}
+  .lnv-w{fill:var(--merah);font-size:10px !important;font-weight:700;letter-spacing:.04em}
+  .lnv-d{fill:var(--muted);font-family:var(--mono) !important;font-weight:700}
+  .lnv-side{stroke-width:1}
+  .lnv-op{fill:rgba(228,68,46,.06);stroke:rgba(228,68,46,.3)}
+  .lnv-me{fill:rgba(242,176,30,.06);stroke:rgba(242,176,30,.25)}
+  .lnv-sl{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+  .lnv-sl.lnv-fr{stroke:var(--accent)}
+  .lnv-sl.lnv-full{fill:#2A3442}
+  .lnv-sl.lnv-nw{stroke-dasharray:5 3}
+  .lnv-sl.lnv-hl,.lnv-bs.lnv-hl{stroke:var(--accent);stroke-width:3;fill:rgba(242,176,30,.14)}
+  .lnv-opb{fill:rgba(228,68,46,.10)}.lnv-meb{fill:rgba(242,176,30,.10)}
+  .lnv-bs{fill:none;stroke:var(--line);stroke-dasharray:4 3}
+  .lnv-bs.lnv-fd{fill:#3A4556;stroke:#56637A;stroke-dasharray:none}
+  .lnv-bs.lnv-full{fill:#2A3442;stroke:var(--line);stroke-dasharray:none}
+  .lnv-ar,.lnv-br{fill:none;stroke:var(--muted);stroke-width:1.6}
+  .lnv-dash{stroke-dasharray:5 4;stroke:#9B6BFF}
+  .lnv-atk{stroke:var(--merah);stroke-width:3}
+  .lnv-ah{fill:var(--muted)}
+  .lnv-dc{fill:var(--panel2);stroke:var(--accent);stroke-width:1.5}
+  .lnv-dcA{fill:var(--accent)}
+  .lnv-dn{fill:var(--accent);font-family:var(--mono) !important;font-weight:800;font-size:12px !important}
+  .lnv-dnA{fill:#1A1206;font-family:var(--mono) !important;font-weight:800;font-size:12px !important}
+  .lnv-new{fill:rgba(139,92,246,.12);stroke:#8B5CF6;stroke-width:1.5}
+  .lnv-newk{fill:#B9A6F5;font-family:var(--mono) !important;font-size:9.5px !important;font-weight:800}
+  .lnv-new2{fill:#B9A6F5;font-size:9.5px !important}
+  .lnv-g{fill:#33A45C}.lnv-r{fill:var(--merah)}.lnv-o{fill:var(--orange)}.lnv-y{fill:var(--accent)}
+  .ln-anno{margin:8px 0 14px;display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .ln-anno svg{flex:0 0 50%;max-width:340px;height:auto;display:block}
+  .ln-anno figcaption{flex:1;min-width:0;font-size:12.5px;line-height:1.5;color:#C9CFD8}
+  .ln-anno ol{margin:0 0 8px;padding-left:22px}.ln-anno li{margin:3px 0}
+  .ln-anno li b{color:var(--paper)}.ln-anno li span{color:var(--accent)}
+  .ln-anno em{color:var(--muted);font-size:11.5px}
+  .lnv-pin{fill:#0E1216;stroke:var(--accent);stroke-width:3}
+  .lnv-pn{fill:var(--accent);font-family:var(--mono);font-weight:800;font-size:17px}
+  .lnv-pl{stroke:var(--accent);stroke-width:2.5}
+  .lnv-pd{fill:var(--accent)}
+  .ln-walk{margin:18px 0 6px;border:1.5px solid var(--accent);border-radius:14px;padding:14px;background:rgba(242,176,30,.05)}
+  .ln-walk h3{margin-top:0 !important}
+  .ln-walk-i{font-size:13.5px}
+  .ln-walk-s{list-style:none;margin:0 !important;padding:0 !important}
+  .ln-walk-s li{margin:0}
+  .ln-walk-h{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+  .ln-walk-h b{font-size:15px;color:var(--paper)}
+  .ln-walk-tk{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#1A1206;background:var(--accent);border-radius:5px;padding:1px 6px;vertical-align:2px}
+  .ln-walk .ln-fig{margin:4px auto 8px}
+  .ln-walk-n{margin:0 0 8px !important}
+  .ln-walk-c{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:4px 0 10px}
+  .ln-sr{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+  .ln-walk-c .nw-btn{min-height:44px;min-width:96px;justify-content:center}
+  .ln-walk-c .nw-btn:disabled{opacity:.4;cursor:default}
+  .ln-walk-x{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+  .ln-tag{display:inline-block;color:#fff !important;border-radius:5px;padding:1px 7px;width:max-content}
+  .ln-trig{background:var(--merah)}.ln-auto{background:#33A45C}.ln-acti{background:var(--biru)}
+  .ln-kw{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:8px 0 12px}
+  .ln-kw .pd-term{margin:0}
+  .ln-body code{font-family:var(--mono);font-size:12px;background:var(--panel2);border-radius:5px;padding:1px 5px}
+  .ln-sets{list-style:none;padding-left:0 !important}
+  .ln-soon{border-style:dashed !important}
+  @media (max-width:520px){
+    .ln-anno{flex-direction:column;align-items:center}
+    .ln-anno svg{flex:none;width:100%;max-width:340px}
+    .ln-walk{padding:12px 10px}
+  }
   @media (max-width:520px){
     .ln-card img{width:86px}
     .ln-sl{min-width:64px;font-size:11.5px;padding:8px 4px}
@@ -3920,7 +3996,7 @@
 <script src="buy-us.js?v=8.03"></script>
 <script src="set-ui.js?v=8.03"></script>
 <!-- v8.04 — K1 "Start Here: How to Play" (#learn, #learn/<slug>), tanpa login, progres di localStorage -->
-<script src="learn-ui.js?v=8.04"></script>
+<script src="learn-ui.js?v=8.05"></script>
 <!-- v6.65 — halaman Tournament Decks (Fase 4): servis data Supabase public.tournaments -->
 <script src="tournaments.js?v=7.02"></script>
 <script src="events.js?v=8.02"></script>
@@ -3967,7 +4043,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.04</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.05</div>
 </footer>
 
 <div class="dview" id="simView" hidden>

@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.04) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.05) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -13,7 +13,11 @@
    contoh diambil LANGSUNG dari cards.js (nm_en / e_en resmi), tidak diterjemahkan sendiri.
    Halaman ini TIDAK menggantikan Site Guide (#panduan, GUIDE), Learn to Play Battle Sim
    (#sim/learn) maupun tab Rules Battle Sim; ia pintu masuk yang menaut ke keduanya.
-   Pelajaran 6–7 baru kerangka (soon:true) — diisi di tugas berikutnya.
+   v8.05: pelajaran 6–7 terisi; diagram SVG inline (papan, jarak, fase, alur serangan, hasil),
+   kartu beranotasi (SD05-003) di pelajaran 1, dan "Walk through one turn" (langkah Next/Back,
+   tanpa mesin permainan) di akhir pelajaran 5. Interaksi papan sungguhan tetap di Battle Sim
+   (#sim/learn, app/sim-learn.js di repo mhr-simulator); halaman ini hanya menaut ke sana.
+   Flag soon:true masih didukung untuk pelajaran baru yang belum ditulis.
    Halaman statis learn/<slug>.html (untuk Google & preview link) dibuat oleh
    tools/generate_learn_pages.js dari data LESSONS di berkas ini — WAJIB dijalankan ulang
    setiap isi/judul pelajaran berubah.
@@ -46,30 +50,269 @@
     </figure>`;
   }
 
-  /* ---------- papan (diagram HTML) ---------- */
-  const slot = (t, cls) => `<span class="ln-sl ${cls||''}">${t}</span>`;
-  function boardHTML(){
-    const side = (who, flip) => {
-      const rows = [ `<div class="ln-row">${slot('BACK')}</div>`, `<div class="ln-row">${slot('WING')}${slot('WING')}</div>`, `<div class="ln-row">${slot('FRONT','fr')}</div>` ];
-      const base = `<div class="ln-base"><span>BASE · up to 6 cards</span><div>${'<i></i>'.repeat(6)}</div></div>`;
-      /* BASE selalu di belakang BATTLE pemiliknya: lawan di atas, Anda di bawah */
-      return `<div class="ln-side ${who}"><b class="ln-who">${who==='op'?'Opponent':'You'}</b>${flip ? base + rows.join('') : rows.slice().reverse().join('') + base}</div>`;
-    };
-    return `<div class="ln-board" aria-label="Diagram of the playing field">
-      ${side('op', true)}
-      <div class="ln-mid">⇅ the two FRONTs face each other</div>
-      ${side('me', false)}
-      <div class="ln-off"><span>Deck</span><span>Rush Point Deck</span><span>Timeline</span><span>RETREAT</span><span>VOID</span><span>HAND</span></div>
-    </div>`;
-  }
-  function distHTML(){
-    return `<div class="pd-line ln-dist"><span>Your BACK</span><i>1</i><span>Your WING</span><i>1</i><span>Your FRONT</span><i>1</i>
-      <span class="op">Opp. FRONT</span><i>1</i><span class="op">Opp. WING</span><i>1</i><span class="op">Opp. BACK</span></div>`;
-  }
   const flow = (arr, on) => `<div class="ln-flow">${arr.map((x,i)=>`<span${on===i?' class="on"':''}><b>${i+1}</b>${x}</span>`).join('')}</div>`;
-  const PHASES = ['Start of Turn','Draw Phase','Action Phase','Battle Phase','Counter Phase','End Phase'];
   const tip = (t, h) => `<div class="pd-box ln-tip"><b>${t}</b> ${h}</div>`;
   const oops = h => `<div class="pd-box warn ln-oops"><b>Common mistake:</b> ${h}</div>`;
+
+  /* ======================= v8.05 — DIAGRAM SVG =======================
+     SVG inline tanpa pustaka. Warna lewat kelas .lnv-* di index.html (memakai variabel CSS
+     situs; atribut presentasi SVG tidak bisa memakai var()). Tiap diagram: <title> + <desc>
+     (teks alternatif) dan satu kalimat <figcaption>. Id unik per render (FIG). Di Node
+     (generator halaman statis learn/*.html) SVG tidak dibuat: hanya teks <desc> + figcaption. */
+  let FIG = 0;
+  function fig(vb, title, desc, inner, cap, cls){
+    if(typeof document === 'undefined') return `<figure class="ln-fig"><p>${E(desc)}</p>${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+    const k = 'lnv' + (++FIG);
+    return `<figure class="ln-fig${cls?' '+cls:''}"><svg viewBox="${vb}" role="img" aria-labelledby="${k}t ${k}d" focusable="false"><title id="${k}t">${E(title)}</title><desc id="${k}d">${E(desc)}</desc>
+      <defs><marker id="${k}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="lnv-ah"/></marker></defs>
+      ${inner(`url(#${k}a)`)}</svg>${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+  }
+  /* teks; lines = string atau array baris (tspan) */
+  function T(x, y, lines, cls, anchor, lh){
+    const a = Array.isArray(lines) ? lines : [lines];
+    return `<text x="${x}" y="${y}" class="${cls||'lnv-t'}" text-anchor="${anchor||'middle'}">${a.map((l,i)=>`<tspan x="${x}" dy="${i?(lh||14):0}">${E(l)}</tspan>`).join('')}</text>`;
+  }
+  const R = (x,y,w,h,cls,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx==null?7:rx}" class="${cls}"/>`;
+
+  /* --- papan: posisi tiap area (lawan di atas, Anda di bawah) --- */
+  const SLOT_W = 96, SLOT_H = 42;
+  const SLOTPOS = {
+    op:{ BACK:[122,60], W1:[14,106], W2:[230,106], FRONT:[122,152], BASE:26 },
+    me:{ FRONT:[122,210], W1:[14,256], W2:[230,256], BACK:[122,302], BASE:352 }
+  };
+  const SLOTNAME = { FRONT:'FRONT', BACK:'BACK', W1:'WING', W2:'WING' };
+  const center = key => { const [s,a] = key.split('.'), P = SLOTPOS[s][a]; return [P[0]+SLOT_W/2, P[1]+SLOT_H/2]; };
+  /* st = { me:{FRONT:{n,p,nw}, W1, W2, BACK, base:['fd'|{n}], rp, hand}, op:{…}, hl:['me.FRONT'…], arrow:['me.FRONT','op.FRONT'] } */
+  function boardSVG(st, title, desc, cap){
+    st = st || {}; const hl = st.hl || [];
+    const side = s => {
+      const d = st[s] || {}, out = [];
+      out.push(R(6, s==='op'?4:204, 328, 194, 'lnv-side lnv-'+s, 12));
+      ['FRONT','W1','W2','BACK'].forEach(a=>{
+        const [x,y] = SLOTPOS[s][a], c = d[a], on = hl.includes(s+'.'+a);
+        out.push(R(x,y,SLOT_W,SLOT_H,'lnv-sl'+(a==='FRONT'?' lnv-fr':'')+(c?' lnv-full':'')+(on?' lnv-hl':'')+(c&&c.nw?' lnv-nw':'')));
+        out.push(T(x+SLOT_W/2, y+11, SLOTNAME[a], 'lnv-k'));
+        if(c){ out.push(T(x+SLOT_W/2, y+25, c.n, 'lnv-n')); out.push(T(x+SLOT_W/2, y+37, String(c.p), 'lnv-p')); }
+        else if(st.wk) out.push(T(x+SLOT_W/2, y+29, 'Weakness', 'lnv-w'));
+      });
+      const by = SLOTPOS[s].BASE, base = d.base || [], onB = hl.includes(s+'.BASE');
+      for(let i=0;i<6;i++){
+        const x = 17 + i*52, b = base[i];
+        out.push(R(x, by, 46, 26, 'lnv-bs'+(b==='fd'?' lnv-fd':b?' lnv-full':'')+(onB&&b?' lnv-hl':''), 5));
+        if(b && b!=='fd') out.push(T(x+23, by+17, b.n, 'lnv-n lnv-sm'));
+      }
+      const ly = s==='op' ? 18 : 393, who = s==='op' ? 'OPPONENT' : 'YOU';
+      out.push(T(14, ly, `${who} · BASE`, 'lnv-k', 'start'));
+      if(d.rp!=null || d.hand!=null) out.push(T(326, ly, `${d.rp!=null?'Rush Points '+d.rp:''}${d.hand!=null?'  ·  HAND '+d.hand:''}`, 'lnv-k'+(hl.includes(s+'.rp')?' lnv-gold':''), 'end'));
+      return out.join('');
+    };
+    const inner = m => {
+      let s = side('op') + side('me');
+      if(st.arrow){ const [a,b] = st.arrow.map(center); s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="lnv-atk" marker-end="${m}"/>`; }
+      return s;
+    };
+    return fig('0 0 340 402', title || 'The playing field', desc || 'Each player has a BATTLE line of four spots (FRONT, two WINGs, BACK) with a BASE of six cards behind it. The two FRONTs face each other in the middle.', inner, cap);
+  }
+  const svgBoard = () => boardSVG({ wk:false },
+    'The playing field', 'Opponent at the top, you at the bottom. Each side has a BASE row of 6 card spaces, then a BATTLE line: BACK, two WINGs and FRONT. The two FRONTs face each other in the middle.',
+    'Your BATTLE line (FRONT, two WINGs, BACK) sits in front of your BASE, and your FRONT faces the opposing FRONT.');
+
+  function svgRange(){
+    const rows = ['Opp. BACK','Opp. WING','Opp. FRONT','Your FRONT','Your WING','Your BACK'];
+    const y = i => 8 + i*44, cy = i => y(i)+17;
+    const inner = m => {
+      let s = '';
+      rows.forEach((r,i)=>{ s += R(120, y(i), 120, 34, 'lnv-sl '+(i<3?'lnv-opb':'lnv-meb')+(/FRONT/.test(r)?' lnv-fr':'')); s += T(180, y(i)+22, r, 'lnv-n'); });
+      for(let i=0;i<5;i++) s += T(256, cy(i)+26, '1', 'lnv-d', 'start');
+      /* kurung jarak: FRONT–FRONT 1, WING–WING 3, BACK–BACK 5 */
+      [[2,3,104,'1',144],[1,4,80,'3',102],[0,5,56,'5',60]].forEach(([a,b,x,t,ly])=>{
+        s += `<path d="M118 ${cy(a)} H${x} V${cy(b)} H118" class="lnv-br" marker-end="${m}" marker-start="${m}"/>`;
+        s += `<circle cx="${x}" cy="${ly}" r="11" class="lnv-dc"/>` + T(x, ly+4, t, 'lnv-dn');
+      });
+      s += T(4, 140, ['FRONT to','FRONT'], 'lnv-k', 'start', 12) + T(4, 98, ['WING to','WING'], 'lnv-k', 'start', 12) + T(4, 56, ['BACK to','BACK'], 'lnv-k', 'start', 12);
+      return s;
+    };
+    return fig('0 0 300 272', 'Attack range: counting distance', 'Six spots in a column, from the opponent\'s BACK at the top to your BACK at the bottom. Each step between neighbouring spots counts as 1. FRONT to the opposing FRONT is 1, WING to the opposing WING is 3, BACK to the opposing BACK is 5.', inner,
+      'Each step is 1, so a Character can attack any target whose distance is no more than its R.');
+  }
+
+  function svgTurn(){
+    const P = [
+      ['Start of Turn','"At the start of the turn" effects happen'],
+      ['Draw Phase','Draw 2 cards'],
+      ['Action Phase','Base Deployment, up to 3 CALLs, moves, ACTI'],
+      ['Battle Phase','Attack in order: FRONT, WINGs, BACK'],
+      ['Counter Phase','Opponent first, then you: COUNTER CALL or pass'],
+      ['End Phase','"This turn" effects end; discard down to 9']
+    ];
+    const inner = m => {
+      let s = '';
+      P.forEach(([h,t],i)=>{
+        const y = 6 + i*54, act = i===2 || i===3;
+        s += R(10, y, 320, 44, 'lnv-sl'+(act?' lnv-hl':''), 9);
+        s += `<circle cx="32" cy="${y+22}" r="13" class="${act?'lnv-dcA':'lnv-dc'}"/>` + T(32, y+27, String(i+1), act?'lnv-dnA':'lnv-dn');
+        s += T(54, y+19, h, 'lnv-n lnv-l', 'start') + T(54, y+35, t, 'lnv-m', 'start');
+      });
+      s += `<line x1="170" y1="330" x2="170" y2="352" class="lnv-ar" marker-end="${m}"/>` + T(170, 370, 'Then your opponent\'s turn starts at phase 1', 'lnv-m');
+      return s;
+    };
+    return fig('0 0 340 380', 'The six phases of a turn', 'A column of six boxes in order: Start of Turn, Draw Phase, Action Phase, Battle Phase, Counter Phase, End Phase, with what happens in each. The Action and Battle Phases are highlighted as the phases where you make most of your choices. After the End Phase the opponent\'s turn begins.', inner,
+      'Every turn runs through the same six phases; you make most of your choices in the two highlighted ones.');
+  }
+
+  function svgAttack(){
+    const inner = m => {
+      let s = '';
+      s += R(34, 8, 220, 52, 'lnv-sl', 9) + T(144, 29, '1 · Select Target Step', 'lnv-n lnv-l') + T(144, 47, 'a Character or Weakness within R', 'lnv-m');
+      s += `<line x1="144" y1="60" x2="144" y2="84" class="lnv-ar" marker-end="${m}"/>`;
+      s += R(34, 86, 220, 78, 'lnv-sl lnv-hl', 9) + T(144, 107, '2 · Counter Step', 'lnv-n lnv-l') + T(144, 125, ['Defender acts first, then you, in turn:','COUNTER CALL, COUNTER ACTI or pass.','Ends when both pass in a row.'], 'lnv-m', null, 13);
+      s += `<line x1="144" y1="164" x2="144" y2="188" class="lnv-ar" marker-end="${m}"/>`;
+      s += R(34, 190, 220, 52, 'lnv-sl', 9) + T(144, 211, '3 · Confirmation Step', 'lnv-n lnv-l') + T(144, 229, 'compare Attack Power, or score', 'lnv-m');
+      /* kembali memilih target */
+      s += `<path d="M254 125 H296 V34 H258" class="lnv-ar" marker-end="${m}"/>`;
+      s += `<text x="312" y="84" class="lnv-m" text-anchor="middle" transform="rotate(90 312 84)">target no longer legal: retarget</text>`;
+      /* NEW 1.05: pertempuran berakhir */
+      s += `<path d="M34 34 H16 V278 H30" class="lnv-ar lnv-dash"/><path d="M34 125 H16" class="lnv-ar lnv-dash"/><line x1="16" y1="278" x2="32" y2="278" class="lnv-ar lnv-dash" marker-end="${m}"/>`;
+      s += R(34, 256, 292, 46, 'lnv-new', 9) + T(46, 274, 'NEW in CR 1.05', 'lnv-newk', 'start') + T(46, 292, 'Attacker left BATTLE or is no longer a Character: battle ends', 'lnv-m', 'start');
+      return s;
+    };
+    return fig('0 0 340 310', 'The flow of one attack', 'Three boxes from top to bottom: Select Target Step, Counter Step, Confirmation Step. An arrow loops from the Counter Step back to Select Target, labelled: target no longer legal, retarget. A dashed line from the first two steps leads to a purple box marked NEW in CR 1.05: if the attacker has left BATTLE or is no longer a Character, the battle ends.', inner,
+      'Every attack goes through these three steps, and the Counter Step can send it back to choosing a target.');
+  }
+
+  function svgResults(){
+    const rows = [
+      ['lnv-g','Higher Attack Power','attacker wins',['The defending Character is','Retreated. Yours stays.'],null],
+      ['lnv-r','Lower Attack Power','attacker loses',['Your attacking Character','is Retreated.'],null],
+      ['lnv-o','Equal Attack Power','BOTH LOSE',['Both Characters are Retreated.'],['QUICK ATTACK: not Retreated by BOTH LOSE','in your own turn (NEW 1.04).']],
+      ['lnv-y','Target is a Weakness','empty spot',['Place 1 Rush Point into','your Timeline.'],['ONSLAUGHT: 1 more Rush Point (NEW 1.04).','ASSAULT: a won fight also counts as a Weakness hit.']]
+    ];
+    const inner = () => {
+      let s = '', y = 6;
+      rows.forEach(([c,h,sub,res,note])=>{
+        const hgt = 56 + (note ? note.length*13 + 6 : 0);
+        s += R(8, y, 324, hgt, 'lnv-sl', 9) + `<rect x="8" y="${y}" width="6" height="${hgt}" rx="3" class="${c}"/>`;
+        s += T(22, y+22, h, 'lnv-n lnv-l', 'start') + T(22, y+38, sub, 'lnv-m', 'start');
+        s += T(160, y+22, res, 'lnv-t', 'start', 14);
+        if(note) s += T(22, y+64, note, 'lnv-new2', 'start', 13);
+        y += hgt + 8;
+      });
+      return s;
+    };
+    return fig('0 0 340 328', 'Attack results', 'Four rows. Higher Attack Power: the defending Character is Retreated. Lower Attack Power: your attacking Character is Retreated. Equal: BOTH LOSE, both are Retreated, except a QUICK ATTACK Character in your own turn. Weakness: place 1 Rush Point into your Timeline; ONSLAUGHT adds 1 more, and with ASSAULT a won fight counts as hitting a Weakness.', inner,
+      'The Confirmation Step has only four possible results, and three keywords change them.');
+  }
+
+  /* --- kartu beranotasi: satu kartu rilis (SD05-003), label diambil dari cards.js --- */
+  function annoCard(no){
+    if(typeof DB === 'undefined') return '';
+    const c = DB.find(d=>d.no===no); if(!c) return '';
+    /* selalu cetakan Inggris (images/en/): label dan posisi pin mengikuti teks kartu resmi Inggris */
+    const img = 'images/en/' + no + '.jpg';
+    const COLN = {Merah:'Red',Kuning:'Yellow',Biru:'Blue',Hijau:'Green',Orange:'Orange',Purple:'Purple'};
+    /* [titik bagian kartu, posisi pin, label, isi, pasal] — koordinat pada gambar 500x698.
+       Pin di margin kiri (x -24), kanan (x 524) dan bawah (y 722) supaya tidak menutupi kartu. */
+    const P = [
+      [[22,40],[-24,40],'Level (Lv)', `Lv${c.l}`, '201.6'],
+      [[40,84],[-24,84],'Colour', COLN[c.c]||c.c, '201.5'],
+      [[446,26],[524,26],'Card number and rarity', `${c.no} · ${c.ra[0]}`, '201.13–14'],
+      [[312,414],[524,414],'Name', c.nm_en||c.nm, '201.7'],
+      [[40,491],[-24,491],'Season', 'S1', '201.8'],
+      [[482,491],[524,491],'Trait', c.f, '201.9'],
+      [[20,525],[-24,525],'Abilities', 'UNIQUE, QUICK ATTACK', '201.10.g'],
+      [[20,563],[-24,563],'Effect type and location', 'TRIG【FIELD/ONCE PER TURN】', '201.10.d'],
+      [[478,600],[524,600],'Effect text', 'what happens', '201.10'],
+      [[365,664],[365,722],'Range (R)', `R-${c.r}`, '201.11'],
+      [[440,664],[440,722],'Attack Power', String(c.p), '201.12']
+    ];
+    const pins = P.map(([f,p],i)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${f[0]}" y2="${f[1]}" class="lnv-pl"/><circle cx="${f[0]}" cy="${f[1]}" r="4" class="lnv-pd"/><circle cx="${p[0]}" cy="${p[1]}" r="15" class="lnv-pin"/>${T(p[0], p[1]+6, String(i+1), 'lnv-pn')}`).join('');
+    const desc = `Card ${c.no}, ${c.nm_en}, with ${P.length} numbered labels: ` + P.map((x,i)=>`${i+1} ${x[2]}`).join(', ') + '.';
+    const svg = `<svg viewBox="-44 0 588 744" role="img" aria-labelledby="lnanT lnanD" focusable="false"><title id="lnanT">${E('Parts of a card: '+(c.nm_en||c.nm))}</title><desc id="lnanD">${E(desc)}</desc>
+      <image href="${E(img)}" x="0" y="0" width="500" height="698" preserveAspectRatio="xMidYMid meet"/>${pins}</svg>`;
+    return `<figure class="ln-anno">${svg}<figcaption><ol>${P.map(x=>`<li><b>${E(x[2])}</b> <span>${E(x[3])}</span> ${ref(x[4])}</li>`).join('')}</ol>
+      <em>${E(c.nm_en)} (${E(c.no)}): every number and label on a Character.</em></figcaption></figure>`;
+  }
+
+  /* --- "Walk through one turn": langkah Next/Back + narasi, tanpa mesin permainan --- */
+  const C_ = (n,p,nw) => ({n,p,nw});
+  const HULK = C_('Hulk',4500), IRON = C_('Iron Man',6000,1), THOR = C_('Thor',2500,1), VIS = C_('Vision',2500,1);
+  const CAP = C_('Captain America',5500), OVIS = C_('Vision',2500), GUARD = C_('Guardian Hulk',3000,1);
+  const fd = n => Array(n).fill('fd');
+  const WALK = (()=>{
+    const op0 = { FRONT:CAP, W1:OVIS, base:fd(2), rp:4, hand:4 };
+    const S = (me, op, more) => Object.assign({ wk:true, me, op }, more||{});
+    return [
+      { ph:'Before you start', t:'The situation',
+        n:`It is turn 5 and <b>your turn</b>. You both have 4 Rush Points. You have 「Hero File」Hulk (4500) in FRONT and 3 face-down cards in BASE. In your HAND: 「Hero File」Iron Man, 「Hero File」Vision and 3 other cards. Your opponent has 「Hero File」Captain America (5500) in FRONT and 「Hero File」Vision (2500) in a WING.`,
+        b:S({ FRONT:HULK, base:fd(3), rp:4, hand:5 }, op0) },
+      { ph:'1–2 · Start of Turn, Draw Phase', t:'Draw 2',
+        n:`Nothing happens at the start of the turn here, so you go straight to drawing <b>2 cards</b>: 「Hero File」Thor and a second 「Hero File」Vision. HAND: 7.`,
+        b:S({ FRONT:HULK, base:fd(3), rp:4, hand:7 }, op0, { hl:['me.rp'] }) },
+      { ph:'3 · Action Phase', t:'The quiet phase', tricky:1,
+        n:`Now nothing happens until <b>you</b> act. You may do Base Deployment, CALL up to 3 times, move and use ACTI effects, <b>in any order you like</b>, and the phase only ends when you say so. Make a plan first: Hulk (4500) would lose to Captain America (5500), so you want something bigger in FRONT.`,
+        b:S({ FRONT:HULK, base:fd(3), rp:4, hand:7 }, op0, { hl:['me.FRONT','op.FRONT'] }) },
+      { ph:'3 · Action Phase', t:'Base Deployment',
+        n:`Set the extra 「Hero File」Vision <b>face-down</b> in your BASE, then draw 1 card. Once per turn, and it gives you a card back. BASE now has 4 face-down cards; HAND is still 7.`,
+        b:S({ FRONT:HULK, base:fd(4), rp:4, hand:7 }, op0, { hl:['me.BASE'] }) },
+      { ph:'3 · Action Phase', t:'CALL a Lv6 with a cost (CALL 1 of 3)',
+        n:`「Hero File」Iron Man is <b>Lv6</b>, so you must Retreat cards from your FIELD whose Lv adds up to exactly 6: Hulk from FRONT (Lv3) plus 3 face-down cards (Lv1 each). Hulk's spot is now free, so Iron Man goes straight into <b>FRONT</b> ${ref('301.19.b · 301.43')}.`,
+        b:S({ FRONT:IRON, base:fd(1), rp:4, hand:6 }, op0, { hl:['me.FRONT','me.BASE'] }) },
+      { ph:'3 · Action Phase', t:'Two more CALLs (2 and 3 of 3)',
+        n:`CALL 「Hero File」Thor (Lv3, free) into a WING and 「Hero File」Vision (Lv3, free) into BACK. That is 3 CALLs: the limit. Characters CALLed into BATTLE can attack this turn; they just can't do a BATTLE-BASE MOVE yet. Now <b>end the Action Phase</b> (in Battle Sim: "⚔ Start Battle").`,
+        b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:4, hand:4 }, op0, { hl:['me.W1','me.BACK'] }) },
+      { ph:'4 · Battle Phase', t:'FRONT attacks first',
+        n:`You skip the optional rearrange. Attacks go FRONT, then WINGs, then BACK. 「Hero File」Iron Man (R2) chooses Captain America in the opposing FRONT: distance 1.`,
+        b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:4, hand:4 }, op0, { hl:['me.FRONT','op.FRONT'], arrow:['me.FRONT','op.FRONT'] }) },
+      { ph:'4 · Counter Step', t:'Who acts first?', tricky:1,
+        n:`Before the fight, the <b>defender</b> gets the first chance to respond, then you, back and forth. Your opponent passes; you pass. Two passes in a row end the Counter Step. Confirmation: 6000 beats 5500, so Captain America is <b>Retreated</b>.`,
+        b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:4, hand:4 }, { W1:OVIS, base:fd(2), rp:4, hand:4 }, { hl:['op.FRONT'] }) },
+      { ph:'4 · Battle Phase', t:'WING attacks a Weakness',
+        n:`「Hero File」Thor (WING, R4) chooses the <b>empty</b> opposing WING: distance 3, a Weakness. If this goes through, you score.`,
+        b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:4, hand:4 }, { W1:OVIS, base:fd(2), rp:4, hand:4 }, { hl:['me.W1','op.W2'], arrow:['me.W1','op.W2'] }) },
+      { ph:'4 · Counter Step', t:'The COUNTER CALL', tricky:1,
+        n:`Your opponent acts first and <b>COUNTER CALLs</b> 「Tough Guardian」Hulk from their HAND into that empty WING. That uses their one COUNTER CALL for this whole Battle Phase. The spot Thor chose is no longer a Weakness, so the target is no longer legal ${ref('303.2.a.4.3.2.2')}.`,
+        b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:4, hand:4 }, { W1:OVIS, W2:GUARD, base:fd(2), rp:4, hand:3 }, { hl:['op.W2'] }) },
+      { ph:'4 · Select Target again', t:'Choose a new target',
+        n:`Back to choosing a target. Attacking their Vision (2500) would be a tie, BOTH LOSE. But the opposing FRONT is <b>empty</b> since Captain America left: distance 2, within R4. Thor chooses the FRONT.`,
+        b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:4, hand:4 }, { W1:OVIS, W2:GUARD, base:fd(2), rp:4, hand:3 }, { hl:['op.FRONT'], arrow:['me.W1','op.FRONT'] }) },
+      { ph:'4 · Counter Step', t:'A new Counter Step',
+        n:`The new target gets a new Counter Step, defender first again. Your opponent can't COUNTER CALL a second time in this Battle Phase. Both pass. Weakness hit: <b>Rush Point 5</b> goes to your Timeline.`,
+        b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:5, hand:4 }, { W1:OVIS, W2:GUARD, base:fd(2), rp:4, hand:3 }, { hl:['me.rp'] }) },
+      { ph:'4 · Battle Phase', t:'BACK attacks last',
+        n:`「Hero File」Vision (BACK, R3) reaches the opposing FRONT: distance 3. It is still empty, so it is still a Weakness. Counter Step: both pass. <b>Rush Point 6.</b>`,
+        b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:6, hand:4 }, { W1:OVIS, W2:GUARD, base:fd(2), rp:4, hand:3 }, { hl:['me.rp'], arrow:['me.BACK','op.FRONT'] }) },
+      { ph:'5–6 · Counter Phase, End Phase', t:'Close the turn',
+        n:`Counter Phase: your opponent first, then you. Each player gets a <b>separate</b> COUNTER CALL here, apart from the Battle Phase one. Both pass. End Phase: you have 4 cards in HAND, well under 9. Your turn is over: you went from 4 to 6 Rush Points, and your BATTLE line is full.`,
+        b:S({ FRONT:IRON, W1:THOR, BACK:VIS, base:fd(1), rp:6, hand:4 }, { W1:OVIS, W2:GUARD, base:fd(2), rp:4, hand:3 }) }
+    ];
+  })();
+  function walkHTML(){
+    const N = WALK.length;
+    /* halaman statis: narasi saja, tanpa papan */
+    if(typeof document === 'undefined') return `<h3>Walk through one turn</h3><ol>${WALK.map(w=>`<li><b>${E(w.ph)}: ${E(w.t)}.</b> ${w.n}</li>`).join('')}</ol>`;
+    return `<section class="ln-walk" data-lnwalk aria-roledescription="step-by-step example" aria-label="Walk through one turn">
+      <h3>🚶 Walk through one turn</h3>
+      <p class="ln-walk-i">A worked example with real cards. Use <b>Next</b> and <b>Back</b> (or the ← → keys). The <span class="ln-walk-tk">Tricky moment</span> steps are the ones new players most often get wrong. A dashed outline marks a Character that came onto the FIELD this turn.</p>
+      <div class="ln-walk-c"><button type="button" class="nw-btn" data-wgo="-1" disabled>← Back</button><span class="ln-walk-x">Step 1 of ${N}</span><button type="button" class="nw-btn ln-main" data-wgo="1">Next →</button></div>
+      <p class="ln-sr" aria-live="polite"></p>
+      <ol class="ln-walk-s">${WALK.map((w,i)=>`<li data-ws="${i}"${i?' hidden':''}>
+        <div class="ln-walk-h"><span class="ln-kick">${E(w.ph)}</span><b>${w.tricky?'<span class="ln-walk-tk">Tricky moment</span> ':''}${E(w.t)}</b></div>
+        <p class="ln-walk-n">${w.n}</p>
+        ${boardSVG(w.b, 'Board at step '+(i+1)+': '+w.t, 'Board diagram for this step. '+w.n.replace(/<[^>]+>/g,''), '')}</li>`).join('')}</ol>
+    </section>`;
+  }
+  function walkGo(box, d){
+    const items = box.querySelectorAll('[data-ws]'), N = items.length;
+    let i = +(box.dataset.wi || 0); i = Math.max(0, Math.min(N-1, i + d)); box.dataset.wi = i;
+    items.forEach((li,j)=>{ li.hidden = j !== i; });
+    const b = box.querySelector('[data-wgo="-1"]'), n = box.querySelector('[data-wgo="1"]');
+    b.disabled = i === 0; n.disabled = i === N-1;
+    n.textContent = i === N-1 ? 'Done ✓' : 'Next →';
+    const x = box.querySelector('.ln-walk-x'); if(x) x.textContent = `Step ${i+1} of ${N}`;
+    const sr = box.querySelector('.ln-sr'); if(sr) sr.textContent = `Step ${i+1} of ${N}. ${WALK[i].ph}: ${WALK[i].t}. ${WALK[i].n.replace(/<[^>]+>/g,'')}`;
+    /* fokus: jangan sampai hilang saat tombol jadi disabled */
+    if(document.activeElement && document.activeElement.disabled) (i===0 ? n : b).focus();
+  }
 
   /* ======================= PELAJARAN =======================
      slug, n, title, short (meta description), goal, min (menit baca), body(),
@@ -125,6 +368,7 @@
       <p>The name means the <b>whole</b> name, including the title in brackets ${ref('201.7.b')}. 「Hero File」Hulk and 「Tough Guardian」Hulk are different names, so you may play 3 of each. The same name printed in another language, with another card number or another rarity, still counts as the same name ${ref('201.7.d–e')}.</p>
       ${tip('Let the site check it.','The <a href="#build">Deck Builder</a> on this site counts cards, colours and names for you and warns you before you share a deck.')}
       <h3>Reading a Character ${ref('201.3')}</h3>
+      ${annoCard('SD05-003')}
       <div class="ln-cards">${cardBox('SD02-004','A card with an effect: the COUNTER ability (Lesson 5).')}${cardBox('SD01-013','A "Hero File" card has no effect text: perfect for learning.')}</div>
       <ul class="ln-anat">
         <li><b>Colour</b> ${ref('201.5')} — the gem in the top-left corner, also lit up in the strip at the bottom-left. There are 6 colours: red, yellow, blue, green, orange and purple.</li>
@@ -160,7 +404,8 @@
     goal:'Know every area of the table and what happens there.',
     ref:'102 · 302',
     body:()=>`
-      ${boardHTML()}
+      ${svgBoard()}
+      <div class="ln-off" aria-label="Areas outside the FIELD"><span>Deck</span><span>Rush Point Deck</span><span>Timeline</span><span>RETREAT</span><span>VOID</span><span>HAND</span></div>
       <h3>The FIELD ${ref('102.2')}</h3>
       <p>Your side of the table in play is the <b>FIELD</b>. It has two parts:</p>
       <ul>
@@ -239,7 +484,7 @@
     goal:'Know what you may do in each phase, and how to pay for big Characters.',
     ref:'303.2',
     body:()=>`
-      ${flow(PHASES)}
+      ${svgTurn()}
       <h3>1. Start of Turn ${ref('303.2.a.1')}</h3>
       <p>Effects that say "at the start of the turn" happen now.</p>
       <h3>2. Draw Phase ${ref('303.2.a.2')}</h3>
@@ -268,7 +513,8 @@
       <p>When both players pass one after the other, the phase ends ${ref('303.2.a.5.3')}.</p>
       <h3>6. End Phase ${ref('303.2.a.6')}</h3>
       <p>"At the end of the turn" effects happen, effects that last "this turn" stop, and if the Turn Player has more than 9 cards in HAND they discard down to 9 ${ref('303.2.a.6.1.3')}. Then the other player's turn begins.</p>
-      ${tip('Your Action Phase can feel quiet.','Nothing happens until you act and then end it. In Battle Sim, the big button "⚔ Start Battle" ends your Action Phase.')}`,
+      ${tip('Your Action Phase can feel quiet.','Nothing happens until you act and then end it. In Battle Sim, the big button "⚔ Start Battle" ends your Action Phase.')}
+      <p>To see a whole turn played out with real cards, step through <a href="#learn/battle">Walk through one turn</a> at the end of Lesson 5.</p>`,
     terms:[
       ['Phase','One part of a turn. A turn has 6, always in the same order.'],
       ['Base Deployment','Once per turn: set 1 card from HAND face-down in BASE, then draw 1.'],
@@ -300,18 +546,20 @@
       <p>Each Character gets <b>1 attack</b> per turn ${ref('303.2.a.4.4')}. You may skip it, but then it is lost for this turn ${ref('303.2.a.4.7')}. Once you declare an attack, it must go ahead ${ref('303.2.a.4.5')}.</p>
       <h3>3. Range: who can you reach? ${ref('303.2.a.4.3.1.1')}</h3>
       <p>Count the steps from your attacker to the target. Each step is 1. The attacker can choose a target whose distance is <b>equal to or less than its R</b>:</p>
-      ${distHTML()}
+      ${svgRange()}
       <table class="pd-table"><tr><th>Attacker in</th><th>Opp. FRONT</th><th>Opp. WING</th><th>Opp. BACK</th></tr>
         <tr><td>FRONT</td><td>R1</td><td>R2</td><td>R3</td></tr>
         <tr><td>WING</td><td>R2</td><td>R3</td><td>R4</td></tr>
         <tr><td>BACK</td><td>R3</td><td>R4</td><td>R5</td></tr></table>
       <p>The target is either an opposing <b>Character in BATTLE</b> or an empty spot, a <b>Weakness</b>. A Character with R0, or with nothing in range, cannot attack ${ref('303.2.a.4.6')}. Characters in BASE can never be attacked.</p>
+      ${svgAttack()}
       <h3>4. Counter Step: both players may respond ${ref('303.2.a.4.3.2')}</h3>
       <p>After the target is chosen, players take turns, <b>starting with the defending player</b> ${ref('303.2.a.4.3.2.1')}. Each time, a player may:</p>
       <ul><li><b>COUNTER CALL</b> a Character with COUNTER (each player at most once per turn for <b>all</b> attacks in the Battle Phase together, not once per attack; the Counter Phase has its own separate one) ${ref('303.2.a.4.3.2.3.1')},</li><li>use a <b>COUNTER ACTI</b> effect, or</li><li><b>pass</b>.</li></ul>
       <p>When both pass one after the other, the step ends. If the target stops being a legal target (for example, the defender COUNTER CALLs a Character into the empty spot being attacked), the attacker chooses a target again ${ref('303.2.a.4.3.2.2')}.</p>
       <div class="ln-cards">${cardBox('SD02-004','Hold this in your HAND during your opponent\'s turn: COUNTER CALL it into the empty spot they attack.')}</div>
       <h3>5. Who wins? ${ref('303.2.a.4.3.3')}</h3>
+      ${svgResults()}
       <div class="pd-grid2">
         <div class="pd-term"><span class="k">Character vs Character</span><p>Compare Attack Power. The higher one <b>Wins the Fight</b>; the other is Retreated. <b>Equal = BOTH LOSE</b>: both are Retreated ${ref('303.2.a.4.3.3.1')}. The attacker is not safe just because it attacked.</p></div>
         <div class="pd-term"><span class="k">Character vs Weakness</span><p>The attack succeeds: move the top card of your Rush Point Deck to your Timeline ${ref('303.2.a.4.3.3.2.1')}.</p></div>
@@ -319,7 +567,8 @@
       <div class="pd-box ln-ex"><b>Example:</b> your 「Hero File」Hulk (FRONT, R1, 4500) attacks their 「Hero File」Falcon in FRONT (3500): Falcon is Retreated. Next your 「Hero File」Thor (WING, R4) can reach any spot: if their WINGs and BACK are empty, Thor attacks one of them and you score a Rush Point.</div>
       ${isNew('NEW in CR 1.05', `If the attacking Character leaves BATTLE at any moment during the Select Target Step or the Counter Step, or stops being a Character (for example it is turned face-down), the battle simply ends ${ref('303.2.a.4.3.1.7–8 · 303.2.a.4.3.2.8–9')}. Under CR 1.03 the battle ended only if the attacker left the FIELD or could no longer attack.`)}
       ${tip('Defending:','your best defence is a full battle line. Every empty BATTLE spot your opponent can reach is a possible Rush Point for them.')}
-      ${oops('thinking a tie favours the attacker. Equal Attack Power means BOTH LOSE.')}`,
+      ${oops('thinking a tie favours the attacker. Equal Attack Power means BOTH LOSE.')}
+      ${walkHTML()}`,
     terms:[
       ['Rearrange','Once per Battle Phase, swap your BATTLE Characters around. Not a move.'],
       ['Distance','Steps between two spots. Your BACK to the opposing BACK is 5.'],
@@ -336,16 +585,110 @@
     sim:{k:4, t:'Defend with a COUNTER'}, sim2:{k:5, t:'Finish the game'}
   },
   {
-    slug:'effects-and-keywords', n:6, title:'Effects and keywords', soon:true,
-    short:'Coming soon: TRIG, AUTO and ACTI effects, COUNTER, BLOCK, DOUBLE ATTACK, ASSAULT, AIR STRIKE, UNIQUE, QUICK ATTACK and ONSLAUGHT.',
+    slug:'effects-and-keywords', n:6, title:'Effects and keywords', min:7,
+    short:'How to read Marvel Hero Rush card effects: TRIG, AUTO, ACTI and COUNTER ACTI, optional and mandatory effects, and the keywords COUNTER, BLOCK, Double Attack, ASSAULT, AIR STRIKE, UNIQUE, QUICK ATTACK and ONSLAUGHT.',
     goal:'Read any effect on a card and know when it happens.',
-    plan:['Effect types: TRIG (red), AUTO (green), ACTI (blue), COUNTER ACTI — 201.10, 304','Resolving effects and their order — 304.1','COUNTER, BLOCK, DOUBLE ATTACK, ASSAULT — 305.1–305.4','AIR STRIKE (AIR-ATTACK in the rulebook), UNIQUE — 305.5–305.6','QUICK ATTACK and ONSLAUGHT (new in CR 1.04) — 305.7–305.8']
+    ref:'201.10 · 304 · 305',
+    body:()=>`
+      <p>Most cards do something extra. That extra is an <b>effect</b>, printed below the name ${ref('201.10.a')}. Every effect answers three questions: <b>what kind</b> is it, <b>where</b> must the card be, and <b>what</b> happens.</p>
+      <h3>How an effect is written ${ref('201.10')}</h3>
+      <div class="pd-box ln-ex"><b>Read it left to right:</b> a coloured <b>type</b> tag, then a black box with the <b>location</b> (and sometimes a condition after a slash), then the <b>effect text</b>. For example <code>TRIG【FIELD/ONCE PER TURN】</code> means: a Trigger effect that works while the card is on your FIELD, at most once per turn.</div>
+      <div class="ln-cards">${cardBox('SD05-003','Two abilities (UNIQUE, QUICK ATTACK) and one TRIG effect.')}</div>
+      <h3>The four effect types</h3>
+      <div class="pd-grid2 ln-etypes">
+        <div class="pd-term"><span class="k ln-tag ln-trig">TRIG</span><p><b>Trigger effect</b>, red tag. Happens <b>when</b> something specific occurs ("When this card enters the field…") while the card is in the named location ${ref('201.10.d')}.</p></div>
+        <div class="pd-term"><span class="k ln-tag ln-auto">AUTO</span><p><b>Auto effect</b>, green tag. Always on while the card is in the named location. You don't use it; it just applies ${ref('201.10.e')}.</p></div>
+        <div class="pd-term"><span class="k ln-tag ln-acti">ACTI</span><p><b>Activated effect</b>, blue tag. You choose to use it during <b>your own Action Phase</b> ${ref('201.10.f.2')}.</p></div>
+        <div class="pd-term"><span class="k ln-tag ln-acti">COUNTER ACTI</span><p>An ACTI you may also use in <b>either player's Counter Phase</b> and in the <b>Counter Step</b> of an attack ${ref('201.10.f.3')}.</p></div>
+      </div>
+      <p>A word in a black box with no type tag, such as <b>UNIQUE</b> or <b>BLOCK</b>, is an <b>Ability</b>: a keyword that stands for a whole effect ${ref('201.10.g')}. The keyword list is further down.</p>
+      <h3>"May" means you choose ${ref('304.1.a–b')}</h3>
+      <p>If a Trigger effect's text says <b>may</b>, you decide whether to use it. If it doesn't, it is <b>mandatory</b>: it happens even if you would rather it didn't.</p>
+      <h3>How effects resolve ${ref('304.1.c–g')}</h3>
+      <ul>
+        <li>An effect resolves <b>immediately</b> once it triggers or is activated, and you do <b>as much of it as you can</b>.</li>
+        <li>Several effects at once? They resolve <b>one at a time</b>. If they are all yours, you pick the order.</li>
+        <li>If both players have effects at the same moment, the <b>Turn Player</b> orders theirs first, then the opponent.</li>
+        <li>You may only activate an ACTI if its text has something that can actually happen ${ref('304.2.b')}.</li>
+      </ul>
+      ${isNew('NEW in CR 1.04', `An effect used from your HAND must be shown: reveal the card when a TRIG effect in your HAND resolves, or when you activate an ACTI effect from your HAND ${ref('304.1.g.4 · 304.2.d')}. You don't need to announce a HAND trigger beforehand ${ref('304.1.g.2')}.`)}
+      ${isNew('NEW in CR 1.04 / 1.05', `If an effect's text puts a card onto the FIELD but in the end it can't place that card (for example, there is no free spot), you can't use it at all: an ACTI can't be activated ${ref('304.2.e')} (1.04), and a TRIG can't be resolved ${ref('304.1.m')} (1.05).`)}
+      <h3>Keywords ${ref('305')}</h3>
+      <p>Names below are written as they are printed on the English cards. Where the rulebook uses a different name, it is shown in brackets.</p>
+      <div class="ln-kw">
+        <div class="pd-term"><span class="k">COUNTER</span><p>This card can be COUNTER CALLed from your HAND in the Counter Step or Counter Phase, including on your opponent's turn ${ref('305.1')}.</p></div>
+        <div class="pd-term"><span class="k">BLOCK</span><p>A COUNTER ACTI, once per turn, while this card is in BATTLE: if an opposing attacker could attack this card, its target changes to this card. A bodyguard ${ref('305.2')}.</p></div>
+        <div class="pd-term"><span class="k">Double Attack</span><p>This Character gets a second chance to attack (rulebook: DOUBLE ATTACK) ${ref('305.3')}.</p></div>
+        <div class="pd-term"><span class="k">ASSAULT</span><p>If this Character attacks and Wins the Fight, it also counts as a successful attack on a Weakness, so you score a Rush Point ${ref('305.4')}.</p></div>
+        <div class="pd-term"><span class="k">AIR STRIKE</span><p>It may attack an opposing BATTLE spot that has a Character in it as if that spot were a Weakness (rulebook: AIR-ATTACK) ${ref('305.5')}.</p></div>
+        <div class="pd-term"><span class="k">UNIQUE</span><p>You can't have another card with the same name on your FIELD. This can't be taken away by other effects ${ref('305.6')}.</p></div>
+        <div class="pd-term"><span class="k">QUICK ATTACK <span class="pd-new">NEW 1.04</span></span><p>During your own turn, this Character is not Retreated by BOTH LOSE ${ref('305.7')}.</p></div>
+        <div class="pd-term"><span class="k">ONSLAUGHT <span class="pd-new">NEW 1.04</span></span><p>When it successfully attacks a Weakness, you place 1 more Rush Point into your Timeline: 2 instead of 1 ${ref('305.8')}.</p></div>
+      </div>
+      ${isNew('NEW in CR 1.04', `QUICK ATTACK and ONSLAUGHT were added to the keyword list in CR 1.04. CR 1.03 does not list them, so for these two keywords the card's own reminder text is your guide at Indonesian events ${ref('305.7–305.8')}.`)}
+      <h3>Keywords on real cards</h3>
+      <div class="ln-cards">${cardBox('SD02-004','COUNTER, with its reminder text in brackets.')}${cardBox('SD04-004','BLOCK, written out as a COUNTER ACTI.')}${cardBox('SD02-016','Gains ASSAULT for the turn it is CALLed.')}${cardBox('SD01-017','Gains Double Attack while it is alone in BATTLE.')}${cardBox('SP01-052','AIR STRIKE, printed without reminder text.')}${cardBox('SD06-001','UNIQUE and ONSLAUGHT.')}</div>
+      ${tip('Reminder text','in brackets after a keyword just explains it. If a card and this page ever seem to disagree, the card text and the official rulebook win.')}
+      ${oops('thinking a TRIG effect without "may" is optional. If the text does not say "may", it must happen.')}`,
+    terms:[
+      ['Effect','Anything extra a card does, printed below its name.'],
+      ['TRIG (Trigger)','Red tag. Happens when its condition is met.'],
+      ['AUTO','Green tag. Always on while the card is in the named location.'],
+      ['ACTI (Activated)','Blue tag. You choose to use it in your Action Phase.'],
+      ['COUNTER ACTI','An ACTI you may also use in the Counter Step and either Counter Phase.'],
+      ['Ability','A keyword such as UNIQUE that stands for a whole effect.'],
+      ['Mandatory effect','A TRIG effect without "may": it must happen.'],
+      ['Resolve','To carry out what an effect says.']
+    ],
+    quiz:[
+      {q:'An effect has a green AUTO tag. When does it work?', o:['Only when you choose to use it','All the time, while the card is in the location named after the tag','Only during the Counter Step'], a:1, why:'An Auto effect applies continuously while the card is in its Effect Location (201.10.e.2).'},
+      {q:'A TRIG effect reads "…you may discard 2 of your cards in HAND. If you do…". Do you have to discard?', o:['Yes, every Trigger effect is mandatory','No: "may" makes it your choice'], a:1, why:'With "may" the effect is optional; without it, it is mandatory (304.1.a–b).'},
+      {q:'In your turn, your QUICK ATTACK Character (3500) attacks an opposing 3500 Character. What happens?', o:['Both are Retreated','Only the opposing Character is Retreated','Nothing happens'], a:1, why:'Equal Attack Power is BOTH LOSE, but during your turn QUICK ATTACK stops your Character from being Retreated by it (305.7). The opposing Character is still Retreated.'}
+    ],
+    sim:{k:4, t:'Defend with a COUNTER'}
   },
   {
-    slug:'your-first-deck', n:7, title:'Your first deck and what to do next', soon:true,
-    short:'Coming soon: pick a starter deck, build your first 50-card deck, and find a Weekly Rush to play at.',
+    slug:'your-first-deck', n:7, title:'Your first deck and what to do next', min:4,
+    short:'Your next steps in Marvel Hero Rush: look at the starter decks, build a legal 50-card deck in the Deck Builder, practise in Battle Sim and find a Weekly Rush near you.',
     goal:'Get a deck in your hands and play your first real games.',
-    plan:['Starter decks and what is in them','Building a first deck in the Deck Builder','Practising against the bot in Battle Sim','Finding a Weekly Rush at a local game store']
+    ref:'101',
+    body:()=>`
+      <p>You know the rules. Now you need a deck and someone to play with.</p>
+      <h3>1. Start with a starter deck</h3>
+      <p>Each starter deck (SD) is built around <b>one colour</b>, so it is an easy first deck to learn with. See every card in each one on the Set pages:</p>
+      <ul class="ln-sets">
+        <li><a href="#set/SD01">SD01</a> red · <a href="#set/SD02">SD02</a> yellow · <a href="#set/SD03">SD03</a> blue</li>
+        <li><a href="#set/SD04">SD04</a> green · <a href="#set/SD05">SD05</a> orange · <a href="#set/SD06">SD06</a> purple</li>
+        <li>Or browse <a href="#set">all sets</a>.</li>
+      </ul>
+      <div class="pd-box ln-soon"><b>Coming soon on MHR Deck Lab:</b><ul><li><b>Starter Deck guide</b>: what is in each starter deck and which one to pick first.</li><li><b>Where to buy</b>: where to find Marvel Hero Rush products.</li></ul></div>
+      <h3>2. Build your own in the Deck Builder ${ref('101.1')}</h3>
+      <p>The <a href="#build">Deck Builder</a> checks the rules for you: <b>50 Characters</b>, <b>2 colours</b> at most, <b>3 copies</b> at most of one name, plus <b>9 Rush Points</b>. Those are rules. Everything below is only <b>advice</b> for a first deck:</p>
+      <ul>
+        <li><b>Plenty of Lv1–3 Characters.</b> They are free to CALL, so you can fill your BATTLE line early and stay safe from Weakness hits.</li>
+        <li><b>A few Lv4–6 Characters</b> to win fights, and remember what will pay for them: face-down cards and your own smaller Characters.</li>
+        <li><b>Some COUNTER cards</b>, so you can defend on your opponent's turn.</li>
+        <li><b>Check the Range.</b> An R1 Character can only attack from FRONT; R3 or more lets a Character attack from a WING or the BACK.</li>
+        <li>For ideas, look at what wins: <a href="#tourney">Tournament Decks</a>.</li>
+      </ul>
+      <h3>3. Practise against the bot</h3>
+      <p><a href="#sim">Battle Sim</a> lets you play your decks on a real board against a bot or a friend. If you haven't yet, its <a href="${SIM}">Learn to Play</a> takes you through 5 short interactive lessons first. Battle Sim needs a free MHR Deck Lab account.</p>
+      <h3>4. Play in person</h3>
+      <p>Find a <a href="#lgs">Weekly Rush</a> at a local game store. Bring your deck and 9 Rush Points; the rest you know now.</p>
+      <h3>Keep learning</h3>
+      <ul><li><a href="#panduan">Site Guide</a>: all the rules on one page.</li><li><a href="#faq">Rules FAQ</a>: answers to common questions.</li><li><a href="#rules">Official Rules 1.03</a>: the full rulebook.</li></ul>`,
+    terms:[
+      ['Starter deck (SD)','A ready-made deck built around one colour.'],
+      ['Deck Builder','The MHR Deck Lab tool that builds and checks a 50-card deck.'],
+      ['Battle Sim','Play Marvel Hero Rush online on MHR Deck Lab against a bot or another player.'],
+      ['Weekly Rush','A regular in-store Marvel Hero Rush event.']
+    ],
+    quiz:[
+      {q:'Which of these is a deck rule, not just advice?', o:['Play many Lv1–3 Characters','Use at most 2 colours','Include some COUNTER cards'], a:1, why:'At most 2 colours is a rule (101.1.c). The other two are tips that help most first decks.'},
+      {q:'Where are R1 Characters able to attack from?', o:['Only from your FRONT','From any BATTLE spot','From BASE'], a:0, why:'From your FRONT the opposing FRONT is 1 step away. From a WING the nearest target is 2 steps away, so R1 is not enough.'},
+      {q:'What do you bring to a game besides your 50-card Deck?', o:['Nothing else','9 Rush Point cards','6 Rush Point cards'], a:1, why:'Every player also brings a Rush Point Deck of 9 Rush Points (101.2).'}
+    ],
+    sim:{k:5, t:'Finish the game'}, extra:{href:'#build', t:'Open the Deck Builder'}
   }
   ];
   const READY = LESSONS.filter(L=>!L.soon);
@@ -419,7 +762,7 @@
       <section class="ln-terms"><h2>📖 Key terms</h2><dl>${L.terms.map(([k,v])=>`<div><dt>${E(k)}</dt><dd>${E(v)}</dd></div>`).join('')}</dl></section>
       ${quizHTML(L, p)}
       ${tryBox(L)}
-      ${lastReady?`<section class="ln-endbox"><h2>🎉 You know the basics</h2><p>That's a whole turn, start to finish. Next: play a full game against the bot in Battle Sim, or build your first deck. Lessons 6 and 7 (effects, keywords and your first deck) are coming soon.</p>
+      ${lastReady?`<section class="ln-endbox"><h2>🎉 You're ready to play</h2><p>You know the board, a whole turn, battles, effects and keywords. Next: play a full game against the bot in Battle Sim, build your first deck, or find a Weekly Rush. You have finished all the lessons.</p>
         <div class="ln-try-a"><a class="nw-btn ln-main" href="${SIM}">⚔️ Practise in Battle Sim</a><a class="nw-btn" href="#build">🛠 Build a deck</a><a class="nw-btn" href="#lgs">📅 Find a Weekly Rush</a></div>${buy?`<div class="st-actions ln-buy">${buy}</div>`:''}</section>`:''}
       <p class="ln-src">Rule numbers refer to the Marvel Hero Rush Comprehensive Rules. They are the same in CR 1.03 and CR 1.05 unless marked NEW. Written in plain words by MHR Deck Lab; if anything here differs from the rulebook or an official ruling, the official text wins. Full text: <a href="#rules">Official Rules 1.03</a>.</p>
     </article>${pn}`;
@@ -430,7 +773,7 @@
     return `<div class="ln-hero">
       <span class="ln-kick">Start Here · free · no account needed</span>
       <h1>How to Play <em>Marvel Hero Rush</em></h1>
-      <p class="lead">Short lessons with pictures and a quick quiz at the end of each. Made for complete beginners and for players coming from other card games. About 30 minutes in total.</p>
+      <p class="lead">Short lessons with pictures and a quick quiz at the end of each. Made for complete beginners and for players coming from other card games. About 40 minutes in total.</p>
       <div class="ln-prog"><div class="ln-bar"><i style="width:${pct}%"></i></div><span>${pr.done} of ${pr.total} lessons complete${pr.done?'':' · progress is saved on this device'}</span></div>
       <div class="ln-try-a">${nx?`<a class="nw-btn ln-main" href="#learn/${nx.slug}">${pr.done?'▶ Continue':'▶ Start learning'}: ${nx.n}. ${E(nx.title)}</a>`:`<a class="nw-btn ln-main" href="${SIM}">⚔️ Practise in Battle Sim</a>`}<a class="nw-btn" href="${SIM}">🎮 Learn to Play in Battle Sim</a></div>
     </div>
@@ -461,9 +804,11 @@
     }
   }
 
-  /* klik: jawaban kuis, tandai selesai, Next */
+  /* klik: jawaban kuis, tandai selesai, Next, langkah Walk through */
   if(typeof document !== 'undefined') document.addEventListener('click', e=>{
     const w = e.target.closest && e.target.closest('#learnWrap'); if(!w) return;
+    const wg = e.target.closest('[data-wgo]');
+    if(wg){ const box = wg.closest('[data-lnwalk]'); if(box) walkGo(box, +wg.dataset.wgo); return; }
     const ob = e.target.closest('.ln-q [data-o]');
     if(ob){
       const qs = ob.closest('[data-lnq]'), slug = qs.dataset.lnq, L = LESSONS.find(x=>x.slug===slug); if(!L) return;
@@ -481,6 +826,14 @@
     }
     const mk = e.target.closest('[data-lnmark]');
     if(mk){ const p = load(); p.done[mk.dataset.lnmark] = 1; save(p); const st = mk.closest('.ln-qs'); if(st) st.innerHTML = '<span class="ln-ok">✓ Lesson complete</span>'; }
+  });
+
+  /* keyboard: ← → saat fokus ada di dalam Walk through (tombol tetap bisa Tab + Enter/Spasi) */
+  if(typeof document !== 'undefined') document.addEventListener('keydown', e=>{
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if(e.altKey || e.ctrlKey || e.metaKey) return;
+    const box = e.target.closest && e.target.closest('[data-lnwalk]'); if(!box) return;
+    e.preventDefault(); walkGo(box, e.key === 'ArrowRight' ? 1 : -1);
   });
 
   const slugFromHash = h => { const m = /^#learn\/([a-z0-9-]+)$/.exec(h||''); return m && LESSONS.some(L=>L.slug===m[1]) ? m[1] : null; };

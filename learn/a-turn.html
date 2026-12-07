@@ -33,6 +33,7 @@
   .pd-ref{font-family:Consolas,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px}
   .pd-box,.pd-term,.ln-new{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
   .ln-board,.ln-dist{display:none}
+  .ln-fig{margin:8px 0}.ln-fig p{margin:0}.ln-fig figcaption{color:var(--muted);font-size:13px}
   table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 8px}
   dt{font-weight:700}dd{margin:0 0 8px;color:#C9CFD8}
   .note{color:var(--muted);font-size:12px;margin-top:22px}
@@ -45,7 +46,7 @@
   <h1>One turn, phase by phase</h1>
   <p><b>Goal:</b> Know what you may do in each phase, and how to pay for big Characters.</p>
   <div>
-      <div class="ln-flow"><span><b>1</b>Start of Turn</span><span><b>2</b>Draw Phase</span><span><b>3</b>Action Phase</span><span><b>4</b>Battle Phase</span><span><b>5</b>Counter Phase</span><span><b>6</b>End Phase</span></div>
+      <figure class="ln-fig"><p>A column of six boxes in order: Start of Turn, Draw Phase, Action Phase, Battle Phase, Counter Phase, End Phase, with what happens in each. The Action and Battle Phases are highlighted as the phases where you make most of your choices. After the End Phase the opponent&#39;s turn begins.</p><figcaption>Every turn runs through the same six phases; you make most of your choices in the two highlighted ones.</figcaption></figure>
       <h3>1. Start of Turn <span class="pd-ref">303.2.a.1</span></h3>
       <p>Effects that say "at the start of the turn" happen now.</p>
       <h3>2. Draw Phase <span class="pd-ref">303.2.a.2</span></h3>
@@ -74,7 +75,8 @@
       <p>When both players pass one after the other, the phase ends <span class="pd-ref">303.2.a.5.3</span>.</p>
       <h3>6. End Phase <span class="pd-ref">303.2.a.6</span></h3>
       <p>"At the end of the turn" effects happen, effects that last "this turn" stop, and if the Turn Player has more than 9 cards in HAND they discard down to 9 <span class="pd-ref">303.2.a.6.1.3</span>. Then the other player's turn begins.</p>
-      <div class="pd-box ln-tip"><b>Your Action Phase can feel quiet.</b> Nothing happens until you act and then end it. In Battle Sim, the big button "⚔ Start Battle" ends your Action Phase.</div></div>
+      <div class="pd-box ln-tip"><b>Your Action Phase can feel quiet.</b> Nothing happens until you act and then end it. In Battle Sim, the big button "⚔ Start Battle" ends your Action Phase.</div>
+      <p>To see a whole turn played out with real cards, step through <a href="#learn/battle">Walk through one turn</a> at the end of Lesson 5.</p></div>
   <h2>Key terms</h2>
   <dl><dt>Phase</dt><dd>One part of a turn. A turn has 6, always in the same order.</dd><dt>Base Deployment</dt><dd>Once per turn: set 1 card from HAND face-down in BASE, then draw 1.</dd><dt>CALL</dt><dd>Put a Character from HAND onto your FIELD. Up to 3 per turn.</dd><dt>Cost (Lv4+)</dt><dd>Retreat cards from your FIELD whose Lv adds up exactly to the new Character&#39;s Lv.</dd><dt>Retreat</dt><dd>Send a card to the RETREAT pile.</dd><dt>BATTLE-BASE MOVE</dt><dd>Move a Character between BATTLE and BASE, once per Character per turn.</dd><dt>COUNTER CALL</dt><dd>Calling a Character with the COUNTER ability outside your Action Phase.</dd><dt>Pass</dt><dd>Choosing to do nothing when it is your chance to act.</dd></dl>
   <p class="note">Written by MHR Deck Lab in plain words. If anything here differs from the Marvel Hero Rush Comprehensive Rules or an official ruling, the official text wins.</p>
