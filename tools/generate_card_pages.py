@@ -159,13 +159,32 @@ def old_lastmods():
     s = read_text(SITEMAP) or ''
     return dict(re.findall(r'<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>', s))
 
+def other_url_blocks():
+    """
+    v8.08 — blok <url> di sitemap.xml lama yang BUKAN beranda dan BUKAN
+    cards/ (mis. learn/ yang ditulis tools/generate_learn_pages.js).
+    Dikembalikan apa adanya (isi & lastmod tidak diubah, akhir baris
+    disamakan ke NL) supaya tidak hilang saat sitemap ditulis ulang.
+    """
+    s = read_text(SITEMAP) or ''
+    out = []
+    for m in re.finditer(r'<url>\s*<loc>([^<]+)</loc>.*?</url>', s, re.S):
+        loc = m.group(1).strip()
+        if loc == f"{SITE}/" or loc.startswith(f"{SITE}/cards/"):
+            continue
+        out.append('  ' + re.sub(r'\r?\n', NL, m.group(0)))
+    return out
+
 def write_sitemap(nos, changed, today):
     """
     Regenerasi sitemap.xml: URL utama situs + satu <url> per halaman kartu
     (karakter dan Rush Point). Sengaja menimpa seluruhnya (bukan menambah)
     supaya tidak ada duplikat kalau skrip ini dijalankan berkali-kali.
+    v8.08: <url> lain yang sudah ada (learn/ dari generate_learn_pages.js,
+    dst.) dipertahankan di posisinya semula, tepat sesudah beranda.
     """
     lama = old_lastmods()
+    lain = other_url_blocks()
     urls = [(f"{SITE}/", "1.0", "weekly", today)]
     for no in sorted(nos):
         loc = f"{SITE}/cards/{no}.html"
@@ -173,13 +192,15 @@ def write_sitemap(nos, changed, today):
         urls.append((loc, "0.5", "monthly", lm))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for loc, prio, freq, lm in urls:
+    for i, (loc, prio, freq, lm) in enumerate(urls):
         lines.append(f"  <url>{NL}    <loc>{esc(loc)}</loc>{NL}    <lastmod>{lm}</lastmod>{NL}"
                      f"    <changefreq>{freq}</changefreq>{NL}    <priority>{prio}</priority>{NL}  </url>")
+        if i == 0:
+            lines.extend(lain)
     lines.append('</urlset>')
     with open(SITEMAP, 'w', encoding='utf-8', newline='') as fh:
         fh.write(NL.join(lines) + NL)
-    return len(urls)
+    return len(urls) + len(lain)
 
 def main():
     cards, rps = load_cards()

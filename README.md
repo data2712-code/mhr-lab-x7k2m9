@@ -616,7 +616,7 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
-### v8.08 — K1 penutup: Glossary, Final quiz, Next steps + SEO Start Here — 7 Desember 2026 *(`learn-ui.js`, `home-ui.js`, `set-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/check_learn.js` baru, `learn/` (+ `glossary.html`, `quiz.html`, `next-steps.html`), `og-learn.jpg` baru, `sitemap.xml`)*
+### v8.08 — K1 penutup: Glossary, Final quiz, Next steps + SEO Start Here — 7 Desember 2026 *(`learn-ui.js`, `home-ui.js`, `set-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/generate_card_pages.py`, `tools/check_learn.js` baru, `learn/` (+ `glossary.html`, `quiz.html`, `next-steps.html`), `og-learn.jpg` baru, `sitemap.xml`)*
 
 Semua tanpa login dan tanpa database baru. Bahasa Inggris, fan-made.
 - **`#learn/glossary`** (+ `#learn/glossary/<istilah>` untuk tautan langsung): 56 istilah = 8 kata kunci bab 305 CR (COUNTER,
@@ -642,8 +642,11 @@ Semua tanpa login dan tanpa database baru. Bahasa Inggris, fan-made.
 - **`tools/check_learn.js`** (baru): cek id & judul Rules Battle Sim vs `sim/sim-rules.js` dan rute `sim-host.js`, id glossary
   unik, semua tautan `#…` di halaman Start Here menuju halaman yang dikenal, dan bank kuis valid. Jalankan setelah mengubah
   `learn-ui.js`: `node tools/check_learn.js` lalu `node tools/generate_learn_pages.js`.
-- Catatan: `tools/generate_card_pages.py` menulis ulang seluruh `sitemap.xml` (beranda + kartu saja). Setelah menjalankannya,
-  jalankan lagi `node tools/generate_learn_pages.js` supaya URL `learn/` kembali ada di sitemap.
+- **`tools/generate_card_pages.py`**: dulu menulis ulang seluruh `sitemap.xml` hanya dengan beranda + kartu, jadi URL `learn/`
+  hilang setiap kali halaman kartu dibuat ulang. Kini `<url>` lain yang sudah ada (bukan beranda, bukan `cards/`) dipertahankan
+  apa adanya tepat sesudah beranda (`other_url_blocks()`); jumlah URL di pesan akhir ikut menghitungnya. Python tidak terpasang
+  di mesin pengembangan saat ini, jadi logika diuji lewat port 1:1 di Node terhadap `sitemap.xml` sekarang: hasilnya identik,
+  idempoten, dan 12 URL `learn/` tetap ada saat kartu baru ditambahkan.
 
 ### v8.07 — Ruling K-52: ONSLAUGHT + AIR STRIKE tetap dapat +1 Rush Point — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE`), `learn/effects-and-keywords.html`, `learn/battle.html`)*
 
