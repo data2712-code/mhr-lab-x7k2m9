@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.11) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.13) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -262,7 +262,7 @@
     const ctr = key => { const [s,a] = key.split('.'), b = box(s, LOC[a][0], LOC[a][1], CW, CH); return [b[0] + CW/2, b[1] + CH/2]; };
     const area = (s, x, y, w, h, ti, val, sub, on) => {
       const [X, Y] = box(s, x, y, w, h);
-      return R(X, Y, w, h, 'lnm-box' + (on ? ' lnw-hlbox' : ''), 9) + T(X + 10, Y + 20, ti, 'lnw-ti', 'start')
+      return R(X, Y, w, h, 'lnm-box' + (on ? ' lnw-hlbox' : ''), 9) + [].concat(ti).map((t, i) => T(X + 10, Y + 20 + i * 17, t, 'lnw-ti', 'start')).join('')
         + (val != null ? T(X + 10, Y + h - (sub ? 24 : 12), String(val), 'lnw-big', 'start') : '')
         + (sub ? T(X + 10, Y + h - 10, sub, 'lnm-sub', 'start') : '');
     };
@@ -271,7 +271,7 @@
       let [X, Y] = box(s, 2, 0, 916, SH); out.push(R(X, Y, 916, SH, 'lnm-bg', 14));
       /* kiri (Anda) / kanan (lawan): TIMELINE + RUSH POINT DECK */
       out.push(area(s, 12, 8, 138, 212, 'TIMELINE', d.rp, 'Rush Points', hl.includes(s + '.rp')));
-      out.push(area(s, 12, 228, 138, 104, 'RUSH POINT DECK', 9 - rp, 'left'));
+      out.push(area(s, 12, 228, 138, 104, ['RUSH POINT', 'DECK'], 9 - rp, 'left'));
       /* kanan (Anda) / kiri (lawan): VOID, RETREAT, DECK, HAND */
       out.push(area(s, 770, 8, 138, 64, 'VOID'), area(s, 770, 80, 138, 64, 'RETREAT'), area(s, 770, 152, 138, 64, 'DECK'));
       out.push(area(s, 770, 228, 138, 104, 'HAND', d.hand, 'not on the table', hl.includes(s + '.hand')));
