@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   generate_learn_pages.js — MHR Deck Lab v8.04 (v8.08: glossary, quiz, next-steps, og-learn.jpg, JSON-LD)
+   generate_learn_pages.js — MHR Deck Lab v8.04 (v8.08: glossary, quiz, next-steps, og-learn.jpg, JSON-LD; v8.16: starter-decks)
    =====================================================================
    Kenapa ada: halaman Start Here (#learn, #learn/<slug>) hidup di dalam SPA.
    Google dan crawler preview link (WhatsApp dkk.) tidak membaca #..., jadi
@@ -109,7 +109,7 @@ ${inner}
 }
 
 /* v8.08 — tautan internal di bagian bawah tiap halaman statis (crawler mengikuti tautan ini) */
-const MORE = skip => `  <nav class="more">Start Here: <a href="${SITE}learn/">All lessons</a>${[['glossary', 'Glossary'], ['quiz', 'Final quiz'], ['next-steps', 'Next steps']].filter(([s]) => s !== skip).map(([s, t]) => ` · <a href="${SITE}learn/${s}.html">${t}</a>`).join('')}</nav>`;
+const MORE = skip => `  <nav class="more">Start Here: <a href="${SITE}learn/">All lessons</a>${[['glossary', 'Glossary'], ['quiz', 'Final quiz'], ['starter-decks', 'Which Starter Deck?'], ['next-steps', 'Next steps']].filter(([s]) => s !== skip).map(([s, t]) => ` · <a href="${SITE}learn/${s}.html">${t}</a>`).join('')}</nav>`;
 
 let changed = 0;
 const files = [];
@@ -159,10 +159,20 @@ const extras = {
       isAccessibleForFree: true, educationalLevel: 'beginner', about: 'Marvel Hero Rush trading card game rules' }
   },
   'next-steps': {
-    inner: `  <ol>\n    <li><b>Build your first deck</b> in the <a href="${SITE}#build">Deck Builder</a>: it checks the 50-card, 2-colour and 3-copy rules for you.</li>\n    <li><b>Look at decks that win</b> in <a href="${SITE}#tourney">Tournament Decks</a>.</li>\n    <li><b>Practise in Battle Sim</b>: start with <a href="${SITE}#sim/learn">Learn to Play</a>, then <a href="${SITE}#sim/practice">play against a bot</a> (free MHR Deck Lab account).</li>\n    <li><b>Play in person</b> at a <a href="${SITE}#lgs">Weekly Rush</a>.</li>\n  </ol>\n  <p><i>Coming soon:</i> a Starter Deck guide and a Where to buy page.</p>\n${MORE('next-steps')}`,
+    inner: `  <ol>\n    <li><b>Pick a starter deck</b>: <a href="${SITE}learn/starter-decks.html">Which Starter Deck should you buy?</a> compares all six.</li>\n    <li><b>Build your first deck</b> in the <a href="${SITE}#build">Deck Builder</a>: it checks the 50-card, 2-colour and 3-copy rules for you.</li>\n    <li><b>Look at decks that win</b> in <a href="${SITE}#tourney">Tournament Decks</a>.</li>\n    <li><b>Practise in Battle Sim</b>: start with <a href="${SITE}#sim/learn">Learn to Play</a>, then <a href="${SITE}#sim/practice">play against a bot</a> (free MHR Deck Lab account).</li>\n    <li><b>Play in person</b> at a <a href="${SITE}#lgs">Weekly Rush</a>.</li>\n  </ol>\n  <p><i>Coming soon:</i> a Where to buy page.</p>\n${MORE('next-steps')}`,
     ld: { '@context': 'https://schema.org', '@type': 'Article', headline: X['next-steps'].title, description: X['next-steps'].desc, url: SITE + 'learn/next-steps.html', inLanguage: 'en',
       author: { '@type': 'Organization', name: 'MHR Deck Lab', url: SITE }, publisher: { '@type': 'Organization', name: 'MHR Deck Lab', url: SITE } }
   }
+};
+/* v8.16 — K2: ringkasan statis dari api.starters (tanpa gambar kartu & tanpa tombol beli) */
+const SDS = api.starters, CXN = ['', 'Easier', 'Medium', 'Harder'];
+const noHash = h => h.replace(/href="#learn\/glossary\/([a-z0-9-]+)"/g, `href="${SITE}learn/glossary.html#$1"`);
+extras['starter-decks'] = {
+  inner: `  <p>Marvel Hero Rush has six starter decks, SD01 to SD06. Each is built around one colour and one cover character.</p>\n  <p><b>Not sure?</b> New to card games: start with SD01 (Red, Iron Man) or SD03 (Blue, Captain America). Newest: SD05 (Orange, Odin) and SD06 (Purple, Thanos). Two players learning together: SD01 + SD03 is the easiest pair.</p>\n  <table><tr><th>Deck</th><th>Colour</th><th>Cover</th><th>Play style</th><th>Text complexity</th></tr>\n${SDS.map(d =>
+    `    <tr><td><a href="${SITE}#set/${d.k}">${d.k}${d.set ? ' ' + d.set : ''}</a></td><td>${d.col}</td><td>${E(d.cover)}</td><td>${E(d.style)}</td><td>${CXN[d.cx]} (${d.n} of 18 cards use RETREAT, prune or VOID)</td></tr>`).join('\n')}\n  </table>\n${SDS.map(d =>
+    `  <h2>${d.k}${d.set ? ' ' + d.set : ''}: ${d.col}, ${E(d.cover)}</h2>\n  <p><b>${E(d.style)}.</b> ${noHash(d.how)}</p>\n  <p><b>Good for:</b> ${E(d.good)}</p>`).join('\n')}\n  <p>Play styles and complexity are our read from the official English card text, not tournament results. SD05 and SD06 have no official English name yet.</p>\n${MORE('starter-decks')}`,
+  ld: { '@context': 'https://schema.org', '@type': 'Article', headline: X['starter-decks'].title, description: X['starter-decks'].desc, url: SITE + 'learn/starter-decks.html', inLanguage: 'en',
+    author: { '@type': 'Organization', name: 'MHR Deck Lab', url: SITE }, publisher: { '@type': 'Organization', name: 'MHR Deck Lab', url: SITE } }
 };
 for (const [slug, o] of Object.entries(extras)) {
   const x = X[slug], f = `learn/${slug}.html`; files.push(f);

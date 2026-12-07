@@ -11,6 +11,8 @@
         menuju halaman yang dikenal (PAGES di index.html, pelajaran, glossary/<id>, rute sim).
      4. Bank kuis: tiap soal punya jawaban yang valid; pickQuiz() memberi 10 soal unik dari
         semua pelajaran.
+     5. (v8.16) Starter Decks: jumlah kartu RETREAT/prune/VOID dan Hero File per deck dihitung
+        ulang dari cards.js; semua nomor kartu yang disebut ada.
    Jalankan: node tools/check_learn.js   (keluar dengan kode 1 bila ada masalah)
    ===================================================================== */
 'use strict';
@@ -53,18 +55,34 @@ const GUIDE = /^(panduan|faq|errata|rules)(\/.*)?$/;
 function known(h) {
   if (/^learn$/.test(h)) return true;
   let m = /^learn\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/.exec(h);
-  if (m) return m[2] ? (m[1] === 'glossary' && ids.includes(m[2])) : (slugs.has(m[1]) || !!api.extra[m[1]]);
+  if (m) return m[2] ? ((m[1] === 'glossary' && ids.includes(m[2])) || (m[1] === 'starter-decks' && api.starters.some(d => d.k.toLowerCase() === m[2]))) : (slugs.has(m[1]) || !!api.extra[m[1]]);
   m = /^sim\/(.*)$/.exec(h); if (m) return VIEW_RE.test(m[1]);
   m = /^set\/([A-Z0-9]+)$/.exec(h); if (m) return true;
   if (GUIDE.test(h)) return true;
   return PAGES.includes(h);
 }
-const pages = { index: api.views.index(), glossary: api.views.glossary(), quiz: api.views.quiz(), next: api.views.next() };
+const pages = { index: api.views.index(), glossary: api.views.glossary(), quiz: api.views.quiz(), next: api.views.next(), starter: api.views.starter() };
 api.lessons.forEach(L => { pages['lesson ' + L.slug] = api.views.lesson(L); });
 let n = 0;
 for (const [k, html] of Object.entries(pages)) {
   for (const m of html.matchAll(/href="#([^"]*)"/g)) { n++; ok(known(m[1]), `${k}: tautan tidak dikenal #${m[1]}`); }
 }
+
+/* 5 — v8.16 K2 Starter Decks: hitungan & nomor kartu cocok dengan cards.js */
+require(path.join(ROOT, 'cards.js'));
+const CARDS = window.CARDS;
+ok(api.starters.length === 6, 'starters: harus 6 deck (SD01–SD06)');
+api.starters.forEach(d => {
+  const cs = CARDS.filter(c => c.s === d.k);
+  ok(cs.length === 18, `${d.k}: ${cs.length} kartu, bukan 18 (teks "of 18" perlu diubah)`);
+  const n = cs.filter(c => /RETREAT|prune|VOID/.test(c.e_en || '')).length;
+  ok(n === d.n, `${d.k}: n=${d.n}, cards.js menghitung ${n} kartu dengan RETREAT/prune/VOID`);
+  const hf = cs.filter(c => /no effect text/i.test(c.e_en || '')).length;
+  ok(hf === d.hf, `${d.k}: hf=${d.hf}, cards.js menghitung ${hf} kartu Hero File tanpa teks`);
+  ok(CARDS.some(c => c.no === d.k + '-001'), `${d.k}-001 (kartu sampul) tidak ada di cards.js`);
+  for (const m of d.how.matchAll(/\b(SD0\d-\d{3})\b/g)) ok(CARDS.some(c => c.no === m[1]), `${d.k}: kartu ${m[1]} tidak ada di cards.js`);
+});
+ok(/k2-starter/.test(fs.readFileSync(path.join(ROOT, 'learn-ui.js'), 'utf8')), "starter-decks: kampanye 'k2-starter' hilang");
 
 /* 4 — kuis */
 const bank = api.bank();

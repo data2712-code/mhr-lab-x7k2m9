@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.15** · 8 Desember 2026
+**Versi saat ini: v8.16** · 8 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,26 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.16 — K2 "Which Starter Deck should you buy?" (#learn/starter-decks) — 8 Desember 2026 *(`learn-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/check_learn.js`, `learn/`, `sitemap.xml`)*
+
+- Halaman baru Start Here (bahasa Inggris, untuk pemula US) lewat mesin `EXTRA` yang sama dengan glossary/quiz/next-steps:
+  lead, kotak "Not sure? Start here", tabel perbandingan SD01–SD06 (deck, warna, karakter sampul, gaya, kompleksitas teks;
+  di layar ≤640px jadi kartu bertumpuk), satu bagian per deck dengan kartu sampul `-001` (`cardBox`, teks resmi dari
+  `cards.js`), bundle 2 pemain (SD01+SD03 paling mudah, SD05+SD06 terbaru + catatan PB02), langkah sesudahnya.
+  Rute `#learn/starter-decks/<sd01..sd06>` menggulir ke deck itu.
+- Kompleksitas = bacaan kami dari teks kartu, bukan hasil turnamen: jumlah kartu (dari 18) yang memuat RETREAT/prune/VOID
+  (SD01=4, SD02=6, SD03=3, SD04=6, SD05=8, SD06=14) dan kartu Hero File tanpa teks (SD01–SD04: 2, SD05/SD06: 0).
+  Tanpa harga/stok. SD05/SD06 disebut dengan kode + warna (nama resmi Inggris belum ada).
+- Tombol beli: `MHRBuyUS.render('k2-starter', <kode set>)` per deck dan di bundle SD01+SD03; saklar `buy-us.js` masih mati,
+  jadi belum tampil.
+- Placeholder "Starter Deck guide … coming soon" di Pelajaran 7 dan Next steps diganti tautan ke halaman baru; "Where to
+  buy" tetap coming soon (K7). Tile baru "Which Starter Deck?" di "After the lessons"; langkah "Pick a starter deck" di
+  Next steps.
+- `generate_learn_pages.js`: `learn/starter-decks.html` (ringkasan statis dari `MHRLearn.starters`), tautan MORE di semua
+  halaman learn/, sitemap. `check_learn.js`: halaman baru ikut dicek tautannya; jumlah RETREAT/prune/VOID dan Hero File
+  dihitung ulang dari `cards.js`, nomor kartu yang disebut wajib ada.
+- `learn-ui.js?v=8.16`.
 
 ### v8.15 — Site Guide: Play Areas memakai board playmat Pelajaran 2 — 8 Desember 2026 *(`index.html`, `learn-ui.js`)*
 

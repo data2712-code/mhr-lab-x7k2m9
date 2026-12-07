@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.15) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.16) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -21,6 +21,8 @@
    tautan balik ke pelajaran & ke #sim/rules/<id>), #learn/quiz (10 soal acak dari bank Check
    yourself, skor hanya di localStorage), #learn/next-steps (Deck Builder, Tournament Decks, Battle
    Sim Learn to Play → bot, placeholder K2/K7). Cek otomatis: node tools/check_learn.js.
+   v8.16 (K2): #learn/starter-decks "Which Starter Deck should you buy?" (EXTRA + starterHTML, data SD);
+   tombol beli lewat MHRBuyUS.render('k2-starter', kode set) — tidak tampil selama saklar buy-us.js mati.
    Flag soon:true masih didukung untuk pelajaran baru yang belum ditulis.
    Halaman statis learn/<slug>.html (untuk Google & preview link) dibuat oleh
    tools/generate_learn_pages.js dari data LESSONS di berkas ini — WAJIB dijalankan ulang
@@ -738,7 +740,8 @@
         <li><a href="#set/SD04">SD04</a> green · <a href="#set/SD05">SD05</a> orange · <a href="#set/SD06">SD06</a> purple</li>
         <li>Or browse <a href="#set">all sets</a>.</li>
       </ul>
-      <div class="pd-box ln-soon"><b>Coming soon on MHR Deck Lab:</b><ul><li><b>Starter Deck guide</b>: what is in each starter deck and which one to pick first.</li><li><b>Where to buy</b>: where to find Marvel Hero Rush products.</li></ul></div>
+      <div class="pd-box ln-tip"><b>Not sure which one?</b> <a href="#learn/starter-decks">Which Starter Deck should you buy?</a> compares all six: colour, cover character, play style and how much there is to read on each card.</div>
+      <div class="pd-box ln-soon"><b>Coming soon on MHR Deck Lab:</b> <b>Where to buy</b>: where to find Marvel Hero Rush products.</div>
       <h3>2. Build your own in the Deck Builder ${ref('101.1')}</h3>
       <p>The <a href="#build">Deck Builder</a> checks the rules for you: <b>50 Characters</b>, <b>2 colours</b> at most, <b>3 copies</b> at most of one name, plus <b>9 Rush Points</b>. Those are rules. Everything below is only <b>advice</b> for a first deck:</p>
       <ul>
@@ -914,7 +917,11 @@
       desc:'Test what you know about the Marvel Hero Rush TCG rules: 10 random questions from the Start Here lessons, your score at the end and the lessons worth reading again. Free, no account needed.' },
     'next-steps':{ slug:'next-steps', title:'Next steps after learning Marvel Hero Rush',
       h1:'Next steps', kick:'Start Here · Next steps',
-      desc:'You know the Marvel Hero Rush rules. Next: build a legal deck in the Deck Builder, copy ideas from Tournament Decks and practise in Battle Sim against a bot.' }
+      desc:'You know the Marvel Hero Rush rules. Next: build a legal deck in the Deck Builder, copy ideas from Tournament Decks and practise in Battle Sim against a bot.' },
+    /* v8.16 — K2 */
+    'starter-decks':{ slug:'starter-decks', title:'Which Marvel Hero Rush Starter Deck should you buy?',
+      h1:'Which Starter Deck should you buy?', kick:'Start Here · Starter Decks',
+      desc:'Compare the six Marvel Hero Rush starter decks, SD01 to SD06: colour, cover character, play style and how complex the card text is. Our pick for a first deck and for two players learning together.' }
   };
   const extraTitle = x => `${x.title} — MHR Deck Lab`;
 
@@ -992,6 +999,7 @@
     return `<section class="ln-after" aria-label="After the lessons"><h2>${skip?'More from Start Here':'After the lessons'}</h2><div class="ln-tiles">
       ${T('#learn/quiz','✅','Final quiz',`${QN} random questions from all lessons.${q&&q.best!=null?` Your best: ${q.best}/${QN}.`:''}`)}
       ${T('#learn/glossary','📖','Glossary','Every keyword and game term, with the lesson that explains it.')}
+      ${skip==='starter-decks'?'':T('#learn/starter-decks','🃏','Which Starter Deck?','Compare SD01 to SD06 and pick a first deck.')}
       ${skip==='next-steps'?'':T('#learn/next-steps','➡️','Next steps','Build a deck, copy ideas from tournaments and practise in Battle Sim.')}
     </div></section>`;
   }
@@ -1072,6 +1080,8 @@
         <h1>${all?'You know the rules. <em>What next?</em>':'Next steps'}</h1>
         <p class="lead">${all?'You finished every lesson. Here is how to get from the rules to real games.':`You have finished ${pr.done} of ${pr.total} lessons. You can look ahead here, or <a href="#learn${nx?'/'+nx.slug:''}">continue learning</a> first.`}</p></div>
       <ol class="ln-nsl">
+        ${step('🃏','Pick a starter deck','Each starter deck is built around one colour. Compare all six and see which one suits you, or two players learning together.',
+          '<a class="nw-btn ln-main" href="#learn/starter-decks">Which Starter Deck?</a>')}
         ${step('🛠','Build your first deck','The Deck Builder counts your 50 Characters, colours and copies for you, and warns you before you share a deck that breaks a rule.',
           '<a class="nw-btn ln-main" href="#build">Open the Deck Builder</a><a class="nw-btn" href="#learn/your-first-deck">Tips for a first deck</a>')}
         ${step('🏆','Look at decks that win','Tournament Decks lists decklists from real events. Open one to see the cards, or copy it into the Deck Builder as a starting point.',
@@ -1081,11 +1091,86 @@
         ${step('📅','Play in person','Find a Weekly Rush at a local game store. Bring your 50-card deck and 9 Rush Points.',
           '<a class="nw-btn" href="#lgs">Find a Weekly Rush</a>')}
       </ol>
-      <div class="pd-box ln-soon"><b>Coming soon on MHR Deck Lab:</b><ul>
-        <li><b>Starter Deck guide</b>: what is in each starter deck and which one to pick first. Until then, see the starter decks on the <a href="#set">Set pages</a>.</li>
-        <li><b>Where to buy</b>: where to find Marvel Hero Rush products.</li></ul></div>
+      <div class="pd-box ln-soon"><b>Coming soon on MHR Deck Lab:</b> <b>Where to buy</b>: where to find Marvel Hero Rush products.</div>
       ${afterHTML(load(), 'next-steps')}
       <div class="pd-box ln-also"><b>Keep learning:</b><ul><li><a href="#panduan">Site Guide</a>: all the rules on one page.</li><li><a href="#faq">Rules FAQ</a>: answers to common questions.</li><li><a href="#rules">Official Rules 1.03</a>: the full rulebook.</li></ul></div>`;
+  }
+
+  /* ---------------- v8.16 — K2 "Which Starter Deck should you buy?" (#learn/starter-decks) ----------------
+     Penilaian = bacaan kami dari teks kartu resmi Inggris di cards.js, BUKAN hasil turnamen; tanpa harga/stok.
+     n = jumlah kartu unik (dari 18) yang teksnya memuat RETREAT, prune atau VOID (huruf besar/kecil persis);
+     hf = jumlah kartu "Hero File" tanpa teks. tools/check_learn.js menghitung ulang keduanya dari cards.js.
+     Nomor kartu yang disebut di teks juga dicek ada di cards.js. SD05/SD06 belum punya nama resmi: pakai kode + warna. */
+  const gl = (id, t) => `<a href="#learn/glossary/${id}">${t}</a>`;
+  const CX = ['', 'Easier', 'Medium', 'Harder'];
+  const SD = [
+    { k:'SD01', set:'REALITY', col:'Red', cls:'merah', cover:'Iron Man', cx:1, n:4, hf:2, style:'Attach and boost',
+      how:`Many cards <b>attach</b> to one of your characters: the Hulk Buster cards (SD01-002, SD01-009, SD01-016) and Black Widow SD01-010, and most of them then give that character more R or Power. Thor SD01-017 gets ${gl('double-attack','Double Attack')} if it is your only card in BATTLE. Iron Man SD01-007 and SD01-014 can lower the Power of an opponent's character when you CALL them.`,
+      cap:'The cover card. Its effect uses the cards attached to it.', good:'Players who like one big, boosted character.' },
+    { k:'SD02', set:'MIND', col:'Yellow', cls:'kuning', cover:'Ultron', cx:2, n:6, hf:2, style:'Recycle small Machines',
+      how:`Small <b>Lv1 Machine</b> characters keep coming back from your ${gl('retreat-area','RETREAT')}: War Machine SD02-010 and Vision SD02-015 place one into your ${gl('base','BASE')}, and Iron Man SD02-006 attaches two of them to itself, then moves one to BASE each turn. Ultron SD02-001 gets Power for every set card in your BASE. Vision SD02-009 and War Machine SD02-017 give an opponent's character Power-1000.`,
+      cap:'The cover card: Power+1000 for each set card in your BASE.', good:'Players who like building up their BASE and reusing cards.' },
+    { k:'SD03', set:'SPACE', col:'Blue', cls:'biru', cover:'Captain America', cx:1, n:3, hf:2, style:'Move and react',
+      how:`Several cards do something when they take a ${gl('battle-base-move','BATTLE-BASE Move')}: Nick Fury SD03-003, Captain America SD03-005 and Ant-Man SD03-007. Scarlet Witch SD03-018 can give one at the end of the turn. Falcon SD03-002 moves an opponent's character from a WING to their BASE. Captain America SD03-001 is a ${gl('counter','COUNTER')} that adds the Power of one of your opponent's characters to its own.`,
+      cap:'The cover card: a COUNTER you can CALL on your opponent\'s turn.', good:'Players who like moving characters around and answering on the opponent\'s turn.' },
+    { k:'SD04', set:'TIME', col:'Green', cls:'hijau', cover:'Loki', cx:2, n:6, hf:2, style:'Discard for value',
+      how:`Some cards work from your ${gl('retreat-area','RETREAT')}: Baron Zemo SD04-008 and Captain America SD04-009 and SD04-014 do something when an effect makes you discard them. The Ant-Man cards (SD04-003, SD04-005, SD04-015) ${gl('prune','prune')} themselves from RETREAT for an effect. New Captain America SD04-004 has ${gl('block','BLOCK')}, and Winter Soldier SD04-017 and SD04-018 react to a BATTLE-BASE Move.`,
+      cap:'The cover card: attaches to a Human character, changes its R to 0 and gives it Power+1000.', good:'Players who like combos and planning a few turns ahead.' },
+    { k:'SD05', set:'', col:'Orange', cls:'orange', cover:'Odin', cx:3, n:8, hf:0, style:'Push opponents back',
+      how:`Heimdall SD05-014 and Sif SD05-010 and SD05-011 move an opponent's character to their BASE. Sif SD05-012 has ${gl('block','BLOCK')}, but its text says it cannot be called. The Hela cards (SD05-016, SD05-017, SD05-018) use characters from your RETREAT, and many cards ask you to discard the top card of your deck or a card from your hand.`,
+      cap:'The cover card (UNIQUE): at the end of your turn, it lowers the Power of an opponent\'s character in BASE.', good:'Players who have finished the lessons and like controlling the board.' },
+    { k:'SD06', set:'', col:'Purple', cls:'purple', cover:'Thanos', cx:3, n:14, hf:0, style:'Fuel from RETREAT',
+      how:`Thanos SD06-001 and the Black Order cards SD06-002 to SD06-006 can ${gl('prune','prune')} a purple character in your RETREAT when you CALL them, for an extra effect. The Cabal cards SD06-014, SD06-015 and SD06-016 do something when your effect moves them from RETREAT to ${gl('void','VOID')}. Thanos also has ${gl('onslaught','ONSLAUGHT')}.`,
+      cap:'The cover card: UNIQUE and ONSLAUGHT, plus a prune effect when you CALL it.', good:'Players who like long combos and don\'t mind reading every card.' }
+  ];
+  const sdBuy = (...ks) => {
+    const B = window.MHRBuyUS; if(!B || typeof B.render !== 'function') return '';
+    if(!ks.every(k=>B.render('k2-starter', k))) return '';
+    const h = B.render('k2-starter', ks[0]);
+    return h ? `<div class="st-actions ln-buy">${h}</div>` : '';
+  };
+  function starterHTML(){
+    const name = d => `${d.k}${d.set?' '+d.set:''}`;
+    const sw = d => `<span class="ln-sw" style="background:var(--${d.cls})" aria-hidden="true"></span>${d.col}`;
+    const pips = d => `<span class="ln-pip" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=d.cx?'on':''}"></i>`).join('')}</span>`;
+    const cx = d => `${pips(d)}<b>${CX[d.cx]}</b> <small>${d.n} of 18 cards use RETREAT, prune or VOID</small>`;
+    const row = d => `<tr><td data-l="Deck"><a href="#learn/starter-decks/${d.k.toLowerCase()}">${name(d)}</a></td><td data-l="Colour">${sw(d)}</td><td data-l="Cover">${d.cover}</td><td data-l="Play style">${d.style}</td><td data-l="Complexity">${cx(d)}</td></tr>`;
+    const deck = d => `<section class="ln-sd" id="sd-${d.k.toLowerCase()}">
+        <h2>${sw(d)} · ${name(d)} <small>${d.cover}</small></h2>
+        <p class="ln-sd-meta"><b>${d.style}</b> · ${cx(d)}${d.hf?` · ${d.hf} Hero File cards with no text`:''}</p>
+        <div class="ln-cards">${cardBox(d.k+'-001', d.cap)}</div>
+        <p>${d.how}</p>
+        <p><b>Good for:</b> ${d.good}</p>
+        <div class="ln-try-a"><a class="nw-btn" href="#set/${d.k}">See all 18 cards in ${d.k}</a></div>
+        ${sdBuy(d.k)}
+      </section>`;
+    return `${crumbX('Starter Decks')}
+      <div class="ln-hero"><span class="ln-kick">Start Here · Starter Decks · free · no account needed</span>
+        <h1>Which <em>Starter Deck</em> should you buy?</h1>
+        <p class="lead">Marvel Hero Rush has six starter decks, SD01 to SD06. Each is built around <b>one colour</b> and one cover character, so any of them is a good way to learn. They differ in how they play and in how much there is to read on each card.</p></div>
+      <div class="pd-box ln-tip ln-pick"><b>Not sure? Start here.</b>
+        <ul><li><b>New to card games:</b> start with <a href="#learn/starter-decks/sd01">SD01</a> (Red, Iron Man) or <a href="#learn/starter-decks/sd03">SD03</a> (Blue, Captain America). Fewer of their cards use RETREAT, prune or VOID, and each has two Hero File cards with no text, which are easy to learn with.</li>
+        <li><b>Already played the lessons or another card game:</b> any deck works. Pick the colour or character you like best.</li>
+        <li><b>Want the newest decks:</b> <a href="#learn/starter-decks/sd05">SD05</a> (Orange, Odin) and <a href="#learn/starter-decks/sd06">SD06</a> (Purple, Thanos), released in Indonesia on 14 November 2026. Their card text is longer, so they suit players who know the basics.</li></ul></div>
+      <section class="ln-sdt"><h2>All six at a glance</h2>
+        <table class="pd-table ln-sdtab"><thead><tr><th>Deck</th><th>Colour</th><th>Cover</th><th>Play style</th><th>Text complexity</th></tr></thead>
+        <tbody>${SD.map(row).join('')}</tbody></table>
+        <p class="ln-sd-note"><b>Text complexity</b> is our read from the card text, not tournament results: how many of the 18 cards use RETREAT, prune or VOID (see Lesson 2, <a href="#learn/the-board">The board</a>), and whether the deck has Hero File cards with no effect text. It does not say which deck is stronger.</p></section>
+      ${SD.map(deck).join('')}
+      <section class="ln-sd ln-duo"><h2>👥 Two players learning together</h2>
+        <p>Buy two different starter decks, one for each player, and learn by playing them against each other.</p>
+        <ul><li><b>Easiest pair: SD01 + SD03</b> (Red vs Blue). Few of their cards use RETREAT, prune or VOID, and each has two Hero File cards.</li>
+        <li><b>Newest pair: SD05 + SD06</b> (Orange vs Purple). Released together; more to read on each card. PB02 is a promo pack that is not sold on its own: in Indonesia it came with a purchase of SD05 or SD06. Ask your store whether it is included.</li></ul>
+        <p>Later, you can mix two starter decks of different colours into one deck: a deck can use up to <b>2 colours</b> ${ref('101.1')}. The <a href="#build">Deck Builder</a> checks the rules for you.</p>
+        ${sdBuy('SD01','SD03')}</section>
+      <ol class="ln-nsl">
+        <li class="ln-ns"><span class="ic" aria-hidden="true">🛠</span><div><h2>Build on it</h2><p>Put your starter deck into the Deck Builder and change a few cards at a time.</p><div class="ln-try-a"><a class="nw-btn ln-main" href="#build">Open the Deck Builder</a></div></div></li>
+        <li class="ln-ns"><span class="ic" aria-hidden="true">🏆</span><div><h2>See what wins</h2><p>Tournament Decks shows decklists from real events. Look for decks in your starter deck's colour.</p><div class="ln-try-a"><a class="nw-btn" href="#tourney">Open Tournament Decks</a></div></div></li>
+        <li class="ln-ns"><span class="ic" aria-hidden="true">➡️</span><div><h2>Keep going</h2><p>Practise in Battle Sim and find a Weekly Rush.</p><div class="ln-try-a"><a class="nw-btn" href="#learn/next-steps">Next steps</a></div></div></li>
+      </ol>
+      <div class="pd-box ln-soon"><b>Coming soon on MHR Deck Lab:</b> <b>Where to buy</b>: where to find Marvel Hero Rush products.</div>
+      ${afterHTML(load(), 'starter-decks')}
+      <p class="ln-src">Written by MHR Deck Lab (fan-made) from the official English card text. Play styles and complexity are our read from the card text, not tournament results; we don't list prices or stock. SD05 and SD06 have no official English name yet, so we call them by code and colour.</p>`;
   }
 
   function render(sub){
@@ -1102,6 +1187,12 @@
           if(el){ el.classList.add('on'); setTimeout(()=>el.scrollIntoView({ block:'center' }), 40); }
           else if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
         } else if(X.slug === 'quiz'){ w.innerHTML = finalQuizHTML(); }
+        else if(X.slug === 'starter-decks'){   /* v8.16 — #learn/starter-decks/<sd01..sd06> menggulir ke deck itu */
+          w.innerHTML = starterHTML();
+          const id = parts[1], el = id && w.querySelector('#sd-' + id.replace(/[^a-z0-9]/g,''));
+          if(el) setTimeout(()=>el.scrollIntoView({ block:'start' }), 40);
+          else if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+        }
         else w.innerHTML = nextHTML();
       } else if(L){
         const p = load(); p.last = L.slug; save(p);
@@ -1179,7 +1270,8 @@
   const slugFromHash = h => { const m = /^#learn\/([a-z0-9-]+)$/.exec(h||''); return m && LESSONS.some(L=>L.slug===m[1]) ? m[1] : null; };
   const api = { render, leave, progress, allDone, nextLesson, slugFromHash, lessons: LESSONS, NEWNOTE,
     glossary, cardKeywords, gid, mat: svgMat, extra: EXTRA, extraTitle, KW, SIMT, QN, bank: BANK, pickQuiz,
-    views: { index: indexHTML, lesson: lessonHTML, glossary: glossaryHTML, quiz: finalQuizHTML, next: nextHTML } };   /* v8.08 */
+    starters: SD,   /* v8.16 */
+    views: { index: indexHTML, lesson: lessonHTML, glossary: glossaryHTML, quiz: finalQuizHTML, next: nextHTML, starter: starterHTML } };   /* v8.08 */
   if(typeof window !== 'undefined'){ window.MHRLearn = api; window.renderLearn = render; }
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
