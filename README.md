@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.16** · 8 Desember 2026
+**Versi saat ini: v8.17** · 8 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -616,17 +616,31 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v8.17 — K2: bundle 2 pemain jadi SD03 + SD04 — 8 Desember 2026 *(`learn-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/check_learn.js`, `learn/starter-decks.html`)*
+
+- Keputusan Data: pasangan yang direkomendasikan untuk dua pemain = **SD03 (biru) + SD04 (hijau)**, menggantikan "Easiest pair:
+  SD01 + SD03". Alasan di halaman: keduanya bertema BATTLE-BASE Move (SD03: 4 kartu, SD04: 5) dan memakai karakter yang sama
+  (Captain America, New Captain America, Ant-Man, Hawkeye, Nick Fury). Tidak disebut "easiest": SD04 lebih rumit (RETREAT/
+  prune/VOID 6 vs 3), jadi hijau disarankan untuk pemain yang sudah paham dasar. Biru + hijau bisa digabung jadi satu deck
+  (maks 2 warna, 101.1). SD05 + SD06 tetap pasangan terbaru.
+- Kotak "Not sure? Start here": deck pertama SD03 (3 dari 18), lalu SD01 (4 dari 18); baris baru "Two players" menaut ke
+  `#learn/starter-decks/duo` (menggulir ke bagian bundle).
+- Tombol beli bundle (`k2-starter`) pindah ke SD03 + SD04 (tampil hanya bila kedua set lolos `CFG.sets`; saklar masih mati).
+- `check_learn.js`: jumlah kartu BATTLE-BASE Move SD03/SD04 dihitung ulang dari `cards.js`; rute `duo` dikenali.
+  Ringkasan statis `learn/starter-decks.html` ikut diperbarui.
+- `learn-ui.js?v=8.17`.
+
 ### v8.16 — K2 "Which Starter Deck should you buy?" (#learn/starter-decks) — 8 Desember 2026 *(`learn-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/check_learn.js`, `learn/`, `sitemap.xml`)*
 
 - Halaman baru Start Here (bahasa Inggris, untuk pemula US) lewat mesin `EXTRA` yang sama dengan glossary/quiz/next-steps:
   lead, kotak "Not sure? Start here", tabel perbandingan SD01–SD06 (deck, warna, karakter sampul, gaya, kompleksitas teks;
   di layar ≤640px jadi kartu bertumpuk), satu bagian per deck dengan kartu sampul `-001` (`cardBox`, teks resmi dari
-  `cards.js`), bundle 2 pemain (SD01+SD03 paling mudah, SD05+SD06 terbaru + catatan PB02), langkah sesudahnya.
+  `cards.js`), bundle 2 pemain (SD05+SD06 terbaru + catatan PB02; pasangan utama diganti SD03+SD04 di v8.17), langkah sesudahnya.
   Rute `#learn/starter-decks/<sd01..sd06>` menggulir ke deck itu.
 - Kompleksitas = bacaan kami dari teks kartu, bukan hasil turnamen: jumlah kartu (dari 18) yang memuat RETREAT/prune/VOID
   (SD01=4, SD02=6, SD03=3, SD04=6, SD05=8, SD06=14) dan kartu Hero File tanpa teks (SD01–SD04: 2, SD05/SD06: 0).
   Tanpa harga/stok. SD05/SD06 disebut dengan kode + warna (nama resmi Inggris belum ada).
-- Tombol beli: `MHRBuyUS.render('k2-starter', <kode set>)` per deck dan di bundle SD01+SD03; saklar `buy-us.js` masih mati,
+- Tombol beli: `MHRBuyUS.render('k2-starter', <kode set>)` per deck dan di bundle (v8.17: SD03+SD04); saklar `buy-us.js` masih mati,
   jadi belum tampil.
 - Placeholder "Starter Deck guide … coming soon" di Pelajaran 7 dan Next steps diganti tautan ke halaman baru; "Where to
   buy" tetap coming soon (K7). Tile baru "Which Starter Deck?" di "After the lessons"; langkah "Pick a starter deck" di

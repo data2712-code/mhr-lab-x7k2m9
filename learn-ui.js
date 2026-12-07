@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.16) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.17) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -23,6 +23,7 @@
    Sim Learn to Play → bot, placeholder K2/K7). Cek otomatis: node tools/check_learn.js.
    v8.16 (K2): #learn/starter-decks "Which Starter Deck should you buy?" (EXTRA + starterHTML, data SD);
    tombol beli lewat MHRBuyUS.render('k2-starter', kode set) — tidak tampil selama saklar buy-us.js mati.
+   v8.17: bundle 2 pemain K2 = SD03 + SD04 (keputusan Data); deck pertama SD03, lalu SD01; #learn/starter-decks/duo.
    Flag soon:true masih didukung untuk pelajaran baru yang belum ditulis.
    Halaman statis learn/<slug>.html (untuk Google & preview link) dibuat oleh
    tools/generate_learn_pages.js dari data LESSONS di berkas ini — WAJIB dijalankan ulang
@@ -1110,10 +1111,10 @@
     { k:'SD02', set:'MIND', col:'Yellow', cls:'kuning', cover:'Ultron', cx:2, n:6, hf:2, style:'Recycle small Machines',
       how:`Small <b>Lv1 Machine</b> characters keep coming back from your ${gl('retreat-area','RETREAT')}: War Machine SD02-010 and Vision SD02-015 place one into your ${gl('base','BASE')}, and Iron Man SD02-006 attaches two of them to itself, then moves one to BASE each turn. Ultron SD02-001 gets Power for every set card in your BASE. Vision SD02-009 and War Machine SD02-017 give an opponent's character Power-1000.`,
       cap:'The cover card: Power+1000 for each set card in your BASE.', good:'Players who like building up their BASE and reusing cards.' },
-    { k:'SD03', set:'SPACE', col:'Blue', cls:'biru', cover:'Captain America', cx:1, n:3, hf:2, style:'Move and react',
+    { k:'SD03', set:'SPACE', col:'Blue', cls:'biru', cover:'Captain America', cx:1, n:3, hf:2, bbm:4, style:'Move and react',
       how:`Several cards do something when they take a ${gl('battle-base-move','BATTLE-BASE Move')}: Nick Fury SD03-003, Captain America SD03-005 and Ant-Man SD03-007. Scarlet Witch SD03-018 can give one at the end of the turn. Falcon SD03-002 moves an opponent's character from a WING to their BASE. Captain America SD03-001 is a ${gl('counter','COUNTER')} that adds the Power of one of your opponent's characters to its own.`,
       cap:'The cover card: a COUNTER you can CALL on your opponent\'s turn.', good:'Players who like moving characters around and answering on the opponent\'s turn.' },
-    { k:'SD04', set:'TIME', col:'Green', cls:'hijau', cover:'Loki', cx:2, n:6, hf:2, style:'Discard for value',
+    { k:'SD04', set:'TIME', col:'Green', cls:'hijau', cover:'Loki', cx:2, n:6, hf:2, bbm:5, style:'Discard for value',
       how:`Some cards work from your ${gl('retreat-area','RETREAT')}: Baron Zemo SD04-008 and Captain America SD04-009 and SD04-014 do something when an effect makes you discard them. The Ant-Man cards (SD04-003, SD04-005, SD04-015) ${gl('prune','prune')} themselves from RETREAT for an effect. New Captain America SD04-004 has ${gl('block','BLOCK')}, and Winter Soldier SD04-017 and SD04-018 react to a BATTLE-BASE Move.`,
       cap:'The cover card: attaches to a Human character, changes its R to 0 and gives it Power+1000.', good:'Players who like combos and planning a few turns ahead.' },
     { k:'SD05', set:'', col:'Orange', cls:'orange', cover:'Odin', cx:3, n:8, hf:0, style:'Push opponents back',
@@ -1149,7 +1150,8 @@
         <h1>Which <em>Starter Deck</em> should you buy?</h1>
         <p class="lead">Marvel Hero Rush has six starter decks, SD01 to SD06. Each is built around <b>one colour</b> and one cover character, so any of them is a good way to learn. They differ in how they play and in how much there is to read on each card.</p></div>
       <div class="pd-box ln-tip ln-pick"><b>Not sure? Start here.</b>
-        <ul><li><b>New to card games:</b> start with <a href="#learn/starter-decks/sd01">SD01</a> (Red, Iron Man) or <a href="#learn/starter-decks/sd03">SD03</a> (Blue, Captain America). Fewer of their cards use RETREAT, prune or VOID, and each has two Hero File cards with no text, which are easy to learn with.</li>
+        <ul><li><b>New to card games:</b> start with <a href="#learn/starter-decks/sd03">SD03</a> (Blue, Captain America). It has the fewest cards that use RETREAT, prune or VOID (3 of 18) and two Hero File cards with no text, which are easy to learn with. Next: <a href="#learn/starter-decks/sd01">SD01</a> (Red, Iron Man), with 4 of 18.</li>
+        <li><b>Two players:</b> <a href="#learn/starter-decks/sd03">SD03</a> + <a href="#learn/starter-decks/sd04">SD04</a> (Blue vs Green). <a href="#learn/starter-decks/duo">See why below</a>.</li>
         <li><b>Already played the lessons or another card game:</b> any deck works. Pick the colour or character you like best.</li>
         <li><b>Want the newest decks:</b> <a href="#learn/starter-decks/sd05">SD05</a> (Orange, Odin) and <a href="#learn/starter-decks/sd06">SD06</a> (Purple, Thanos), released in Indonesia on 14 November 2026. Their card text is longer, so they suit players who know the basics.</li></ul></div>
       <section class="ln-sdt"><h2>All six at a glance</h2>
@@ -1157,12 +1159,12 @@
         <tbody>${SD.map(row).join('')}</tbody></table>
         <p class="ln-sd-note"><b>Text complexity</b> is our read from the card text, not tournament results: how many of the 18 cards use RETREAT, prune or VOID (see Lesson 2, <a href="#learn/the-board">The board</a>), and whether the deck has Hero File cards with no effect text. It does not say which deck is stronger.</p></section>
       ${SD.map(deck).join('')}
-      <section class="ln-sd ln-duo"><h2>👥 Two players learning together</h2>
+      <section class="ln-sd ln-duo" id="sd-duo"><h2>👥 Two players learning together</h2>
         <p>Buy two different starter decks, one for each player, and learn by playing them against each other.</p>
-        <ul><li><b>Easiest pair: SD01 + SD03</b> (Red vs Blue). Few of their cards use RETREAT, prune or VOID, and each has two Hero File cards.</li>
+        <ul><li><b>Our pick: SD03 + SD04</b> (Blue vs Green). Both decks are built around ${gl('battle-base-move','BATTLE-BASE Move')} (${SD[2].bbm} cards in SD03, ${SD[3].bbm} in SD04) and share the same characters: Captain America, New Captain America, Ant-Man, Hawkeye and Nick Fury. SD04 has more to read: ${SD[3].n} of its 18 cards use RETREAT, prune or VOID, against ${SD[2].n} in SD03, so give Green to the player who knows the basics.</li>
         <li><b>Newest pair: SD05 + SD06</b> (Orange vs Purple). Released together; more to read on each card. PB02 is a promo pack that is not sold on its own: in Indonesia it came with a purchase of SD05 or SD06. Ask your store whether it is included.</li></ul>
-        <p>Later, you can mix two starter decks of different colours into one deck: a deck can use up to <b>2 colours</b> ${ref('101.1')}. The <a href="#build">Deck Builder</a> checks the rules for you.</p>
-        ${sdBuy('SD01','SD03')}</section>
+        <p>Later, Blue and Green can become one deck: a deck can use up to <b>2 colours</b> ${ref('101.1')}, so you can mix SD03 and SD04 (or any two starter decks of different colours) in the <a href="#build">Deck Builder</a>, which checks the rules for you.</p>
+        ${sdBuy('SD03','SD04')}</section>
       <ol class="ln-nsl">
         <li class="ln-ns"><span class="ic" aria-hidden="true">🛠</span><div><h2>Build on it</h2><p>Put your starter deck into the Deck Builder and change a few cards at a time.</p><div class="ln-try-a"><a class="nw-btn ln-main" href="#build">Open the Deck Builder</a></div></div></li>
         <li class="ln-ns"><span class="ic" aria-hidden="true">🏆</span><div><h2>See what wins</h2><p>Tournament Decks shows decklists from real events. Look for decks in your starter deck's colour.</p><div class="ln-try-a"><a class="nw-btn" href="#tourney">Open Tournament Decks</a></div></div></li>
@@ -1189,7 +1191,7 @@
         } else if(X.slug === 'quiz'){ w.innerHTML = finalQuizHTML(); }
         else if(X.slug === 'starter-decks'){   /* v8.16 — #learn/starter-decks/<sd01..sd06> menggulir ke deck itu */
           w.innerHTML = starterHTML();
-          const id = parts[1], el = id && w.querySelector('#sd-' + id.replace(/[^a-z0-9]/g,''));
+          const id = parts[1], el = id && w.querySelector('#sd-' + id.replace(/[^a-z0-9]/g,''));   /* sd01..sd06, duo */
           if(el) setTimeout(()=>el.scrollIntoView({ block:'start' }), 40);
           else if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
         }

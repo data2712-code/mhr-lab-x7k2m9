@@ -55,7 +55,7 @@ const GUIDE = /^(panduan|faq|errata|rules)(\/.*)?$/;
 function known(h) {
   if (/^learn$/.test(h)) return true;
   let m = /^learn\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/.exec(h);
-  if (m) return m[2] ? ((m[1] === 'glossary' && ids.includes(m[2])) || (m[1] === 'starter-decks' && api.starters.some(d => d.k.toLowerCase() === m[2]))) : (slugs.has(m[1]) || !!api.extra[m[1]]);
+  if (m) return m[2] ? ((m[1] === 'glossary' && ids.includes(m[2])) || (m[1] === 'starter-decks' && (m[2] === 'duo' || api.starters.some(d => d.k.toLowerCase() === m[2])))) : (slugs.has(m[1]) || !!api.extra[m[1]]);
   m = /^sim\/(.*)$/.exec(h); if (m) return VIEW_RE.test(m[1]);
   m = /^set\/([A-Z0-9]+)$/.exec(h); if (m) return true;
   if (GUIDE.test(h)) return true;
@@ -79,9 +79,11 @@ api.starters.forEach(d => {
   ok(n === d.n, `${d.k}: n=${d.n}, cards.js menghitung ${n} kartu dengan RETREAT/prune/VOID`);
   const hf = cs.filter(c => /no effect text/i.test(c.e_en || '')).length;
   ok(hf === d.hf, `${d.k}: hf=${d.hf}, cards.js menghitung ${hf} kartu Hero File tanpa teks`);
+  if (d.bbm != null) { const b = cs.filter(c => /BATTLE-BASE Move/.test(c.e_en || '')).length; ok(b === d.bbm, `${d.k}: bbm=${d.bbm}, cards.js menghitung ${b} kartu BATTLE-BASE Move`); }
   ok(CARDS.some(c => c.no === d.k + '-001'), `${d.k}-001 (kartu sampul) tidak ada di cards.js`);
   for (const m of d.how.matchAll(/\b(SD0\d-\d{3})\b/g)) ok(CARDS.some(c => c.no === m[1]), `${d.k}: kartu ${m[1]} tidak ada di cards.js`);
 });
+ok(api.starters[2].k === 'SD03' && api.starters[3].k === 'SD04', 'starters: urutan SD berubah (teks bundle memakai SD[2]/SD[3])');
 ok(/k2-starter/.test(fs.readFileSync(path.join(ROOT, 'learn-ui.js'), 'utf8')), "starter-decks: kampanye 'k2-starter' hilang");
 
 /* 4 — kuis */
