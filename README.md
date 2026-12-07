@@ -640,9 +640,9 @@ Semua tanpa login dan tanpa database baru. Bahasa Inggris, fan-made.
   `tools/generate_card_pages.py` (`LEARN_URL`) sudah ikut diubah. Karena Python tidak tersedia, berkas ditulis lewat port Node
   1:1 dari `render()`; port itu lebih dulu dicek menghasilkan ke-517 halaman lama byte demi byte. Jadi menjalankan generator
   Python nanti tidak akan mengubah halaman ini lagi. Tiap berkas hanya bertambah 2 baris; `<lastmod>` kartu di sitemap tidak diubah.
-  Tambahan: 454 halaman **karakter** juga mendapat tautan "How to read a card →" ke `learn/deck-and-cards.html` (pelajaran 1;
-  `READ_CARD_URL`, `render(..., read_link=True)` di `page_html()`). 63 halaman Rush Point tidak mendapatkannya karena tidak
-  punya Lv/Range/Power untuk dibaca. Ditulis dengan port Node yang sama; port lebih dulu dicek identik dengan 517 halaman sekarang.
+  Tambahan: semua 517 halaman (454 karakter + 63 Rush Point) juga mendapat tautan "How to read a card →" ke
+  `learn/deck-and-cards.html` (pelajaran 1, yang juga menjelaskan kartu Rush Point; `READ_CARD_URL` di `render()`, tanpa syarat).
+  Ditulis dengan port Node yang sama; port lebih dulu dicek identik dengan halaman yang ada.
 - **SEO / berbagi**: `share-preview.js` hanya untuk link binder/deck (Worker `/b/`, `/d/`), jadi Start Here tetap memakai
   halaman statis `learn/*.html`. Generator kini: banner baru **`og-learn.jpg`** (1200×630) + `og:image:width/height/alt`,
   `og:locale`, JSON-LD (Course / Article / DefinedTermSet / Quiz), tautan prev/next & "Start Here" antar halaman statis, Key
