@@ -219,11 +219,13 @@
   r('RS-011', 'battle', 'owner', [], [
     'Choosing a new target after a COUNTER CALL or another change',
     'If the original Attack Target becomes invalid (for example a COUNTER CALL fills the attacked empty area, or the attacker\'s R drops), the attacker picks a new valid target within R and cannot cancel the attack.',
+    'The new target may be the Character that was just COUNTER CALLed into the attacked area.',
     'A new Counter Step then begins. If no valid target is left, the battle ends.',
     'A COUNTER CALL that does not change the original target causes no new target choice.'
   ], [
     'Memilih target baru setelah COUNTER CALL atau perubahan lain',
     'Bila Attack Target awal tidak lagi sah (misalnya COUNTER CALL mengisi area kosong yang diserang, atau R penyerang turun), penyerang memilih target sah baru dalam jangkauan R dan tidak bisa membatalkan serangan.',
+    'Target baru boleh Karakter yang baru di-COUNTER CALL ke area yang diserang.',
     'Lalu Counter Step baru dimulai. Bila tidak ada target sah, pertarungan berakhir.',
     'COUNTER CALL yang tidak mengubah target awal tidak menyebabkan pemilihan target baru.'
   ]);
@@ -263,6 +265,15 @@
     'Serangan yang digagalkan counter, kehilangan target, atau berakhir karena R turun ke 0 tetap dihitung.',
     'Hanya Karakter yang tidak pernah mendeklarasikan serangan yang "tidak menyerang".'
   ]);
+  r('RS-098', 'battle', 'owner', [], [
+    'DOUBLE ATTACK: the second attack does not have to come right away',
+    'Another Character in the same group may attack first, for example WING 1, then WING 2, then WING 1 again.',
+    'The second chance is lost once attacking moves on to the next group (FRONT, then WING, then BACK), or when you choose not to attack with that Character.'
+  ], [
+    'DOUBLE ATTACK: serangan kedua tidak harus langsung',
+    'Karakter lain di kelompok yang sama boleh menyerang dulu, misalnya WING 1, lalu WING 2, lalu WING 1 lagi.',
+    'Kesempatan kedua hilang begitu giliran serang pindah ke kelompok berikutnya (FRONT, lalu WING, lalu BACK), atau bila Anda memilih Karakter itu tidak menyerang.'
+  ]);
   r('RS-034', 'battle', 'owner', [], [
     'BOTH LOSE counts as losing the fight for both Characters',
     '"Loses the fight" and "enters RETREAT by losing the fight" effects trigger on BOTH LOSE. Nobody "wins the fight", so "wins the fight" effects (and [ASSAULT]) do not trigger.',
@@ -286,11 +297,13 @@
   r('RS-064', 'battle', 'owner', ['SD05-003', 'SD06-001'], [
     'QUICK ATTACK and ONSLAUGHT',
     'QUICK ATTACK: in its controller\'s turn, the card in BATTLE is not retreated by BOTH LOSE.',
-    'ONSLAUGHT: when its attack hits a Weakness, you get 1 more Rush Point, unless you already have 9.'
+    'ONSLAUGHT: when its attack on a Weakness succeeds, you get 1 more Rush Point, unless you already have 9. This includes an AIR STRIKE attack on an area with a Character in it, since that area counts as a Weakness.',
+    'A fight won with [ASSAULT] gets no extra Rush Point from ONSLAUGHT.'
   ], [
     'QUICK ATTACK dan ONSLAUGHT',
     'QUICK ATTACK: di giliran pengendalinya, kartu di BATTLE tidak di-retreat oleh BOTH LOSE.',
-    'ONSLAUGHT: saat serangannya mengenai Weakness, Anda mendapat 1 Rush Point tambahan, kecuali sudah 9.'
+    'ONSLAUGHT: saat serangannya ke Weakness berhasil, Anda mendapat 1 Rush Point tambahan, kecuali sudah 9. Termasuk serangan AIR STRIKE ke area yang berisi Karakter, karena area itu dihitung sebagai Weakness.',
+    'Pertarungan yang dimenangkan lewat [ASSAULT] tidak mendapat Rush Point tambahan dari ONSLAUGHT.'
   ]);
 
   /* ---------- D. Counter ---------- */
@@ -298,12 +311,14 @@
     'Counter Step and Counter Phase: players alternate until both pass',
     'Players take 1 action at a time, starting with the opponent of the turn player. A player may act more than once in the same window.',
     'The window ends only when both players pass in a row.',
+    'When [BLOCK] changes the Attack Target, the same Counter Step goes on: players keep alternating until both pass in a row. It does not start over.',
     'COUNTER CALL is limited to once per player per turn in Counter Steps, and once more in the Counter Phase.',
     'The Head Judge agrees: "A attacks, B passes, A counters, B passes, A counters, B counters … A passes, B passes, then the battle resolves."'
   ], [
     'Counter Step dan Counter Phase: pemain bergantian sampai keduanya pass',
     'Pemain mengambil 1 aksi bergantian, dimulai dari lawan pemain giliran. Seorang pemain boleh beraksi lebih dari sekali di jendela yang sama.',
     'Jendela berakhir hanya bila kedua pemain pass berturut-turut.',
+    'Bila [BLOCK] mengubah Attack Target, Counter Step yang sama berlanjut: pemain tetap bergantian sampai keduanya pass berturut-turut. Counter Step tidak dimulai ulang.',
     'COUNTER CALL dibatasi satu kali per pemain per giliran di Counter Step, dan satu kali lagi di Counter Phase.',
     'Head Judge setuju: "A menyerang, B pass, A counter, B pass, A counter, B counter … A pass, B pass, lalu pertarungan ditentukan."'
   ]);

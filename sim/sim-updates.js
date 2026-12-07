@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-07', t: 'rules', v: 'o2.79',
+      en: { h: 'Rulings: BLOCK, Double Attack, new target, ONSLAUGHT', b: [
+        'ONSLAUGHT now gives its extra Rush Point only for an attack on a Weakness (an empty area, or an area attacked with AIR STRIKE). A fight won with [ASSAULT] still gives 1 Rush Point, but no extra one from ONSLAUGHT.',
+        'Already how the simulator worked, now written in Rules: after [BLOCK] changes the Attack Target, the same Counter Step goes on until both players pass in a row; a DOUBLE ATTACK Character may wait while another Character of the same group attacks, but loses its second chance once attacking moves to the next group; after a COUNTER CALL into the attacked Weakness, the attacker may pick the Character that was just called.',
+        'Rules RS-011, RS-017, RS-064 and RS-098.'
+      ] },
+      id: { h: 'Ruling: BLOCK, Double Attack, target baru, ONSLAUGHT', b: [
+        'ONSLAUGHT kini memberi Rush Point tambahan hanya untuk serangan ke Weakness (area kosong, atau area yang diserang dengan AIR STRIKE). Pertarungan yang dimenangkan lewat [ASSAULT] tetap memberi 1 Rush Point, tetapi tanpa tambahan dari ONSLAUGHT.',
+        'Sudah begini sebelumnya, kini ditulis di Rules: sesudah [BLOCK] mengubah Attack Target, Counter Step yang sama berlanjut sampai kedua pemain pass berturut-turut; Karakter DOUBLE ATTACK boleh menunggu Karakter lain di kelompok yang sama menyerang dulu, tetapi kesempatan keduanya hilang begitu giliran serang pindah kelompok; sesudah COUNTER CALL ke Weakness yang diserang, penyerang boleh memilih Karakter yang baru dipanggil itu.',
+        'Rules RS-011, RS-017, RS-064, dan RS-098.'
+      ] }
+    },
+    {
       d: '2026-12-07', t: 'news', v: 'o2.78',
       en: { h: 'BP02 Doomsday: effects for the 10 cards with provisional numbers', b: [
         'The 10 BP02 cards that MHR Deck Lab shows with provisional numbers (087–096: Beast, Iceman, Professor X, four Doombots, Gambit, Nightcrawler and Spectrum) now have their effects in the simulator, so all 97 BP02 cards are covered. BP02 stays hidden in the Battle Sim until the set opens.',
