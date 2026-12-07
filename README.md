@@ -616,7 +616,7 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
-### v8.08 — K1 penutup: Glossary, Final quiz, Next steps + SEO Start Here — 7 Desember 2026 *(`learn-ui.js`, `home-ui.js`, `set-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/generate_card_pages.py`, `tools/check_learn.js` baru, `learn/` (+ `glossary.html`, `quiz.html`, `next-steps.html`), `og-learn.jpg` baru, `sitemap.xml`)*
+### v8.08 — K1 penutup: Glossary, Final quiz, Next steps + SEO Start Here — 7 Desember 2026 *(`learn-ui.js`, `home-ui.js`, `set-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/generate_card_pages.py`, `cards/*.html`, `tools/check_learn.js` baru, `learn/` (+ `glossary.html`, `quiz.html`, `next-steps.html`), `og-learn.jpg` baru, `sitemap.xml`)*
 
 Semua tanpa login dan tanpa database baru. Bahasa Inggris, fan-made.
 - **`#learn/glossary`** (+ `#learn/glossary/<istilah>` untuk tautan langsung): 56 istilah = 8 kata kunci bab 305 CR (COUNTER,
@@ -635,6 +635,11 @@ Semua tanpa login dan tanpa database baru. Bahasa Inggris, fan-made.
   (termasuk sudah-login) dan diganti kartu kecil "Continue →" ke Next steps.
 - **Tautan internal**: popup kartu menampilkan kata kunci 305 di teks kartu (+ COUNTER ACTI) → glossary, plus "How to read a
   card" → pelajaran 1 (popup tertutup saat tautan diklik). Halaman Set starter deck (SD..) dapat tombol "Learn to play".
+- **Halaman statis kartu `cards/*.html`** (517 berkas): tautan kedua di bawah "Buka di MHR Deck Lab →", yaitu "New to Marvel Hero
+  Rush? Start Here: How to Play →" ke `https://mhrdecklab.com/learn/` (+ gaya `a.learn`). Template di
+  `tools/generate_card_pages.py` (`LEARN_URL`) sudah ikut diubah. Karena Python tidak tersedia, berkas ditulis lewat port Node
+  1:1 dari `render()`; port itu lebih dulu dicek menghasilkan ke-517 halaman lama byte demi byte. Jadi menjalankan generator
+  Python nanti tidak akan mengubah halaman ini lagi. Tiap berkas hanya bertambah 2 baris; `<lastmod>` kartu di sitemap tidak diubah.
 - **SEO / berbagi**: `share-preview.js` hanya untuk link binder/deck (Worker `/b/`, `/d/`), jadi Start Here tetap memakai
   halaman statis `learn/*.html`. Generator kini: banner baru **`og-learn.jpg`** (1200×630) + `og:image:width/height/alt`,
   `og:locale`, JSON-LD (Course / Article / DefinedTermSet / Quiz), tautan prev/next & "Start Here" antar halaman statis, Key

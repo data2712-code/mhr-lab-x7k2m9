@@ -60,6 +60,8 @@ OUT_DIR = os.path.join(ROOT, 'cards')
 SITEMAP = os.path.join(ROOT, 'sitemap.xml')
 SITE = 'https://mhrdecklab.com'
 NL = '\r\n'   # akhir baris berkas yang ditulis (sama dengan isi repo)
+# v8.08 — tautan internal ke Start Here (halaman statis learn/, dibuat tools/generate_learn_pages.js)
+LEARN_URL = f"{SITE}/learn/"
 
 def load_cards():
     """
@@ -116,6 +118,7 @@ def render(no, nm, desc, line2):
        min-height:100vh;margin:0;padding:24px;text-align:center;gap:14px}}
   img{{width:200px;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.5)}}
   a{{color:#F2B01E;text-decoration:none;font-weight:700}}
+  a.learn{{color:#C9CFD8;font-size:13px;font-weight:600}}
 </style>
 </head>
 <body>
@@ -123,6 +126,7 @@ def render(no, nm, desc, line2):
   <div>{esc(nm)} · {esc(no)}</div>
   <div>{esc(line2)}</div>
   <a href="{esc(redirect_url)}">Buka di MHR Deck Lab →</a>
+  <a class="learn" href="{LEARN_URL}">New to Marvel Hero Rush? Start Here: How to Play →</a>
   <script>location.replace({json.dumps(redirect_url)});</script>
 </body>
 </html>
