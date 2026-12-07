@@ -62,6 +62,7 @@ SITE = 'https://mhrdecklab.com'
 NL = '\r\n'   # akhir baris berkas yang ditulis (sama dengan isi repo)
 # v8.08 — tautan internal ke Start Here (halaman statis learn/, dibuat tools/generate_learn_pages.js)
 LEARN_URL = f"{SITE}/learn/"
+READ_CARD_URL = f"{SITE}/learn/deck-and-cards.html"   # pelajaran 1: cara membaca kartu (hanya halaman karakter)
 
 def load_cards():
     """
@@ -90,8 +91,10 @@ def load_cards():
 def esc(s):
     return html.escape(str(s), quote=True)
 
-def render(no, nm, desc, line2):
-    """Kerangka halaman yang sama untuk karakter maupun Rush Point."""
+def render(no, nm, desc, line2, read_link=False):
+    """Kerangka halaman yang sama untuk karakter maupun Rush Point.
+    read_link=True (karakter): tambah tautan "How to read a card" ke pelajaran 1."""
+    read = f'  <a class="learn" href="{READ_CARD_URL}">How to read a card →</a>\n' if read_link else ''
     img_url = f"{SITE}/images/{no}.jpg"
     page_url = f"{SITE}/cards/{no}.html"
     redirect_url = f"{SITE}/#c={no}"
@@ -127,7 +130,7 @@ def render(no, nm, desc, line2):
   <div>{esc(line2)}</div>
   <a href="{esc(redirect_url)}">Buka di MHR Deck Lab →</a>
   <a class="learn" href="{LEARN_URL}">New to Marvel Hero Rush? Start Here: How to Play →</a>
-  <script>location.replace({json.dumps(redirect_url)});</script>
+{read}  <script>location.replace({json.dumps(redirect_url)});</script>
 </body>
 </html>
 """
@@ -142,7 +145,7 @@ def page_html(c):
     f = c.get('f', '')
     stats = f"Lv{l} · Range {r} · Power {p}"
     desc = stats + (f" · {f}" if f else "") + " — Marvel Hero Rush TCG (MHR Deck Lab, fan-made)"
-    return render(no, nm, desc, stats)
+    return render(no, nm, desc, stats, read_link=True)
 
 def rp_page_html(r):
     no = r['no']
