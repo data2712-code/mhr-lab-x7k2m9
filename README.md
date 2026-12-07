@@ -643,6 +643,8 @@ Semua tanpa login dan tanpa database baru. Bahasa Inggris, fan-made.
   Tambahan: semua 517 halaman (454 karakter + 63 Rush Point) juga mendapat tautan "How to read a card →" ke
   `learn/deck-and-cards.html` (pelajaran 1, yang juga menjelaskan kartu Rush Point; `READ_CARD_URL` di `render()`, tanpa syarat).
   Ditulis dengan port Node yang sama; port lebih dulu dicek identik dengan halaman yang ada.
+  Tambahan: semua 517 halaman juga menaut ke "Glossary: keywords and game terms →" (`learn/glossary.html`, `GLOSSARY_URL`).
+  Urutan tautan di bawah "Buka di MHR Deck Lab →": Start Here → How to read a card → Glossary.
 - **SEO / berbagi**: `share-preview.js` hanya untuk link binder/deck (Worker `/b/`, `/d/`), jadi Start Here tetap memakai
   halaman statis `learn/*.html`. Generator kini: banner baru **`og-learn.jpg`** (1200×630) + `og:image:width/height/alt`,
   `og:locale`, JSON-LD (Course / Article / DefinedTermSet / Quiz), tautan prev/next & "Start Here" antar halaman statis, Key

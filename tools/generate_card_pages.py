@@ -63,6 +63,7 @@ NL = '\r\n'   # akhir baris berkas yang ditulis (sama dengan isi repo)
 # v8.08 — tautan internal ke Start Here (halaman statis learn/, dibuat tools/generate_learn_pages.js)
 LEARN_URL = f"{SITE}/learn/"
 READ_CARD_URL = f"{SITE}/learn/deck-and-cards.html"   # pelajaran 1: cara membaca kartu (karakter & Rush Point)
+GLOSSARY_URL = f"{SITE}/learn/glossary.html"          # kata kunci bab 305 + istilah permainan
 
 def load_cards():
     """
@@ -93,7 +94,7 @@ def esc(s):
 
 def render(no, nm, desc, line2):
     """Kerangka halaman yang sama untuk karakter maupun Rush Point
-    (keduanya menaut ke Start Here dan ke "How to read a card", pelajaran 1)."""
+    (keduanya menaut ke Start Here, ke "How to read a card" (pelajaran 1) dan ke Glossary)."""
     img_url = f"{SITE}/images/{no}.jpg"
     page_url = f"{SITE}/cards/{no}.html"
     redirect_url = f"{SITE}/#c={no}"
@@ -130,6 +131,7 @@ def render(no, nm, desc, line2):
   <a href="{esc(redirect_url)}">Buka di MHR Deck Lab →</a>
   <a class="learn" href="{LEARN_URL}">New to Marvel Hero Rush? Start Here: How to Play →</a>
   <a class="learn" href="{READ_CARD_URL}">How to read a card →</a>
+  <a class="learn" href="{GLOSSARY_URL}">Glossary: keywords and game terms →</a>
   <script>location.replace({json.dumps(redirect_url)});</script>
 </body>
 </html>
