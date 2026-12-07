@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.09) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.10) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -507,7 +507,11 @@
         <ul>
           <li>They may CALL (play) only <b>1</b> Character in the Action Phase instead of 3 ${ref('303.2.a.3.1.2.3')}.</li>
           <li>They <b>skip the Battle Phase</b>, so nobody attacks on turn 1 ${ref('303.2.a.4.1')}.</li>
-          <li>Everything else is normal: they still draw 2 in the Draw Phase and may still do Base Deployment.</li>
+        </ul>
+        <b>Still allowed on that turn:</b>
+        <ul>
+          <li><b>Base Deployment</b>: set 1 card from their HAND <b>face-down</b> into their BASE, then <b>draw 1 card</b> ${ref('303.2.a.3.1.1')}.</li>
+          <li>The normal Draw Phase: they draw 2 cards ${ref('303.2.a.2.1')}.</li>
         </ul></div>
       ${tip('What makes a good opening hand?','A few Lv1–3 Characters you can play right away. A hand full of Lv5–6 cards is hard to start with, because big Characters need cards on the FIELD to pay for them (Lesson 4).')}
       ${oops('thinking the mulligan is all-or-nothing. You choose which cards go back: 0, some or all 6.')}`,
@@ -520,7 +524,8 @@
     quiz:[
       {q:'Where do the cards you mulligan go?', o:['RETREAT','The bottom of your Deck, then you shuffle','The VOID'], a:1, why:'Put them face-down on the bottom, draw the same number, then shuffle your Deck (303.1.e).'},
       {q:'It is the first player\'s very first turn. What can they do?', o:['CALL up to 3 Characters and attack','CALL 1 Character, and skip the Battle Phase','Nothing except draw'], a:1, why:'On their first turn the first player may CALL only once (303.2.a.3.1.2.3) and skips the Battle Phase (303.2.a.4.1).'},
-      {q:'Does the first player draw in their first Draw Phase?', o:['Yes, 2 cards like every turn','No, the first player never draws on turn 1'], a:0, why:'The Draw Phase rule (303.2.a.2.1) has no exception for the first turn: the Turn Player draws 2.'}
+      {q:'Does the first player draw in their first Draw Phase?', o:['Yes, 2 cards like every turn','No, the first player never draws on turn 1'], a:0, why:'The Draw Phase rule (303.2.a.2.1) has no exception for the first turn: the Turn Player draws 2.'},
+      {q:'On their very first turn, may the first player set a card face-down in their BASE?', o:['No, only 1 CALL is allowed on turn 1','Yes: Base Deployment, then draw 1 card'], a:1, why:'The first-turn limit is only on CALL and the Battle Phase. Base Deployment works as usual: set 1 card face-down, then draw 1 (303.2.a.3.1.1).'}
     ],
     sim:{k:2, t:'Your first turn: set, CALL, attack'}
   },
@@ -538,7 +543,7 @@
       <h3>3. Action Phase ${ref('303.2.a.3')}</h3>
       <p>This is where you build your board. Do any of these, in any order, then say you are done ${ref('303.2.a.3.2')}:</p>
       <div class="ln-acts">
-        <div><b>Base Deployment</b> <small>once per turn</small> ${ref('303.2.a.3.1.1')}<p>Put 1 card from your HAND face-down into your BASE, then draw 1 card. It costs nothing and gives you a card back, so it is almost always worth doing.</p></div>
+        <div><b>Base Deployment</b> <small>once per turn, first turn included</small> ${ref('303.2.a.3.1.1')}<p>Put 1 card from your HAND face-down into your BASE, then draw 1 card. It costs nothing and gives you a card back, so it is almost always worth doing.</p></div>
         <div><b>CALL</b> <small>up to 3 times (1 on the first player's first turn)</small> ${ref('303.2.a.3.1.2')}<p>Put a Character from your HAND onto your FIELD: into an empty BATTLE spot or into your BASE.</p></div>
         <div><b>BATTLE-BASE MOVE</b> <small>once per Character per turn</small> ${ref('303.2.a.3.1.3')}<p>Move a Character between BATTLE and BASE. A Character that came onto the FIELD this turn cannot do this yet ${ref('303.2.a.3.1.3.3')}. A face-down card that was flipped face-up is the exception ${ref('301.22.b')}.</p></div>
         <div><b>Activated effects</b> ${ref('303.2.a.3.1.4')}<p>Use an ACTI or COUNTER ACTI effect on one of your cards (Lesson 6).</p></div>

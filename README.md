@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.09** · 7 Desember 2026
+**Versi saat ini: v8.10** · 7 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,17 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.10 — Pelajaran 3: giliran pertama tetap boleh Base Deployment — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE`), `learn/`)*
+
+Permintaan pemilik: pemain pertama di giliran pertamanya selain hanya boleh CALL 1 Character, tetap boleh set kartu face-down
+dan draw 1 kartu. Sebelumnya hanya disebut sekilas ("may still do Base Deployment").
+- Kotak "The first player's first turn is limited" di pelajaran 3 kini dua bagian: yang dibatasi (CALL 1×, Battle Phase dilewati)
+  dan **"Still allowed on that turn"**: Base Deployment = set 1 kartu dari HAND face-down ke BASE lalu draw 1 (303.2.a.3.1.1),
+  plus Draw Phase biasa (draw 2, 303.2.a.2.1).
+- Soal baru di "Check yourself" pelajaran 3 (bank kuis 24 → 25 soal).
+- Pelajaran 5: label Base Deployment jadi "once per turn, first turn included".
+- Rules (`GUIDE`, kotak giliran pertama): kalimat Base Deployment diperjelas dengan set face-down + draw 1.
 
 ### v8.09 — Pelajaran 2: papan bergaya playmat — 7 Desember 2026 *(`learn-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `learn/`)*
 

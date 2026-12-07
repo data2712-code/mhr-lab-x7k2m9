@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.09">
+<meta name="version" content="8.10">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -4079,7 +4079,7 @@
 <script src="buy-us.js?v=8.03"></script>
 <script src="set-ui.js?v=8.08"></script>
 <!-- v8.04 — K1 "Start Here: How to Play" (#learn, #learn/<slug>), tanpa login, progres di localStorage -->
-<script src="learn-ui.js?v=8.09"></script>
+<script src="learn-ui.js?v=8.10"></script>
 <!-- v6.65 — halaman Tournament Decks (Fase 4): servis data Supabase public.tournaments -->
 <script src="tournaments.js?v=7.02"></script>
 <script src="events.js?v=8.02"></script>
@@ -4126,7 +4126,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.09</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.10</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -8344,7 +8344,8 @@ const GUIDE = `
   <div class="pd-box warn"><b>First player's first turn:</b> Action CALL is limited to
     <b>1 time</b> (instead of 3) <span class="pd-ref">303.2.a.3.1.2.3</span>, and the
     <b>entire Battle Phase is skipped</b> <span class="pd-ref">303.2.a.4.1</span>. Base Deployment is
-    still allowed as normal.</div>
+    still allowed as normal: set 1 card face-down in your BASE, then draw 1 card
+    <span class="pd-ref">303.2.a.3.1.1</span>.</div>
 </div>
 
 <div class="pd-sec" id="pd-kartu">
