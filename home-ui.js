@@ -331,10 +331,10 @@
       ? `<a class="bs-me" href="#dashboard" data-hm-tab="perf"><span>Your practice record</span><b>${s.n} game${s.n>1?'s':''} · ${simRec(s)}</b><i>See it in Performance →</i></a>`
       : `<div class="bs-me"><span>Your practice record</span><b>No online games yet</b><i>Test a deck in Find a match or invite a friend.</i></div>`;
   }
-  function simHeroHTML(mode){
+  function simHeroHTML(mode, second){   /* v8.18: second = di bawah hero Start Here (belum login), ukuran ringkas */
     const user = mode === 'user';
     const tiles = SIM_MODES.map(([k, ic, t, sub])=>`<a class="bs-mode" href="#sim/${k}"><span class="ic" aria-hidden="true">${ic}</span><span><b>${t}</b><i>${sub}</i></span></a>`).join('');
-    return `<section class="bs-hero${user?' bs-user':''}">
+    return `<section class="bs-hero${user||second?' bs-user':''}${second?' bs-second':''}">
       <div class="bs-txt">
         <span class="nh-kick">⚔️ Battle Sim · Practice &amp; deck testing</span>
         <h2 class="nh-h1">Practise here. <em>Win at the table.</em></h2>
@@ -603,10 +603,14 @@
     const learn = learnHTML(mode);   /* v8.04 */
     if(mode === 'user') return [simHeroHTML(mode), rk, `<div id="hmMe">${welcomeHTML(me.data)}</div>`, learn, cd, news, pop,
       featsHTML('Everything on MHR Deck Lab', 'Tools you might not have tried yet.'), seriesHTML()];
-    if(mode === 'short') return [simHeroHTML(mode), learn, rk, introShortHTML(), cd, news, pop,
+    /* v8.18 — belum login: Start Here (Learn to Play) jadi headline utama, Battle Sim turun ke bagian kedua.
+       Kalau semua pelajaran sudah selesai, kembali ke urutan lama (hero Battle Sim + kartu kecil Next steps). */
+    const lh = learnHeroHTML();
+    const top = lh ? [lh, simHeroHTML(mode, true)] : [simHeroHTML(mode), learn];
+    if(mode === 'short') return [...top, rk, introShortHTML(), cd, news, pop,
       featsHTML('What you can do here', 'Everything for Marvel Hero Rush players — from your first deck to your next tournament.'),
       pathsHTML(), seriesHTML(), accountHTML(), finalHTML()];
-    return [simHeroHTML(mode), learn, rk, heroHTML(), statsHTML(),
+    return [...top, rk, heroHTML(), statsHTML(),
       featsHTML('What you can do here', 'Everything for Marvel Hero Rush players — from your first deck to your next tournament.'),
       cd, pathsHTML(), news, pop, seriesHTML(), accountHTML(), finalHTML()];
   }
@@ -638,6 +642,39 @@
         <ol>${S(1,'Score 9 Rush Points','Hit empty spots on your opponent\'s side to win.')}${S(2,'Build a 50-card deck','Up to 2 colours, up to 3 of each name.')}${S(3,'Set, CALL, attack','What you do in each turn, step by step.')}${S(4,'Defend with COUNTER','Answer attacks during your opponent\'s turn.')}</ol>
         <div class="ln-try-a"><a class="nw-btn ln-main" href="${go}">${pr && pr.done ? `▶ Continue (${pr.done}/${pr.total})` : '▶ Start learning'}</a><a class="hm-link" href="#sim/learn">Practise it in Battle Sim →</a></div>
         <small>Short lessons with pictures and a quick quiz. Battle Sim practice needs a free account; the lessons don't.</small>
+      </section>`;
+    }catch(e){ return ''; }
+  }
+
+  /* v8.18 — hero "Start Here: Learn to Play" untuk pengunjung yang belum login (full/short). Kiri: judul + CTA;
+     kanan: jalur pelajaran (MHRLearn.lessons) dengan pelajaran berikutnya disorot. Mengembalikan '' bila semua
+     pelajaran selesai (layout() lalu memakai hero Battle Sim). learn-ui.js gagal dimuat → hero tetap tampil tanpa
+     daftar pelajaran (4 langkah statis). */
+  function learnHeroHTML(){
+    try{
+      const L = window.MHRLearn;
+      if(L && L.allDone()) return '';
+      const pr = L ? L.progress() : null, nx = L ? L.nextLesson() : null;
+      const started = !!(pr && pr.done && nx);
+      const go = started ? `#learn/${nx.slug}` : '#learn';
+      const list = L && Array.isArray(L.lessons) ? L.lessons.filter(x=>!x.soon) : [];
+      const S = (n, t, d) => `<li><b>${n}</b><span><strong>${t}</strong>${d}</span></li>`;
+      const side = list.length
+        ? `<div class="lh-path"><div class="lh-path-h"><span>🎓 ${list.length} short lessons</span>${pr ? `<i>${pr.done} of ${pr.total} done</i>` : ''}</div>
+            ${pr ? `<div class="ln-bar"><i style="width:${Math.round(100*pr.done/Math.max(1,pr.total))}%"></i></div>` : ''}
+            <ol>${list.map(x=>`<li${nx && x.slug===nx.slug ? ' class="nx"' : ''}><a href="#learn/${E(x.slug)}"><b>${E(x.n)}</b><span>${E(x.title)}</span><i>${E(x.min)} min</i></a></li>`).join('')}</ol>
+            <a class="lh-more" href="#learn/glossary">Glossary</a><a class="lh-more" href="#learn/quiz">Rules quiz</a><a class="lh-more" href="#learn/starter-decks">Which Starter Deck?</a></div>`
+        : `<ol class="lh-steps">${S(1,'Score 9 Rush Points','Hit empty spots on your opponent&#39;s side to win.')}${S(2,'Build a 50-card deck','Up to 2 colours, up to 3 of each name.')}${S(3,'Set, CALL, attack','What you do in each turn, step by step.')}${S(4,'Defend with COUNTER','Answer attacks during your opponent&#39;s turn.')}</ol>`;
+      return `<section class="lh-hero" aria-label="Start Here: Learn to play">
+        <div class="lh-txt">
+          <span class="nh-kick">🎓 Start Here · free · no account needed</span>
+          <h2 class="nh-h1">New to Marvel Hero Rush? <em>Learn to play.</em></h2>
+          <p class="lead">Short lessons with pictures and a quick quiz take you from "what is this game?" to your first real match: how to win, read a card, set up the board, play a turn and win battles.</p>
+          <div class="nh-ctas"><a class="nh-btn main lh-play" href="${go}">${started ? `▶ Continue: ${E(nx.n+'. '+nx.title)}` : '▶ Start learning'}</a>
+            <a class="hm-link" href="#sim/learn">Then practise it in Battle Sim →</a></div>
+          <span class="bs-note">${started ? `${pr.done} of ${pr.total} lessons complete · your progress is saved on this device` : 'About 40 minutes in total · take it one lesson at a time'}</span>
+        </div>
+        ${side}
       </section>`;
     }catch(e){ return ''; }
   }

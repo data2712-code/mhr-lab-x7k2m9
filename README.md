@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.17** · 8 Desember 2026
+**Versi saat ini: v8.18** · 8 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,18 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.18 — Beranda: Start Here (Learn to Play) jadi headline untuk yang belum login — 8 Desember 2026 *(`home-ui.js`, `index.html`)*
+
+- Permintaan Data: pengunjung yang **belum login** (tampilan `full` dan `short`) sekarang disambut hero **"New to Marvel Hero
+  Rush? Learn to play."** (`learnHeroHTML()`), menggantikan pita Start Here yang dulu ada di bawah hero Battle Sim. Kiri: judul,
+  tombol ▶ Start learning (atau ▶ Continue: pelajaran berikutnya bila sudah mulai) + tautan ke Learn to Play di Battle Sim.
+  Kanan: daftar pelajaran 0–7 dengan menit baca, pelajaran berikutnya disorot, bar progres, dan tautan Glossary / Rules quiz /
+  Which Starter Deck?. Bila `learn-ui.js` gagal dimuat, kanan diganti 4 langkah statis.
+- Hero Battle Sim turun ke bagian kedua untuk yang belum login, dalam ukuran ringkas (`bs-user bs-second`).
+- Yang **sudah login** tidak berubah: hero Battle Sim tetap headline, kartu kecil Learn to Play tetap di bawah Welcome back.
+- Pengunjung belum login yang sudah menyelesaikan semua pelajaran kembali ke urutan lama (hero Battle Sim + kartu Next steps).
+- `home-ui.js?v=8.18`.
 
 ### v8.17 — K2: bundle 2 pemain jadi SD03 + SD04 — 8 Desember 2026 *(`learn-ui.js`, `index.html`, `tools/generate_learn_pages.js`, `tools/check_learn.js`, `learn/starter-decks.html`)*
 
