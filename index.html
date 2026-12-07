@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.14">
+<meta name="version" content="8.15">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -4098,7 +4098,7 @@
 <script src="buy-us.js?v=8.03"></script>
 <script src="set-ui.js?v=8.08"></script>
 <!-- v8.04 — K1 "Start Here: How to Play" (#learn, #learn/<slug>), tanpa login, progres di localStorage -->
-<script src="learn-ui.js?v=8.14"></script>
+<script src="learn-ui.js?v=8.15"></script>
 <!-- v6.65 — halaman Tournament Decks (Fase 4): servis data Supabase public.tournaments -->
 <script src="tournaments.js?v=7.02"></script>
 <script src="events.js?v=8.02"></script>
@@ -4145,7 +4145,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.14</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.15</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -8466,6 +8466,7 @@ const GUIDE = `
   <h3>Play Areas <span class="pd-ref">102 · 302</span></h3>
   <p>Each player's <b>FIELD</b> consists of <b>BATTLE</b> and <b>BASE</b>. BATTLE has 4 positions,
     each holding at most 1 Character:</p>
+  <div data-pdmat><!-- v8.15 — diganti board pelajaran 2 (MHRLearn.mat) di renderPanduan; ini cadangan bila learn-ui.js gagal dimuat -->
   <div class="pd-field">
     <div class="pd-slot front">FRONT</div>
     <div class="pd-slot wl">WING</div>
@@ -8474,6 +8475,7 @@ const GUIDE = `
   </div>
   <div class="pd-base">+ <b>BASE</b> — holds Characters and Face-Down Cards, <b>maximum 6 cards</b>
     combined. Characters can only attack from BATTLE.</div>
+  </div>
   <p>An empty BATTLE position is called a <b>Weakness</b>. Areas outside the FIELD
     (<b>Off-field</b>):</p>
   <div class="pd-grid2">
@@ -9451,6 +9453,11 @@ function renderPanduan(focus){
   if(state.pdTab === 'faq'){ window.MHRRules.renderFaq(w, focus); return; }
   if(state.pdTab === 'errata'){ window.MHRRules.renderErrata(w, focus); return; }
   w.innerHTML = (state.pdTab === 'official') ? OFFICIAL_RULES : GUIDE;
+  /* v8.15 — Play Areas memakai board playmat yang sama dengan pelajaran 2 Start Here */
+  const mat = w.querySelector('[data-pdmat]');
+  if(mat && window.MHRLearn && window.MHRLearn.mat){
+    try{ mat.innerHTML = window.MHRLearn.mat('Your side of the table. The gold dashed line is your <b>FIELD</b>: the red <b>BATTLE</b> panel plus the blue <b>BASE</b> panel. Everything else sits around it. The big numbers are the attack order: FRONT first, then the WINGs, then the BACK (see <a href="#pd-battle">Battle Phase</a>). Your opponent has the same layout, with their FRONT facing yours. Full lesson: <a href="#learn/the-board">The board</a>. <span class="ln-mat-hint">Swipe sideways to see the whole board.</span>'); }catch(e){}
+  }
 }
 
 /* ==================== NAVIGASI HALAMAN ==================== */

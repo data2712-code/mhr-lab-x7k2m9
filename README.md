@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.14** · 8 Desember 2026
+**Versi saat ini: v8.15** · 8 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,15 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.15 — Site Guide: Play Areas memakai board playmat Pelajaran 2 — 8 Desember 2026 *(`index.html`, `learn-ui.js`)*
+
+- Diagram FRONT/WING/BACK lama (`.pd-field`) dan kotak BASE di bagian Play Areas diganti board playmat yang sama dengan
+  Pelajaran 2 (FIELD emas, BATTLE merah, BASE biru, TIMELINE, RUSH POINT DECK, VOID, RETREAT, DECK).
+- `svgMat(cap)` di `learn-ui.js` kini menerima keterangan pengganti dan diekspor sebagai `MHRLearn.mat`; `renderPanduan`
+  mengisi `[data-pdmat]` setelah GUIDE dirender. Keterangan versi Guide menaut ke Battle Phase dan pelajaran "The board".
+  Diagram lama tetap ada sebagai cadangan bila `learn-ui.js` gagal dimuat.
+- `learn-ui.js?v=8.15`.
 
 ### v8.14 — Site Guide: ringkasan Start Here + cross-check isi — 8 Desember 2026 *(`index.html`, `learn-ui.js`)*
 

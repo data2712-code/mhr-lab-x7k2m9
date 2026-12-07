@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.14) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.15) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -82,7 +82,7 @@
      RUSH DECK, tengah BATTLE berbentuk belah ketupat (FRONT 1, WING 2, WING 2, BACK 3 = urutan serang),
      bawah BASE 6 slot, kanan VOID / RETREAT / DECK. FIELD (BATTLE + BASE) diberi garis putus-putus. Digambar sendiri
      (bukan salinan art playmat). Di layar sempit SVG bisa digeser ke samping (.ln-mat, CSS di index.html). */
-  function svgMat(){
+  function svgMat(cap){   /* v8.15 — cap opsional: keterangan pengganti (dipakai Site Guide lewat MHRLearn.mat) */
     /* kotak area: judul & keterangan boleh array (beberapa baris), ditulis dari bawah ke atas */
     const box = (x, y, w, h, title, sub) => {
       const ti = [].concat(title), su = [].concat(sub || []);
@@ -120,7 +120,7 @@
     return fig('0 0 920 470', 'Your side of the table, laid out like a playmat',
       'Left: TIMELINE, where scored Rush Points go (9 wins), and below it the RUSH POINT DECK with 9 face-down Rush Points. In the middle, the FIELD, drawn as a dashed outline around two panels: BATTLE: FRONT at the top, a WING on each side, BACK behind the FRONT; the numbers 1, 2, 2, 3 are the attack order. Below it, the BASE panel with 6 card spaces. Right: VOID for Pruned cards, RETREAT for Retreated and discarded cards, and your DECK.',
       inner,
-      'Your side of the table. The gold dashed line is your <b>FIELD</b>: the red <b>BATTLE</b> panel plus the blue <b>BASE</b> panel. Everything else sits around it. The big numbers are the attack order: FRONT first, then the WINGs, then the BACK (Lesson 5). Your opponent has the same layout, with their FRONT facing yours. <span class="ln-mat-hint">Swipe sideways to see the whole board.</span>',
+      cap || 'Your side of the table. The gold dashed line is your <b>FIELD</b>: the red <b>BATTLE</b> panel plus the blue <b>BASE</b> panel. Everything else sits around it. The big numbers are the attack order: FRONT first, then the WINGs, then the BACK (Lesson 5). Your opponent has the same layout, with their FRONT facing yours. <span class="ln-mat-hint">Swipe sideways to see the whole board.</span>',
       'ln-mat');
   }
 
@@ -1178,7 +1178,7 @@
 
   const slugFromHash = h => { const m = /^#learn\/([a-z0-9-]+)$/.exec(h||''); return m && LESSONS.some(L=>L.slug===m[1]) ? m[1] : null; };
   const api = { render, leave, progress, allDone, nextLesson, slugFromHash, lessons: LESSONS, NEWNOTE,
-    glossary, cardKeywords, gid, extra: EXTRA, extraTitle, KW, SIMT, QN, bank: BANK, pickQuiz,
+    glossary, cardKeywords, gid, mat: svgMat, extra: EXTRA, extraTitle, KW, SIMT, QN, bank: BANK, pickQuiz,
     views: { index: indexHTML, lesson: lessonHTML, glossary: glossaryHTML, quiz: finalQuizHTML, next: nextHTML } };   /* v8.08 */
   if(typeof window !== 'undefined'){ window.MHRLearn = api; window.renderLearn = render; }
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
