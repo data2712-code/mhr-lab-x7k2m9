@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.13** · 8 Desember 2026
+**Versi saat ini: v8.14** · 8 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,21 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.14 — Site Guide: ringkasan Start Here + cross-check isi — 8 Desember 2026 *(`index.html`, `learn-ui.js`)*
+
+- **Quick Start** (bagian baru paling atas Site Guide, `#pd-cepat`, juga di daftar isi): ringkasan 8 pelajaran
+  Start Here dalam 8 kotak, masing-masing dengan tautan ke pelajaran lengkap; plus tautan ke kuis dan Glossary.
+- Cross-check Site Guide vs pelajaran K1 vs teks CR 1.03/1.05 (docx di `mhr-deck-lab-internal`). Ditambahkan ke Guide:
+  - giliran pertama pemain pertama: Draw Phase (ambil 2) tetap berlaku (303.2.a.2.1);
+  - Action CALL: ke posisi BATTLE kosong atau ke BASE;
+  - Attack Range: Character di BASE tidak bisa diserang;
+  - Counter Step: R jadi 0 / tidak ada target sah dalam R / tidak bisa menyerang → efek diselesaikan, battle selesai
+    (303.2.a.4.3.2.5, .2.7, 303.2.a.4.6).
+- Pelajaran 5, kotak "R drops to 0": bunyi "R becomes 0 … end the battle" adalah teks CR 1.01 yang direvisi di 1.02.
+  Hasilnya tetap sama (battle selesai), tetapi alasan dan rujukan kini mengikuti CR 1.03/1.05
+  (303.2.a.4.3.2.5 + .2.7 + 303.2.a.4.6; Select Target 303.2.a.4.3.1.3 + .1.5). Penjelasan soal kuisnya ikut disesuaikan.
+- `learn-ui.js?v=8.14`.
 
 ### v8.13 — Pelajaran 5: label RUSH POINT DECK di papan walkthrough — 8 Desember 2026 *(`learn-ui.js`, `index.html`)*
 

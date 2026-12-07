@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.13">
+<meta name="version" content="8.14">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -4098,7 +4098,7 @@
 <script src="buy-us.js?v=8.03"></script>
 <script src="set-ui.js?v=8.08"></script>
 <!-- v8.04 — K1 "Start Here: How to Play" (#learn, #learn/<slug>), tanpa login, progres di localStorage -->
-<script src="learn-ui.js?v=8.13"></script>
+<script src="learn-ui.js?v=8.14"></script>
 <!-- v6.65 — halaman Tournament Decks (Fase 4): servis data Supabase public.tournaments -->
 <script src="tournaments.js?v=7.02"></script>
 <script src="events.js?v=8.02"></script>
@@ -4145,7 +4145,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.13</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.14</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -8307,6 +8307,7 @@ const GUIDE = `
   official English card text (QUICK ATTACK, ONSLAUGHT, AIR STRIKE).</div>
 
 <nav class="pd-toc">
+  <a href="#pd-cepat">Quick Start</a>
   <a href="#pd-menang">How to Win</a>
   <a href="#pd-siap">Setup</a>
   <a href="#pd-kartu">Card Anatomy</a>
@@ -8323,6 +8324,49 @@ const GUIDE = `
   <a href="#pd-deck">Deck Rules</a>
   <a href="#pd-turnamen">Match &amp; Tournament Rules</a>
 </nav>
+
+<div class="pd-sec" id="pd-cepat">
+  <h3>Quick Start: Learn to Play in 2 minutes</h3>
+  <p>The 8 <a href="#learn">Start Here</a> lessons in one screen. Each card links to the full lesson,
+    with pictures, examples and a short quiz.</p>
+  <div class="pd-grid2 pd-quick">
+    <div class="pd-term"><span class="k">0 · How to win</span><p>A 1-on-1 Marvel card game. Win with
+      <b>9 Rush Points</b> on your Timeline, when your opponent's Deck has <b>0 cards</b>, or by a card
+      effect. You score 1 Rush Point each time you successfully attack a <b>Weakness</b> (an empty
+      BATTLE spot). <a href="#learn/what-is-mhr">Lesson 0 →</a></p></div>
+    <div class="pd-term"><span class="k">1 · Deck &amp; cards</span><p>Exactly <b>50 Characters</b>,
+      at most <b>2 colours</b>, at most <b>3 per full name</b> (titles count), plus <b>9 Rush Points</b>
+      in a separate pile. Every card shows colour, Lv, name, trait, effects, R and Attack Power;
+      rarity never changes play. <a href="#learn/deck-and-cards">Lesson 1 →</a></p></div>
+    <div class="pd-term"><span class="k">2 · The board</span><p>FIELD = <b>BATTLE</b> (FRONT, 2 WINGs,
+      BACK; 1 Character each, only these attack) + <b>BASE</b> (max 6 cards, Characters and face-down
+      cards). Off the FIELD: Deck, Rush Point Deck, Timeline, RETREAT, VOID and HAND.
+      <a href="#learn/the-board">Lesson 2 →</a></p></div>
+    <div class="pd-term"><span class="k">3 · Starting the game</span><p>Shuffle, agree on the first
+      player, draw <b>6</b>, mulligan once (any cards to the bottom, redraw, shuffle). First player's
+      first turn: only <b>1 CALL</b> and <b>no Battle Phase</b>, but they still draw 2 and may do Base
+      Deployment. <a href="#learn/starting-the-game">Lesson 3 →</a></p></div>
+    <div class="pd-term"><span class="k">4 · One turn</span><p>Start → Draw <b>2</b> → Action (Base
+      Deployment 1×, CALL up to <b>3×</b>, BATTLE-BASE MOVE, ACTI) → Battle → Counter → End (hand down
+      to 9). Lv4+ costs Retreating cards from your FIELD whose Lv adds up <b>exactly</b>; face-down = Lv1.
+      <a href="#learn/a-turn">Lesson 4 →</a></p></div>
+    <div class="pd-term"><span class="k">5 · Battle</span><p>Attack FRONT → WINGs → BACK, 1 attack
+      each, target within R. Counter Step: <b>defender acts first</b>, one COUNTER CALL per player for
+      the whole Battle Phase. Higher Attack Power wins; <b>equal = BOTH LOSE</b>; a hit on a Weakness
+      scores. <a href="#learn/battle">Lesson 5 →</a></p></div>
+    <div class="pd-term"><span class="k">6 · Effects &amp; keywords</span><p><b>TRIG</b> (when
+      something happens; mandatory unless it says "may"), <b>AUTO</b> (always on), <b>ACTI</b> (your
+      Action Phase), <b>COUNTER ACTI</b> (also in Counter Step/Phase). Keywords: COUNTER, BLOCK, DOUBLE
+      ATTACK, ASSAULT, AIR STRIKE, UNIQUE, QUICK ATTACK, ONSLAUGHT.
+      <a href="#learn/effects-and-keywords">Lesson 6 →</a></p></div>
+    <div class="pd-term"><span class="k">7 · Your first deck</span><p>Start from a one-colour starter
+      deck, build a legal deck in the <a href="#build">Deck Builder</a>, practise in
+      <a href="#sim">Battle Sim</a> (free account) and play at a <a href="#lgs">Weekly Rush</a>.
+      <a href="#learn/your-first-deck">Lesson 7 →</a></p></div>
+  </div>
+  <p class="pd-quick-more">Test yourself: <a href="#learn/quiz">10-question quiz</a> ·
+    Look up a word: <a href="#learn/glossary">Glossary</a> · The details are below on this page.</p>
+</div>
 
 <div class="pd-sec" id="pd-menang">
   <h3>How to Win <span class="pd-ref">103</span></h3>
@@ -8362,9 +8406,9 @@ const GUIDE = `
   </ol>
   <div class="pd-box warn"><b>First player's first turn:</b> Action CALL is limited to
     <b>1 time</b> (instead of 3) <span class="pd-ref">303.2.a.3.1.2.3</span>, and the
-    <b>entire Battle Phase is skipped</b> <span class="pd-ref">303.2.a.4.1</span>. Base Deployment is
-    still allowed as normal: set 1 card face-down in your BASE, then draw 1 card
-    <span class="pd-ref">303.2.a.3.1.1</span>.</div>
+    <b>entire Battle Phase is skipped</b> <span class="pd-ref">303.2.a.4.1</span>. Still allowed as
+    normal: the Draw Phase (draw 2) <span class="pd-ref">303.2.a.2.1</span> and Base Deployment (set
+    1 card face-down in your BASE, then draw 1 card) <span class="pd-ref">303.2.a.3.1.1</span>.</div>
 </div>
 
 <div class="pd-sec" id="pd-kartu">
@@ -8467,7 +8511,7 @@ const GUIDE = `
     <tr><td>BACK</td><td>R3</td><td>R4</td><td>R5</td></tr>
   </table>
   <p>A Character with <b>R 0</b>, or one with no legal target within its R range, can't attack
-    <span class="pd-ref">303.2.a.4.6</span>.</p>
+    <span class="pd-ref">303.2.a.4.6</span>. Characters in BASE can never be attacked.</p>
 </div>
 
 <div class="pd-sec" id="pd-giliran">
@@ -8493,7 +8537,7 @@ const GUIDE = `
     <li><b>Base Deployment</b> (max <b>1×</b> per turn) — place 1 card from HAND face-down onto
       BASE, then draw 1 card.</li>
     <li><b>Action CALL</b> (max <b>3×</b> per turn; <b>1×</b> on the first player's first turn) —
-      CALL 1 Character from HAND onto your FIELD:
+      CALL 1 Character from HAND onto your FIELD, into an empty BATTLE position or into your BASE:
       <ul>
         <li><b>Lv3 or lower</b> → PLACE directly onto the FIELD.</li>
         <li><b>Lv4 or higher</b> → first RETREAT 1 or more Characters on <b>your FIELD (BATTLE or
@@ -8541,6 +8585,10 @@ const GUIDE = `
       COUNTER CALL a Character with [COUNTER], activate a [COUNTER-ACTI], or do nothing. This step
       ends once both players pass in a row. If the target becomes illegal, return to the Select
       Target Step; the new target may be the Character that was just COUNTER CALLed (confirmed ruling).
+      <b>R becomes 0 or no legal target left?</b> Finish resolving the effects; if the attacker still has
+      no legal target within its R, or can no longer attack, the <b>battle ends</b>: no Confirmation
+      Step, no Retreat, no Rush Point. An attacker with R 0 can never attack, so for it the battle
+      always ends <span class="pd-ref">303.2.a.4.3.2.5 · 303.2.a.4.3.2.7 · 303.2.a.4.6</span>.
       <div class="pd-box"><b>COUNTER CALL limit:</b> each player may COUNTER CALL at most <b>once per
         turn across all Counter Steps of the Battle Phase combined</b> (not once per attack)
         <span class="pd-ref">303.2.a.4.3.2.3.1.1</span>. The Counter Phase has its own separate limit of

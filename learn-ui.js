@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.13) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.14) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -631,7 +631,7 @@
       <p>After the target is chosen, players take turns, <b>starting with the defending player</b> ${ref('303.2.a.4.3.2.1')}. Each time, a player may:</p>
       <ul><li><b>COUNTER CALL</b> a Character with COUNTER (each player at most once per turn for <b>all</b> attacks in the Battle Phase together, not once per attack; the Counter Phase has its own separate one) ${ref('303.2.a.4.3.2.3.1')},</li><li>use a <b>COUNTER ACTI</b> effect, or</li><li><b>pass</b>.</li></ul>
       <p>When both pass one after the other, the step ends. If the target stops being a legal target (for example, the defender COUNTER CALLs a Character into the empty spot being attacked), the attacker chooses a target again ${ref('303.2.a.4.3.2.2')}. The new target may even be the Character that was just COUNTER CALLed.</p>
-      <div class="pd-box warn"><b>R drops to 0? The battle is over.</b> If an effect makes the attacking Character's <b>R become 0</b> during the Counter Step, finish resolving the effects already in progress, then the battle <b>ends</b> ${ref('303.2.a.4.3.2.5')}. There is no Confirmation Step: no fight, no Retreat and no Rush Point from this attack. The same applies if it happens in the Select Target Step ${ref('303.2.a.4.3.1.3')}.</div>
+      <div class="pd-box warn"><b>R drops to 0? The battle is over.</b> If an effect makes the attacking Character's <b>R become 0</b> during the Counter Step, finish resolving the effects already in progress, then the battle <b>ends</b>: an R0 Character has no target in range and cannot attack ${ref('303.2.a.4.3.2.5 · 303.2.a.4.3.2.7 · 303.2.a.4.6')}. There is no Confirmation Step: no fight, no Retreat and no Rush Point from this attack. The same applies in the Select Target Step ${ref('303.2.a.4.3.1.3 · 303.2.a.4.3.1.5')}. More generally: if the attacker is left with no legal target within its R, the battle ends, unless the effects give it a legal target again (then you choose a target again).</div>
       <div class="ln-cards">${cardBox('SD02-004','Hold this in your HAND during your opponent\'s turn: COUNTER CALL it into the empty spot they attack.')}</div>
       <h3>5. Who wins? ${ref('303.2.a.4.3.3')}</h3>
       ${svgResults()}
@@ -656,7 +656,7 @@
       {q:'Your Character in FRONT has R1. Which opposing spot can it attack?', o:['Only the opposing FRONT','The FRONT or a WING','Any spot'], a:0, why:'From your FRONT, the opposing FRONT is 1 step away, a WING is 2 and the BACK is 3 (303.2.a.4.3.1.1).'},
       {q:'Your 4000 Attack Power Character attacks a 4000 Attack Power Character. Result?', o:['The attacker wins','Nothing happens','BOTH LOSE: both are Retreated'], a:2, why:'Equal Attack Power means BOTH LOSE and both are Retreated (303.2.a.4.3.3.1.3).'},
       {q:'In the Counter Step, who may act first?', o:['The attacking player','The defending player (the opponent of the Turn Player)','Whoever is faster'], a:1, why:'The opponent chooses first, then the Turn Player, and so on until both pass in a row (303.2.a.4.3.2.1).'},
-      {q:'During the Counter Step, an effect makes your attacker\'s R become 0. What happens?', o:['You choose a new target within range','The effects finish resolving, then the battle ends','Nothing: R only matters when you choose the target'], a:1, why:'If the attacker\'s R becomes 0 in the Counter Step, finish resolving the effects, then the battle ends with no fight and no Rush Point (303.2.a.4.3.2.5).'}
+      {q:'During the Counter Step, an effect makes your attacker\'s R become 0. What happens?', o:['You choose a new target within range','The effects finish resolving, then the battle ends','Nothing: R only matters when you choose the target'], a:1, why:'An R0 Character has no target in range and cannot attack: finish resolving the effects, then the battle ends with no fight and no Rush Point (303.2.a.4.3.2.5, 303.2.a.4.3.2.7).'}
     ],
     sim:{k:4, t:'Defend with a COUNTER'}, sim2:{k:5, t:'Finish the game'}
   },
