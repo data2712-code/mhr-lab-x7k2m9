@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.11** · 7 Desember 2026
+**Versi saat ini: v8.12** · 8 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,13 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.12 — Battle Sim o2.80: cache-buster `SIM_URL` — 8 Desember 2026 *(`sim-host.js`, `index.html`)*
+
+- `SIM_URL` di `sim-host.js` masih `sim/index.html?v=o2.78` (terlewat di o2.79 dan o2.80), sehingga browser/Cloudflare bisa tetap
+  memuat Battle Sim lama. Kini `?v=o2.80`; `sim-host.js?v=8.11-sim80` di `index.html`. Isi `sim/` tidak berubah.
+- Server o2.80 (mesin 0.14.22) sudah dibangun (`online/build3.js`) dan lolos uji lokal; deploy staging → produksi oleh pemilik
+  (riwayat simulator #186).
 
 ### v8.11 — Ruling ASSAULT + ONSLAUGHT = 2 Rush Point, Counter Step berhenti saat R jadi 0, Walk through bergaya playmat — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE` + CSS), `learn/`, `sim/` (o2.80))*
 
