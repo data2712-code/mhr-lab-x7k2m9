@@ -218,8 +218,100 @@
   }
   function ordinal(n){ const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); }
 
+  /* ================= v8.02 — ekspor CSV (fungsi murni, tanpa DOM) =================
+     Dipakai tombol "Export CSV" di events-ui.js (organizer terverifikasi pemilik event / admin,
+     hanya event 'finished'). Hanya nama tampilan pemain (event_players.display_name) yang
+     diekspor — TIDAK ada email, user_id, atau data akun lain. Sumber pendaftaran hanya
+     disimpulkan dari ada/tidaknya user_id ("Online"/"Guest"/"Walk-in"), id-nya tidak ikut.
+     CSV: baris dipisah CRLF, sel dikutip bila berisi pemisah/kutip/baris baru/spasi tepi,
+     kutip digandakan; diawali BOM UTF-8 (supaya Excel membaca emoji & huruf non-Latin);
+     sel teks yang diawali = + - @ (atau tab/CR) diberi awalan ' (perlindungan CSV injection). */
+  const BOM = '\uFEFF';
+  function csvCell(v, sep){
+    if(v == null) return '';
+    let s = typeof v === 'number' ? (isFinite(v) ? String(v) : '') : String(v);
+    if(typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    const needs = s.indexOf(sep || ',') >= 0 || /["\r\n]/.test(s) || /^\s|\s$/.test(s);
+    return needs ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(rows, opt){
+    const sep = (opt && opt.sep) || ',';
+    return BOM + rows.map(r=>r.map(c=>csvCell(c, sep)).join(sep)).join('\r\n') + '\r\n';
+  }
+  /* persen 0..1 → "45.5" (atau "45,5" bila pemisah ';' — Excel dengan pengaturan regional Indonesia) */
+  function pctNum(x, sep){ const s = (Math.round(x*1000)/10).toFixed(1); return sep === ';' ? s.replace('.', ',') : s; }
+  function sourceOf(p){ return p.is_guest ? 'Guest' : p.user_id ? 'Online' : 'Walk-in'; }
+  function stageLabel(m){ return m.stage === 'top' ? 'Top cut' : m.stage === 'third' ? '3rd place' : 'Swiss'; }
+  function roundName(ms, r){
+    const R = ms.filter(m=>m.round === r);
+    if(!R.some(m=>m.stage === 'top' || m.stage === 'third')) return 'Round ' + r;
+    const n = R.filter(m=>m.stage === 'top').length * 2, has3 = R.some(m=>m.stage === 'third');
+    return n === 2 ? (has3 ? 'Final & 3rd place' : 'Final') : n === 4 ? 'Semifinals' : n === 8 ? 'Quarterfinals' : 'Top ' + n;
+  }
+  function standingsRows(players, matches, opt){
+    opt = opt || {}; const sep = opt.sep || ',';
+    const head = ['Place','Player','Points','Wins','Losses','Draws','Byes','OMW%','GW%','OGW%','Dropped','Dropped after round','Registration'];
+    if(!players.length) return [head];
+    const st = standings(players, matches, opt);
+    const P = new Map(players.map(p=>[p.id, p]));
+    const order = matches.length ? finalPlacements(players, matches, opt).map(x=>({ s:st.find(s=>s.id === x.id), place:x.label }))
+                                 : st.map(s=>({ s, place:ordinal(s.rank) }));
+    return [head].concat(order.filter(x=>x.s).map(({s, place})=>{
+      const p = P.get(s.id) || {};
+      return [place, s.name, s.mp, s.w, s.l, s.d, s.byes, pctNum(s.omw, sep), pctNum(s.gw, sep), pctNum(s.ogw, sep),
+        s.dropped ? 'Yes' : 'No', s.dropped && p.dropped_after ? p.dropped_after : '', sourceOf(p)];
+    }));
+  }
+  function matchRows(players, matches, opt){
+    opt = opt || {}; const bestOf = opt.bestOf || 1;
+    const head = ['Round','Round name','Stage','Table','Player 1','Player 2','Score','Winner','Bye'];
+    const nm = new Map(players.map(p=>[p.id, p.display_name || p.name || '']));
+    const n = id => id ? (nm.has(id) ? nm.get(id) : '?') : '';
+    const ms = matches.slice().sort((a,b)=>a.round - b.round || (a.stage === 'third') - (b.stage === 'third') || a.table_no - b.table_no);
+    return [head].concat(ms.map(m=>{
+      const bye = m.result === 'bye' || !m.player2;
+      let score = '', winner = '';
+      if(bye){ const g = gamesOf({ result:'bye' }, bestOf); score = g.g1 + '-0'; winner = n(m.player1); }
+      else if(m.result === 'dl'){ score = '0-0'; winner = 'Double loss'; }
+      else if(m.result){
+        const g = gamesOf(m, bestOf);
+        score = m.result === 'draw' && !g.g1 && !g.g2 ? 'Draw' : g.g1 + '-' + g.g2;
+        winner = m.result === 'draw' ? 'Draw' : n(winnerOf(m));
+      } else winner = 'Pending';
+      /* Excel mengubah "2-1" menjadi tanggal; skor ditulis "2 - 1" supaya tetap teks */
+      if(/^\d+-\d+$/.test(score)) score = score.replace('-', ' - ');
+      return [m.round, roundName(matches, m.round), stageLabel(m), m.stage === 'third' ? 2 : m.table_no,
+        n(m.player1), bye ? '' : n(m.player2), score, winner, bye ? 'Yes' : 'No'];
+    }));
+  }
+  /* decks: {player_id: deck_code}; decode(code) → {nama, deck:{no:qty}} | null; card(no) → {nm, nm_en} | null */
+  function decklistRows(players, decks, decode, card){
+    const head = ['Player','Deck name','Card number','Card name','Qty'];
+    const out = [head];
+    players.forEach(p=>{
+      const code = decks && decks[p.id]; if(!code) return;
+      const d = decode ? decode(code) : null; if(!d || !d.deck) return;
+      const deckName = p.deck_name || d.nama || '';
+      Object.keys(d.deck).sort().forEach(no=>{
+        const c = card ? card(no) : null;
+        out.push([p.display_name || '', deckName, no, c ? (c.nm_en || c.nm || '') : '', d.deck[no]]);
+      });
+    });
+    return out;
+  }
+  function slugify(s){
+    const x = String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-+$/, '');
+    return x || 'event';
+  }
+  function csvFileName(ev, kind){
+    const d = /^\d{4}-\d{2}-\d{2}/.test(String(ev && ev.event_date || '')) ? String(ev.event_date).slice(0, 10) : 'undated';
+    return `mhr-${slugify(ev && ev.name)}-${d}-${kind}.csv`;
+  }
+  const Export = { BOM, csvCell, toCSV, standingsRows, matchRows, decklistRows, slugify, csvFileName, sourceOf };
+
   const MHRSwiss = { standings, recommendedRounds, pairSwiss, pairTopFirst, pairTopNext, topComplete, topRounds, thirdMatch,
-    finalPlacements, winnerOf, loserOf, ordinal, BRACKET };
+    finalPlacements, winnerOf, loserOf, ordinal, BRACKET, Export };
   root.MHRSwiss = MHRSwiss;
   if(typeof module !== 'undefined' && module.exports) module.exports = MHRSwiss;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="7.98">
+<meta name="version" content="8.02">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -1454,6 +1454,13 @@
   .ev-rounds{display:flex;gap:6px;flex-wrap:wrap}
   /* v6.99 — QR code event & penjelasan tiebreaker */
   .ev-qr{display:flex;justify-content:center;margin:4px 0 6px}
+  /* v8.02 — menu Export CSV (organizer terverifikasi / admin, event selesai) */
+  .ev-xlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .ev-xitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--paper);font:inherit;font-size:13.5px;cursor:pointer}
+  .ev-xitem:hover:not(:disabled){border-color:var(--accent)}
+  .ev-xitem:disabled{opacity:.5;cursor:not-allowed}
+  .ev-xitem:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #exSep{max-width:100%}
   .ev-qr img{width:100%;max-width:380px;border-radius:12px;display:block;box-shadow:0 8px 30px rgba(0,0,0,.45)}
   .mx-btns a.btn2{text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center}
   .ev-help{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:12.5px;color:#C9CFD8;line-height:1.6}
@@ -3741,7 +3748,7 @@
      menganggapnya URL baru tiap kali angkanya berubah, jadi tidak memakai salinan
      lama dari cache HTTP-nya. WAJIB dinaikkan (ke nomor versi baru) setiap kali
      cards.js/data.js/auth.js/decks.js/social.js/collection.js diubah. -->
-<script src="cards.js?v=7.96-bp02j"></script>
+<script src="cards.js?v=7.99-bp02k"></script>
 <script src="data.js?v=7.55-cb01"></script>
 <script src="lgs-admin.js?v=7.43"></script>   <!-- v7.31 — jadwal Weekly Rush LGS dari Supabase (lgs_stores) + editor admin; HARUS sesudah data.js (cadangan) -->
 <!-- v6.30 — akun pengguna: Supabase SDK (versi dipin, BUKAN "@2" mengambang,
@@ -3764,8 +3771,8 @@
 <script src="set-ui.js?v=7.54-bp02a"></script>
 <!-- v6.65 — halaman Tournament Decks (Fase 4): servis data Supabase public.tournaments -->
 <script src="tournaments.js?v=7.02"></script>
-<script src="events.js?v=7.41"></script>
-<script src="events-ui.js?v=7.44"></script>
+<script src="events.js?v=8.02"></script>
+<script src="events-ui.js?v=8.02"></script>
 <script src="binders.js?v=7.23"></script>
 <script src="binders-ui.js?v=7.44"></script>
 <script src="share-preview.js?v=7.32b"></script>
@@ -3776,7 +3783,7 @@
 <script src="perf.js?v=7.34"></script>
 <script src="perf-ui.js?v=7.81"></script>
 <script src="rules-faq.js?v=7.68"></script>   <!-- v7.63 — TD-13…19 (PB02) + catatan Vigil of Love; v7.56 — TD-12; v7.24 — Rules FAQ & Errata (window.MHRRules); v7.26 — FAQ versi Bahasa Indonesia; v7.27 — Copy link ke halaman statis faq/ & errata/; v7.28 — TD-11 -->
-<script src="sim-host.js?v=7.98-sim77"></script>   <!-- v7.29 — Battle Sim (menu: semua akun login sejak beta O3, iframe sim/, jembatan login/deck, laporan) -->
+<script src="sim-host.js?v=8.00-sim78"></script>   <!-- v7.29 — Battle Sim (menu: semua akun login sejak beta O3, iframe sim/, jembatan login/deck, laporan) -->
 <!-- v7.82 — tower.js (🗼 Control Tower) & sim-meta.js (🎮 Battle Sim stats) tidak lagi dimuat di sini: admin-roles.js memuat
      tower.js hanya untuk super-admin (cache-buster TOWER_SRC di admin-roles.js), tower.js memuat sim-meta.js saat tabnya
      dibuka (SIMMETA_SRC di tower.js). Pengunjung biasa tidak mengunduh keduanya (±56 KB). -->
@@ -3808,7 +3815,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v7.98</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.02</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -5025,6 +5032,7 @@ const T = {
   langFan2Tag: 'UNOFFICIAL',   /* v7.20 — lencana kartu fan:2 (pengganti kotak catatan di atas daftar kartu) */
   langFan2Tip: 'Unofficial translation: both the Indonesian and English text are fan-made translations of the official Chinese card text. They will be updated once the official text is published on the official website.',
   langFan2Note: '⚠ Unofficial translation: the Indonesian and English text of this card are fan-made translations of the official Chinese card text (the image is the Chinese print). They will be updated regularly once the official Indonesian and English text is published on the official website.',
+  npNote: '⚠ Provisional card number: the official number of this card is not known yet and may change once it is confirmed.',
   preRelNote: 'Indonesian release: {d}. Not tournament-legal in Events until then.',
   rpLangCn: 'Only in the official Chinese card list so far (Indonesian release: 14 November 2026).',
   mk_rampage: 'ONSLAUGHT',
@@ -6888,6 +6896,7 @@ function openLightbox(no){
       <div class="lb-eff">${cardEff(c)}</div>
       ${isFanEn(c) ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFan2Note')}</div>`
         : li.fanId ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFanNote')}</div>` : ''}
+      ${c.np ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:4px 0 0">${t('npNote')}</div>` : ''}
       ${setBelumRilis(c.s) ? `<div class="lb-fan-note" style="font-size:11px;color:var(--muted);margin:4px 0 0">${t('preRelNote').replace('{d}', tglRilis(setBelumRilis(c.s)))}</div>` : ''}
       ${relatedHTML(c)}
       ${c.ra.length>1?`

@@ -25,6 +25,8 @@
    event belum selesai per akun, lihat mhr_decklab_v705_open_events.sql).
    V.organizer kini berarti "organizer terverifikasi": tanpa batas event dan
    satu-satunya (selain admin) yang boleh publish ke Tournament Decks.
+   v8.02 (7 Des 2026): "⬇ Export CSV" (standings / match results / decklists)
+   untuk event selesai — organizer terverifikasi pemilik event atau admin.
    =================================================================== */
 (function(){
   'use strict';
@@ -57,6 +59,9 @@
   };
   const isAdmin = () => (typeof isAccountAdmin !== 'undefined' && !!isAccountAdmin);
   const canManage = ev => !!ev && (isAdmin() || (V.me && ev.organizer_id === V.me));
+  /* v8.02 — ekspor CSV hanya untuk event selesai, oleh admin atau organizer TERVERIFIKASI pemilik event
+     (aturan produk; RLS sendiri sudah mengizinkan pembuat event mana pun membaca datanya) */
+  const canExport = ev => !!ev && ev.status === 'finished' && (isAdmin() || (!!V.me && V.organizer && ev.organizer_id === V.me));
 
   async function whoAmI(){
     V.me = API() ? await API().me() : null;
@@ -347,6 +352,9 @@
       /* v7.05 — membuat event terbuka untuk semua akun; publish ke Tournament Decks tetap organizer terverifikasi + admin */
       if(deckMode(ev) !== 'none' && V.organizer) main = btn('publish', ev.tournament_id ? '📤 Update Tournament Decks' : '📤 Publish Top decks to Tournament Decks', 'main');
       else if(deckMode(ev) !== 'none') info = 'Want the Top-cut decks on Tournament Decks? Only verified organizers can publish there. Message @deteprtm on Instagram or TikTok to get your store verified.';
+      /* v8.02 — ekspor CSV: organizer terverifikasi pemilik event, atau admin */
+      if(canExport(ev)) main += btn('exportCsv', '⬇ Export CSV');
+      else info = (info ? info + ' ' : '') + 'CSV export (standings, results, decklists) is available to verified organizers.';
       main += btn('reopen', 'Reopen event');
     }
     const edit = ev.status !== 'finished' ? btn('edit', '✏️ Edit') : '';
@@ -566,6 +574,56 @@
     });
     m.querySelector('[data-x="link"]').addEventListener('click', e=>copyLink(e.currentTarget));
   }
+  /* ================= v8.02 — ekspor CSV =================
+     Dibuat di browser dari data yang sudah dimuat halaman (V.data, V.decks). Fungsi murni
+     pembuat CSV ada di events.js (MHRSwiss.Export). Pemisah ',' / ';' diingat di localStorage. */
+  const SEP_KEY = 'mhr_csv_sep';
+  function csvSep(){ try{ return localStorage.getItem(SEP_KEY) === ';' ? ';' : ','; }catch(e){ return ','; } }
+  function setCsvSep(v){ try{ localStorage.setItem(SEP_KEY, v === ';' ? ';' : ','); }catch(e){} }
+  function downloadText(name, text){
+    const blob = new Blob([text], { type:'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+  function exportRows(kind, sep){
+    const X = S().Export, { event:ev, players, matches } = V.data;
+    if(kind === 'standings') return X.standingsRows(players, matches, { ...opt(), sep });
+    if(kind === 'matches') return X.matchRows(players, matches, opt());
+    if(kind === 'decklists'){
+      if(!canManage(ev)) return null;      // decklist: hanya organizer event ini / admin (sama dengan RLS)
+      return X.decklistRows(players, V.decks, c=>{ try{ return decodeDeck(c); }catch(e){ return null; } }, no=>DB.find(d=>d.no === no) || null);
+    }
+    return null;
+  }
+  function openExport(){
+    const ev = V.data && V.data.event; if(!canExport(ev)) return;
+    const nDecks = V.data.players.filter(p=>V.decks[p.id]).length;
+    const deckOk = deckMode(ev) !== 'none' && nDecks > 0;
+    const sep = csvSep();
+    const item = (k, title, sub, ok) => `<button class="ev-xitem" data-x="${k}"${ok ? '' : ' disabled'}><b>${title}</b><span class="ev-muted">${sub}</span></button>`;
+    const m = mxOpen(`<h3>⬇ Export CSV</h3>
+      <div class="mx-sub">Download the results of <b>${E(ev.name)}</b> for your records or a report to your store or sponsors. One file per export; opens in Excel, Google Sheets or Numbers.</div>
+      <div class="ev-xlist">
+        ${item('standings', 'Players & standings', `Final place, points, W-L-D, OMW% / GW% / OGW%, drops — ${V.data.players.length} players`, true)}
+        ${item('matches', 'Match results', `Every round and table, scores, winners and byes — ${V.data.matches.length} matches`, true)}
+        ${item('decklists', 'Decklists', deckOk ? `One row per card — ${nDecks} decklist${nDecks>1?'s':''}` : 'No decklists in this event', deckOk)}
+      </div>
+      <label class="ev-f"><span>Separator</span><select id="exSep">
+        <option value=","${sep === ',' ? ' selected' : ''}>Comma ( , ) — most spreadsheet apps</option>
+        <option value=";"${sep === ';' ? ' selected' : ''}>Semicolon ( ; ) — Excel with Indonesian / European regional settings</option>
+      </select></label>
+      <p class="mx-note">Only player names as entered in this event are exported — no emails or account details.</p>`);
+    m.querySelector('#exSep').addEventListener('change', e=>setCsvSep(e.currentTarget.value));
+    m.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click', ()=>{
+      const s = m.querySelector('#exSep').value === ';' ? ';' : ',';
+      setCsvSep(s);
+      const rows = exportRows(b.dataset.x, s);
+      if(!rows){ alert(ERR.NOT_ALLOWED); return; }
+      downloadText(S().Export.csvFileName(ev, b.dataset.x), S().Export.toCSV(rows, { sep:s }));
+    }));
+  }
   function copyLink(btn){
     const url = eventUrl(V.data.event);
     if(typeof salinTeks === 'function') salinTeks(url, btn); else prompt('Copy:', url);
@@ -574,6 +632,7 @@
   const handlers = {
     async qr(){ openQr(); },
     async link(b){ copyLink(b); },
+    async exportCsv(){ openExport(); },
     async new(){ openEventForm(null); },
     async edit(){ openEventForm(V.data.event); },
     async open(){ await act(()=>setStatus({ status:'registration' })); },

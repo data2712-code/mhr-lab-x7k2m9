@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v7.98** · 6 Desember 2026
+**Versi saat ini: v8.02** · 7 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -612,6 +612,58 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.02 — Events: Export CSV untuk organizer terverifikasi (standings, hasil match, decklist) — 7 Desember 2026 *(`events.js`, `events-ui.js`, `index.html`)*
+
+Fitur baru: organizer terverifikasi bisa mengekspor data event yang sudah selesai ke CSV, untuk arsip dan laporan ke toko/sponsor.
+- Tombol **⬇ Export CSV** di bar Organizer halaman detail event, hanya untuk event `finished` dan hanya untuk **organizer terverifikasi pemilik event** atau **admin**. Pembuat event yang belum terverifikasi melihat catatan bahwa fitur ini khusus organizer terverifikasi. Tidak tampil di event draft/registration/running, untuk pengguna biasa, tamu, atau organizer lain.
+- Menu tiga pilihan, masing-masing satu berkas `mhr-<slug-event>-<YYYY-MM-DD>-<jenis>.csv`:
+  **Players & standings** (`standings`: Place, Player, Points, Wins, Losses, Draws, Byes, OMW%, GW%, OGW%, Dropped, Dropped after round, Registration = Online/Guest/Walk-in) ·
+  **Match results** (`matches`: Round, Round name, Stage = Swiss/Top cut/3rd place, Table, Player 1, Player 2, Score, Winner, Bye) ·
+  **Decklists** (`decklists`, format panjang: Player, Deck name, Card number, Card name (EN), Qty; hanya organizer event itu / admin, sama dengan RLS `event_decklists`).
+- Pemisah **koma** (default) atau **titik koma** (Excel dengan pengaturan regional Indonesia; persen ikut memakai koma desimal), diingat di `localStorage` (`mhr_csv_sep`).
+- CSV: BOM UTF-8 (emoji & huruf non-Latin terbaca di Excel), CRLF, sel berisi pemisah/kutip/baris baru dikutip, perlindungan CSV injection (teks diawali `=` `+` `-` `@` diberi awalan `'`). Skor ditulis `2 - 1` supaya Excel tidak mengubahnya jadi tanggal.
+- Privasi: hanya nama tampilan pemain seperti yang dimasukkan di event; tidak ada email, user id, atau data akun.
+- Fungsi murni di `events.js` (`MHRSwiss.Export`: `csvCell`, `toCSV`, `standingsRows`, `matchRows`, `decklistRows`, `csvFileName`), bisa di-require di Node. Tanpa SQL baru: data diambil dari yang sudah dimuat halaman lewat RLS yang ada.
+- Catatan RLS: `mhr_can_manage_event` = `organizer_id = auth.uid()` atau admin, jadi pembuat event yang belum terverifikasi pun bisa membaca semua data event miliknya (termasuk decklist) lewat API; gerbang "verified" untuk ekspor adalah aturan produk di UI, bukan RLS. Pemain & match event non-draft memang publik.
+- `events.js?v=8.02`, `events-ui.js?v=8.02`, CSS `.ev-xlist`/`.ev-xitem` di `index.html`.
+- Uji: 11 tes unit Node (kutip, koma, baris baru, emoji/non-Latin, nama diawali `=`, event kosong, pemain bye, drop, Bo1 draw/DL/pending, decklist, parse ulang, regresi Swiss tanpa rematch). Browser lokal dengan data tiruan: tombol tampil hanya untuk organizer terverifikasi pemilik (event selesai) & admin, tidak untuk draft/running, pengguna biasa, tamu, pembuat non-verified, atau organizer lain (10/10); tiga CSV diunduh dengan nama benar, diawali BOM, diparse ulang benar, pemisah `;` diingat; HP 390 px tanpa scroll horizontal; tanpa error JS.
+
+### v8.01 — Gambar BP02 lebih tajam: 46 gambar di-upscale EDSR — 7 Desember 2026 *(`images/`, `images/en/`, `images/t/`, `images/en/t/`, `sw.js`, `index.html`)*
+
+Pemilik (7 Des 2026): "upscale juga gambar lain di BP02 yang kualitasnya masih kurang bagus".
+- Sumber gambar BP02 dari poster IG multi-kartu hanya ±306–340 px lebar, jadi sebelumnya sekadar diperbesar (Lanczos). Kini diproses ulang dengan model super-resolusi **EDSR x2** (OpenCV `dnn_superres`): perkecil ke ±340 px, EDSR x2, resize ke 500×698, unsharp ringan. Hasilnya teks efek dan garis lebih bersih, tetapi tetap terbatas oleh resolusi sumber (bukan setara scan asli).
+- Dipilih lewat metrik keburaman (PSNR setelah diperkecil lalu diperbesar). 36 kartu buram: 028 029 030 033 034 038 039 040 046 047 048 053 055 056 057 058 059 060 061 065 066 067 068 069 075 076 077 079 080 081 082 097 098 100 119 120 (119 & 120 = Rush Point, tanpa `images/en`); ditambah 10 kartu bernomor sementara 087–096.
+- Untuk kartu `fan:1` yang punya `images/en/`, berkas `images/en/` identik dengan `images/` (selisih piksel 0), jadi keduanya diperbarui sama. Thumbnail 240 px ikut dibuat ulang.
+- `sw.js` CACHE_VERSION **v19 → v20** (gambar cache-first, wajib naik). Tidak ada perubahan `cards.js`, `api/v1`, atau Battle Sim.
+- Model EDSR_x2.pb (±38 MB) diunduh di workspace sementara, TIDAK masuk repo.
+
+### v8.00 — Battle Sim o2.78: efek 10 kartu BP02 bernomor SEMENTARA (087–096), BP02 97/97, mesin 0.14.20 — 7 Desember 2026 *(`sim/` (semua skrip), `sim-host.js`, `index.html`; server Battle Sim)*
+
+Permintaan: pasang efek 10 kartu BP02 bernomor sementara dari v7.99 di Battle Sim (riwayat simulator #182).
+- **Efek BP02: 97 dari 97 kartu.** Baru: 087 Beast, 088 Iceman, 089 Professor X, 090 / 091 / 092 / 093 Doombot, 094 Gambit, 095 Nightcrawler, 096 Spectrum.
+  Resolver ada di satu blok "NOMOR SEMENTARA BP02-087…096" di akhir `sim-cards-bp02.js`.
+- ⚠ **Nomor sementara:** begitu nomor resmi diketahui, kunci resolver di `sim-cards-bp02.js`, `cards.js`, gambar, dan halaman `cards/` harus diganti bersamaan.
+- ⚠ **fan:2 (belum resmi):** 087, 088, 089, 094, 095 (terjemahan penggemar dari spoiler China).
+- Rules **RS-097**: bacaan Claude (#182), lalu keputusan pemilik untuk 087 / 089 / 090 / 091 / 096 di hari yang sama (riwayat simulator #183). Updates o2.78 (EN/ID).
+- **Mesin 0.14.20** (#183): event kenaikan Power membawa sumbernya (aura baru / efek lain) untuk 096 Spectrum; kartu lain tidak terpengaruh.
+- Uji: `tests/bp02.js` 430 lulus (termasuk cakupan 97/97); 210 permainan bot: 0 aksi ilegal, 0 error, replay identik, 87/87 judul efek, ketujuh efek TRIG/ACTI baru benar-benar terpicu. Regresi: sp01 251, t6 68, cb01 35, bp01 198, s4 84, sd234 183, effects 127, run 97, manual 53, sandbox 37, oppturn 36, match 22, o247–o274 (o260 19.662), o0server 987.941, o2shadow 1.825.848 — semua lulus.
+- Sesudah #183: `tests/bp02.js` 450 lulus, bot 210 game 0 ilegal / 0 error, regresi lulus (rincian di riwayat simulator #183).
+- `sim/` digenerate dengan `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.78` dari `mhr-simulator\app`: semua 22 skrip `?v=o2.78`.
+  `SIM_URL ?v=o2.78`, `sim-host.js?v=8.00-sim78`, versi 8.00. `cards.js` (`?v=7.99-bp02k`), gambar, dan `sw.js` tidak berubah. **BP02 tetap disembunyikan.**
+- **Server Battle Sim:** perubahan mesin 0.14.20 hanya dipakai kartu BP02, jadi situs boleh di-push lebih dulu. Sebelum BP02 dibuka server harus di-deploy (mesin 0.14.20 + `sim-cards-bp02.js`):
+  `online\deploy-staging.cmd`, uji 1 game, lalu `online\deploy-production.cmd` saat 0 pertandingan berjalan. Selama BP02 tersembunyi, belum mendesak.
+
+### v7.99 — BP02 Doomsday: +10 kartu bernomor SEMENTARA (087–096) — 7 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `sw.js`, `index.html`, `sim/index.html`)*
+
+Pemilik (7 Des 2026): "cek di file pdf tersebut sepertinya ada kartu bp02 yang belum masuk ke website" → opsi 2: tampilkan dengan nomor sementara.
+- **10 kartu dari PDF spoiler yang sebelumnya disembunyikan (nomor resmi belum diketahui) kini tampil dengan nomor sementara BP02-087…096, field baru `np:1` di `cards.js`**:
+  087 Beast 「Forbidden Experiment」 · 088 Iceman 「Absolute Zero」 · 089 Professor X 「Mutant Recruitment」 · 094 Gambit 「Shape of My Heart」 · 095 Nightcrawler 「Shadow Strike」 (kelimanya `fan:2`, terjemahan penggemar dari spoiler China, gambar hanya di `images/`) ·
+  090 Doombot 「Bot Clone」 · 091 「Mystic Absorption」 · 092 「Clone Transfer」 · 093 「Prototype」 · 096 Spectrum 「Photonic Relay」 (`fan:1`, teks resmi EN). Semuanya Purple, rarity R. Urutan 087–096 hanya pengisi nomor kosong, BUKAN nomor resmi.
+- Detail kartu menampilkan peringatan "Provisional card number" (kunci `npNote`, tampil bila `c.np`). Total BP02 di situs: **97 kartu**.
+- **Saat nomor resmi diketahui**: ganti `no`, nama berkas gambar (+ thumbnail, `_MR` bila ada), halaman `cards/`, hapus `np`. Deck/binder tersimpan yang memakai nomor sementara akan salah kartu atau hilang, jadi perlu migrasi. Gambar 087/088 dinaikkan dari 306×428 ke 500×698 (`sw.js` v18 → v19); semua gambar baru hasil upscale biasa (bukan EDSR) dari potongan poster resolusi rendah.
+- Battle Sim: BP02 tetap tersembunyi, tetapi 10 kartu ini belum punya efek di sim (cicilan efek 87 kartu dari v7.98 tidak mencakupnya). `cards.js?v=7.99-bp02k` (juga di `sim/index.html`).
+- `cards/` +10 halaman; `sitemap.xml` +10 URL (lastmod 2026-12-07). `api/v1` tidak berubah.
 
 ### v7.98 — Battle Sim o2.77: efek BP02 cicilan 4 — semua 87 kartu, Anti-Venom vs Wolverine/Doctor Strange, mesin 0.14.19 — 6 Desember 2026 *(`sim/sim.js`, `sim/sim-cards-bp02.js`, `sim/sim-cards-sp01.js`, `sim/sim-rules.js`, `sim/sim-updates.js`, `sim/index.html`, `sim-host.js`, `index.html`; server Battle Sim)*
 

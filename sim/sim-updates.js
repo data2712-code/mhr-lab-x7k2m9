@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-07', t: 'news', v: 'o2.78',
+      en: { h: 'BP02 Doomsday: effects for the 10 cards with provisional numbers', b: [
+        'The 10 BP02 cards that MHR Deck Lab shows with provisional numbers (087–096: Beast, Iceman, Professor X, four Doombots, Gambit, Nightcrawler and Spectrum) now have their effects in the simulator, so all 97 BP02 cards are covered. BP02 stays hidden in the Battle Sim until the set opens.',
+        'Their numbers will change once the official numbers are known. How they are read: Rules RS-097.',
+        'Owner decisions for these cards: Beast does not trigger when Beast itself enters the FIELD; Bot Clone moves to your BATTLE only while it is an attached card; Spectrum triggers once when an aura first raises its Power, and at most once per turn for other Power increases (Rules RS-097).'
+      ] },
+      id: { h: 'BP02 Doomsday: efek 10 kartu bernomor sementara', b: [
+        '10 kartu BP02 yang tampil di MHR Deck Lab dengan nomor sementara (087–096: Beast, Iceman, Professor X, empat Doombot, Gambit, Nightcrawler dan Spectrum) kini sudah punya efek di simulator, jadi semua 97 kartu BP02 tercakup. BP02 tetap disembunyikan di Battle Sim sampai set dibuka.',
+        'Nomornya akan berubah begitu nomor resmi diketahui. Cara membacanya: Rules RS-097.',
+        'Keputusan pemilik untuk kartu-kartu ini: Beast tidak terpicu saat Beast sendiri masuk FIELD; Bot Clone pindah ke BATTLE hanya saat menjadi kartu terpasang; Spectrum terpicu sekali saat aura pertama kali menaikkan Power-nya, dan paling banyak 1 kali per giliran untuk kenaikan Power lainnya (Rules RS-097).'
+      ] }
+    },
+    {
       d: '2026-12-06', t: 'news', v: 'o2.77',
       en: { h: 'BP02 Doomsday: all 87 cards have effects', b: [
         'Every BP02 card shown on MHR Deck Lab (87) now has its effect in the simulator, including Wolverine, Loki, Human Torch, Jean Grey and the Doombots that needed new engine rules. BP02 stays hidden in the Battle Sim until the set opens.',

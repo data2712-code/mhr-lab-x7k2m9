@@ -1206,6 +1206,8 @@
        Q5 058 jarak 3 hanya untuk serangan dari FRONT lawan.
      Kartu baru v7.96: 032 Doctor Doom, 073 Captain Marvel, 074 Thanos, 099 Clea. Nomor 099 dulu dibaca Spectrum (resolver lama
      dibuang; Spectrum kini BP02-0?? dan tidak ada di cards.js).
+     Cicilan 5 (7 Des 2026, riwayat #182, RS-097): 10 kartu bernomor SEMENTARA BP02-087…096 (situs v7.99, `np:1`), termasuk Spectrum
+     (BP02-096) dan Iceman (BP02-088). Blok tersendiri di akhir berkas; ganti kuncinya begitu nomor resmi diketahui.
      =================================================================== */
   const isTB = (A, i) => hasTrait(A, i, 'Thunderbolts');
   const isBOC = (A, i) => hasTrait(A, i, 'Black Order') || hasTrait(A, i, 'The Cabal');
@@ -1517,6 +1519,160 @@
           if (!c.length || A.prune(c[0], 'Photon Missiles') === false) return;
           t.forEach(i => { if (A.loc(i)) A.setFlag(i, 'no_block', 'Photon Missiles', 'loses [BLOCK]'); });
         }
+      }]
+    },
+
+    /* ===================================================================================================================
+       NOMOR SEMENTARA BP02-087…096 (cicilan 5, riwayat #182, 7 Des 2026). Kartu ini tampil di situs v7.99 dengan nomor
+       pengisi (`np:1` di cards.js); nomor RESMI belum diketahui. Nomor sementara; ganti kunci begitu nomor resmi diketahui
+       (bersama gambar, cards.js dan halaman cards/). Bacaan Claude: RS-097.
+       fan:2 (terjemahan penggemar dari spoiler China, bisa berubah): 087 Beast, 088 Iceman, 089 Professor X, 094 Gambit,
+       095 Nightcrawler. Teks resmi (fan:1): 090–093 Doombot, 096 Spectrum.
+       =================================================================================================================== */
+    /* 「Forbidden Experiment」Beast — UNIQUE · fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui.
+       "your character is placed onto the field" = Karakter Anda lain masuk FIELD (CALL dihitung; juga ditaruh efek / swap;
+       bukan kartu yang dipasang). Beast sendiri yang masuk FIELD tidak memicu (keputusan pemilik 7 Des 2026, RS-097). */
+    'BP02-087': {
+      unique: true,
+      trig: [{
+        id: 'exp', zone: 'FIELD', once: true, optional: true, label: 'Forbidden Experiment',
+        text: 'Forbidden Experiment: place the top card of your Deck face-down into your BASE (this card gets Power-2000 this turn)?',
+        when: (e, self, A) => e.k === 'ENTER' && !e.att && e.c !== self && e.p === A.ctrl(self),
+        can: A => A.deck(A.p).length > 0 && A.baseRoom(A.p) > 0,
+        run: A => {
+          const got = A.setTop(A.p, 1, 'Forbidden Experiment');
+          if (got.length && A.loc(A.self)) A.mod(A.self, 'p', -2000, 'Forbidden Experiment');
+        }
+      }]
+    },
+    /* 「Absolute Zero」Iceman — fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui (resolver cicilan 1, dulu 'BP02-088').
+       AUTO【BACK】: R Karakter lawan di FRONT jadi 0, kartu ini Power-1500. */
+    'BP02-088': {
+      auto: [
+        { stat: 'r', zone: 'BACK', value: (A, src, tgt) => (A.ctrl(tgt) === A.opp(A.ctrl(src)) && slotOf(A, tgt) === 'F' && !A.isFd(tgt) ? { set: 0 } : 0) },
+        { stat: 'p', zone: 'BACK', value: (A, src, tgt) => (tgt === src ? -1500 : 0) }
+      ]
+    },
+    /* 「Mutant Recruitment」Professor X — fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui.
+       TRIG【BASE】 saat kartu ini masuk FIELD lewat CALL (ke BASE): taruh 1 Karakter Lv3 dari RETREAT lawan ke BASE Anda (Anda
+       mengendalikannya, kartu tetap milik lawan dan kembali ke pemiliknya saat keluar FIELD, seperti Sentry — keputusan pemilik
+       7 Des 2026, RS-097). Bila berhasil, tutup kartu ini. Wajib bila bisa. */
+    'BP02-089': {
+      trig: [{
+        id: 'recruit', zone: 'BASE', label: 'Mutant Recruitment',
+        when: (e, self) => e.k === 'ENTER' && e.c === self && (e.how === 'call' || e.how === 'ccall'),
+        can: A => A.baseRoom(A.p) > 0 && A.ret(A.opp(A.p)).some(i => A.origLv(i) === 3 && A.canPlace(i, A.p)),
+        run: A => {
+          const c = A.ask('c', { text: "Choose 1 Lv3 Character in your opponent's RETREAT to place into your BASE", from: A.ret(A.opp(A.p)).filter(i => A.origLv(i) === 3 && A.canPlace(i, A.p)), prefer: 'high' });
+          if (c.length && A.placeOnto(c[0], 'BASE', A.p, 'Mutant Recruitment') && A.zone(A.self) === 'BASE' && !A.isFd(A.self)) A.cover(A.self, 'Mutant Recruitment');
+        }
+      }]
+    },
+    /* 「Bot Clone」Doombot — nomor sementara; ganti kunci begitu nomor resmi diketahui.
+       AUTO【FIELD】 R+X, Power+X000: X = kartu terbuka Anda di FIELD yang namanya memuat 【Doom】 (termasuk kartu terpasang dan
+       kartu ini; bacaan nama sama dengan RS-095). ACTI: "remove this card from the field to your BATTLE" hanya saat kartu ini
+       menjadi kartu terpasang (attachment): lepas dari induknya ke area BATTLE kosong (keputusan pemilik 7 Des 2026, RS-097). */
+    'BP02-090': {
+      auto: [
+        { stat: 'r', zone: 'FIELD', value: (A, src, tgt) => (tgt === src ? upCards(A, A.ctrl(src)).filter(i => nameHas(A, i, 'Doom')).length : 0) },
+        { stat: 'p', zone: 'FIELD', value: (A, src, tgt) => (tgt === src ? 1000 * upCards(A, A.ctrl(src)).filter(i => nameHas(A, i, 'Doom')).length : 0) }
+      ],
+      acti: [{
+        id: 'clone', zone: 'FIELD', once: true, label: 'Bot Clone: move this attached card from its Character to your BATTLE, then prune 1 of your Characters in RETREAT',
+        can: A => { const L = A.loc(A.self); return !!L && L.zone === 'att' && A.emptySlots(A.p).length > 0; },
+        why: A => 'this card must be attached to a Character, with an empty area in your BATTLE.',
+        run: A => {
+          const to = A.pick('to', 'Choose an empty area in your BATTLE for this card', slotOpts(A, A.emptySlots(A.p)));
+          const c = A.ask('c', { text: 'Choose 1 of your Characters in RETREAT to prune', from: A.ret(A.p), prefer: 'low' });
+          if (!to) return;
+          const L = A.loc(A.self);
+          if (L && L.zone === 'att' && A.detachToBattle(A.self, to, 'Bot Clone')) c.forEach(i => A.prune(i, 'Bot Clone'));
+        }
+      }]
+    },
+    /* 「Mystic Absorption」Doombot — nomor sementara; ganti kunci begitu nomor resmi diketahui.
+       "you may place 3": pilih 1 sampai 3, dibatasi sisa slot BASE (keputusan pemilik 7 Des 2026, RS-097). */
+    'BP02-091': {
+      trig: [{
+        id: 'absorb', zone: 'BATTLE', optional: true, label: 'Mystic Absorption',
+        text: 'Mystic Absorption: place up to 3 Characters with [Doombot] or [Buster] in their names from your RETREAT face-down into your BASE?',
+        when: enterSelf,
+        can: A => A.baseRoom(A.p) > 0 && A.ret(A.p).some(i => doomOrBuster(A, i)),
+        run: A => {
+          const n = Math.min(3, A.baseRoom(A.p));
+          const c = A.ask('c', { text: 'Choose up to ' + n + ' Characters with [Doombot] or [Buster] in their names in your RETREAT to place face-down into your BASE', from: A.ret(A.p).filter(i => doomOrBuster(A, i)), min: 1, max: n, prefer: 'high' });
+          c.forEach(i => { if (A.baseRoom(A.p) > 0) A.toBaseFd(i, 'RETREAT'); });
+        }
+      }]
+    },
+    /* 「Clone Transfer」Doombot — nomor sementara; ganti kunci begitu nomor resmi diketahui.
+       Membuang kartu ini selalu boleh (tanpa target pun); pilihan kartu RETREAT dibuat sebelum membuang. */
+    'BP02-092': {
+      acti: [{
+        id: 'transfer', zone: 'HAND', label: 'Clone Transfer: discard this card to return 1 Character with [Doom] in its name (different name) from your RETREAT to your HAND',
+        can: A => true,
+        run: A => {
+          const c = A.ask('c', { text: 'You may choose 1 Character with [Doom] in its name (different name from this card) in your RETREAT to return to your HAND', from: A.ret(A.p).filter(i => nameHas(A, i, 'Doom') && diffName(A, i, A.self)), min: 0, max: 1, prefer: 'high' });
+          if (A.discard(A.self, 'Clone Transfer') && c.length) A.toHand(c[0], 'Clone Transfer');
+        }
+      }]
+    },
+    /* 「Prototype」Doombot — nomor sementara; ganti kunci begitu nomor resmi diketahui.
+       AUTO【BATTLE】 R Karakter 【Doom】 Anda di BATTLE berubah jadi X (X = Karakter Anda di BATTLE dengan R asli 0). */
+    'BP02-093': {
+      auto: [{ stat: 'r', zone: 'BATTLE', value: (A, src, tgt) => {
+        const p = A.ctrl(src);
+        if (A.ctrl(tgt) !== p || slotOf(A, tgt) == null || A.isFd(tgt) || !nameHas(A, tgt, 'Doom')) return 0;
+        return { set: A.battleChars(p).filter(i => A.origR(i) === 0).length };
+      } }]
+    },
+    /* 「Shape of My Heart」Gambit — BLOCK · fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui. */
+    'BP02-094': {
+      block: true,
+      auto: [
+        { stat: 'r', zone: 'BATTLE', value: (A, src, tgt) => { const p = A.ctrl(src), h = A.handCount(p); return tgt === src && A.tp === p && h <= 5 ? h : 0; } },
+        { stat: 'p', zone: 'BATTLE', value: (A, src, tgt) => { const p = A.ctrl(src), h = A.handCount(p); return tgt === src && A.tp !== p && h <= 5 ? 1000 * h : 0; } }
+      ]
+    },
+    /* 「Shadow Strike」Nightcrawler — fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui. X = R tercetak kartu yang di-prune. */
+    'BP02-095': {
+      trig: [{
+        id: 'strike', zone: 'FIELD', optional: true, label: 'Shadow Strike',
+        text: "Shadow Strike: prune 1 Lv2-or-lower Character from your HAND (1 of your opponent's Characters in BATTLE gets Power-X000 this turn, X = its R)?",
+        when: enterSelf,
+        can: A => A.hand(A.p).some(i => A.origLv(i) <= 2),
+        run: A => {
+          const d = A.ask('d', { text: 'Choose 1 Lv2-or-lower Character in your HAND to prune', from: A.hand(A.p).filter(i => A.origLv(i) <= 2), prefer: 'high' });
+          const t = A.ask('t', { text: "Choose 1 of your opponent's Characters in BATTLE (Power-X000, X = R of the pruned card)", from: oppBattle(A), prefer: 'high' });
+          if (!d.length) return;
+          const X = A.origR(d[0]) || 0;
+          if (A.prune(d[0], 'Shadow Strike') !== false) {
+            if (!X) A.log('Shadow Strike: the pruned card has R0, so no Power is reduced.');
+            else t.forEach(i => { if (A.loc(i)) A.mod(i, 'p', -1000 * X, 'Shadow Strike'); });
+          }
+        }
+      }]
+    },
+    /* 「Photonic Relay」Spectrum — UNIQUE · nomor sementara; ganti kunci begitu nomor resmi diketahui (resolver lama 'BP02-099'
+       dibuang di v7.97 karena 099 milik Clea). Keputusan pemilik 7 Des 2026 (RS-097):
+       - kenaikan Power karena aura / efek AUTO memicu hanya saat efek AUTO itu pertama kali berlaku pada kartu ini (e.na, mesin
+         0.14.20); nilai aura yang bertambah kemudian tidak memicu lagi; tanpa batas per giliran;
+       - kenaikan Power karena efek lain (TRIG/ACTI) memicu paling banyak 1 kali per giliran (e.nm, ONCE PER TURN);
+       - satu kenaikan yang berasal dari aura baru DAN efek lain sekaligus hanya memicu 1 kali, dihitung sebagai pemakaian
+         1x per giliran (upM); upA hanya bila upM sudah terpakai giliran ini (keputusan pemilik 7 Des 2026, riwayat #183). */
+    'BP02-096': {
+      unique: true,
+      upSrc: true,
+      trig: [{
+        id: 'upA', zone: 'BATTLE', label: 'Photonic Relay',
+        when: (e, self, A) => e.k === 'STAT_UP' && e.c === self && !!e.p && e.na > 0 && (!(e.nm > 0) || A.st.inst[self].once.upM === A.turn),
+        can: A => A.battleChars(A.p).some(i => A.pw(i) >= 3000),
+        run: A => { A.battleChars(A.p).filter(i => A.pw(i) >= 3000).forEach(i => A.mod(i, 'r', 1, 'Photonic Relay')); }
+      }, {
+        id: 'upM', zone: 'BATTLE', once: true, label: 'Photonic Relay',
+        when: (e, self) => e.k === 'STAT_UP' && e.c === self && !!e.p && e.nm > 0,
+        can: A => A.battleChars(A.p).some(i => A.pw(i) >= 3000),
+        run: A => { A.battleChars(A.p).filter(i => A.pw(i) >= 3000).forEach(i => A.mod(i, 'r', 1, 'Photonic Relay')); }
       }]
     }
   });
