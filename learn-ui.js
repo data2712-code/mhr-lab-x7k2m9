@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR DECK LAB — learn-ui.js (v8.06) · K1 "Start Here: How to Play Marvel Hero Rush"
+   MHR DECK LAB — learn-ui.js (v8.07) · K1 "Start Here: How to Play Marvel Hero Rush"
    ===================================================================
    Halaman belajar bertahap untuk pemain TCG lain DAN orang yang belum pernah main TCG.
    Tanpa akun: bisa dibaca pengunjung yang belum login. Progres hanya di localStorage
@@ -185,7 +185,7 @@
       ['lnv-g','Higher Attack Power','attacker wins',['The defending Character is','Retreated. Yours stays.'],null],
       ['lnv-r','Lower Attack Power','attacker loses',['Your attacking Character','is Retreated.'],null],
       ['lnv-o','Equal Attack Power','BOTH LOSE',['Both Characters are Retreated.'],['QUICK ATTACK: not Retreated by BOTH LOSE','in your own turn (NEW 1.04).']],
-      ['lnv-y','Target is a Weakness','empty spot',['Place 1 Rush Point into','your Timeline.'],['ONSLAUGHT: 1 more, empty spot only (NEW 1.04).','ASSAULT: a won fight also counts as a Weakness hit.']]
+      ['lnv-y','Target is a Weakness','empty spot',['Place 1 Rush Point into','your Timeline.'],['ONSLAUGHT: 1 more, not on an ASSAULT win (NEW 1.04).','ASSAULT: a won fight also counts as a Weakness hit.']]
     ];
     const inner = () => {
       let s = '', y = 6;
@@ -199,7 +199,7 @@
       });
       return s;
     };
-    return fig('0 0 340 328', 'Attack results', 'Four rows. Higher Attack Power: the defending Character is Retreated. Lower Attack Power: your attacking Character is Retreated. Equal: BOTH LOSE, both are Retreated, except a QUICK ATTACK Character in your own turn. Weakness: place 1 Rush Point into your Timeline; ONSLAUGHT adds 1 more when the spot was empty, and with ASSAULT a won fight counts as hitting a Weakness.', inner,
+    return fig('0 0 340 328', 'Attack results', 'Four rows. Higher Attack Power: the defending Character is Retreated. Lower Attack Power: your attacking Character is Retreated. Equal: BOTH LOSE, both are Retreated, except a QUICK ATTACK Character in your own turn. Weakness: place 1 Rush Point into your Timeline; ONSLAUGHT adds 1 more except for a fight won with ASSAULT, and with ASSAULT a won fight counts as hitting a Weakness.', inner,
       'The Confirmation Step has only four possible results, and three keywords change them.');
   }
 
@@ -623,7 +623,7 @@
         <div class="pd-term"><span class="k">AIR STRIKE</span><p>It may attack an opposing BATTLE spot that has a Character in it as if that spot were a Weakness (rulebook: AIR-ATTACK) ${ref('305.5')}.</p></div>
         <div class="pd-term"><span class="k">UNIQUE</span><p>You can't have another card with the same name on your FIELD. This can't be taken away by other effects ${ref('305.6')}.</p></div>
         <div class="pd-term"><span class="k">QUICK ATTACK <span class="pd-new">NEW 1.04</span></span><p>During your own turn, this Character is not Retreated by BOTH LOSE ${ref('305.7')}.</p></div>
-        <div class="pd-term"><span class="k">ONSLAUGHT <span class="pd-new">NEW 1.04</span></span><p>When it successfully attacks a Weakness, you place 1 more Rush Point into your Timeline: 2 instead of 1 ${ref('305.8')}. It only counts for an attack on an <b>empty</b> spot: a fight won with ASSAULT does not get the extra Rush Point.</p></div>
+        <div class="pd-term"><span class="k">ONSLAUGHT <span class="pd-new">NEW 1.04</span></span><p>When it successfully attacks a Weakness, you place 1 more Rush Point into your Timeline: 2 instead of 1 ${ref('305.8')}. It also counts when AIR STRIKE lets it attack a spot with a Character in it as a Weakness. A fight won with ASSAULT does not get the extra Rush Point.</p></div>
       </div>
       ${tip('QUICK ATTACK and ONSLAUGHT are official.','They became official keywords with the release of SD05 and SD06. The rulebook lists them from CR 1.04 ' + ref('305.7–305.8') + '.')}
       <div class="pd-box ln-ex"><b>Example (Double Attack):</b> your Double Attack Character in one WING attacks. Next, your Character in the other WING attacks. Then the first one may use its second attack. If your BACK attacks first, that second attack is gone.</div>

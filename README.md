@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.06** · 7 Desember 2026
+**Versi saat ini: v8.07** · 7 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -614,6 +614,13 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.07 — Ruling K-52: ONSLAUGHT + AIR STRIKE tetap dapat +1 Rush Point — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE`), `learn/effects-and-keywords.html`, `learn/battle.html`)*
+
+- **Keputusan Data** (7 Des 2026, pertanyaan K-52 dari pengecekan Battle Sim): Character dengan ONSLAUGHT yang menyerang area berisi Character lewat AIR STRIKE (dihitung sebagai Weakness) tetap mendapat +1 Rush Point. Yang tidak mendapat tambahan hanya Fight yang dimenangkan lewat ASSAULT (v8.06).
+- Teks v8.06 "ONSLAUGHT hanya untuk Weakness kosong" diperbaiki di pelajaran 6, tabel hasil serangan (pelajaran 5: "1 more, not on an ASSAULT win") dan Site Guide.
+- Battle Sim (repo `mhr-simulator`, mesin 0.14.21 / o2.79) memang sudah memberi +1 untuk AIR STRIKE; hanya catatan ruling di sana yang diperbarui.
+- `learn-ui.js?v=8.07`; halaman statis dibuat ulang.
 
 ### v8.06 — Ruling terkonfirmasi: BLOCK, Double Attack, target baru, ONSLAUGHT vs ASSAULT — 7 Desember 2026 *(`learn-ui.js`, `index.html` (`GUIDE`), `learn/battle.html`, `learn/effects-and-keywords.html`)*
 
