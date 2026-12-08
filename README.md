@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.18** · 8 Desember 2026
+**Versi saat ini: v8.19** · 8 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,15 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.19 — BP02 Doomsday: +BP02-001 Thor 「The Storm Descends」 (UR/MR/SEC) — 8 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `index.html`, `sim/index.html`)*
+
+- Kartu baru dari spoiler resmi Inggris: **BP02-001 「The Storm Descends」Thor** — Merah, Lv6, R-2, Power 3500, Asgard/Avengers, rarity UR + MR + SEC.
+  `fan:1`: nama & teks Inggris resmi, teks Indonesia terjemahan penggemar (format [UNIQUE]/[TRIG] seperti kartu BP02 lain). Total BP02 di situs: **98 kartu**.
+- Gambar: 3 sumber (UR, MR, SEC) dipotong bingkai hijau tipisnya lalu diperkecil ke 500×698 → `images/` dan `images/en/` (BP02-001.jpg, _MR, _SEC),
+  thumbnail 240 px lewat `tools/make_thumbs.ps1`. Semua berkas baru, tidak ada yang ditimpa → `sw.js` tetap v20.
+- `cards/BP02-001.html` baru; `sitemap.xml` +1 URL (lastmod 2026-12-08). `api/v1` tidak berubah (BP02 pre-release).
+- `cards.js?v=8.19-bp02l` (juga di `sim/index.html`). Battle Sim: BP02 tetap tersembunyi; efek BP02-001 belum ada di `sim-cards-bp02.js`.
 
 ### v8.18 — Beranda: Start Here (Learn to Play) jadi headline untuk yang belum login — 8 Desember 2026 *(`home-ui.js`, `index.html`)*
 
