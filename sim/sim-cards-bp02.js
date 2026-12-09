@@ -1444,7 +1444,8 @@
     },
     /* ⚠ fan:2 (belum resmi) 「Devourer of Mutant」Sentinels */
     'BP02-020': {
-      restrict: (A, src, tgt) => tgt === src && inBat(A, src) && A.battleChars(A.ctrl(src)).some(i => i !== src && A.name(i) === A.name(src)) ? { atk: true } : null,
+      // "same name" = NAMA KARAKTER (tanpa judul 「…」): Sentinels 006/019/020 saling menghitung (keputusan pemilik 9 Des 2026, riwayat #191, RS-095)
+      restrict: (A, src, tgt) => tgt === src && inBat(A, src) && A.battleChars(A.ctrl(src)).some(i => i !== src && charName(A, i) === charName(A, src)) ? { atk: true } : null,
       trig: [{
         id: 'devour', zone: 'HAND', optional: true, label: 'Devourer of Mutant',
         text: 'Devourer of Mutant: retreat 1 of your [Mutant] Characters in BATTLE to place this card into your BATTLE?',

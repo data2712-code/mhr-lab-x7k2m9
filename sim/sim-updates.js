@@ -16,15 +16,28 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-09', t: 'news', v: 'o2.84',
+      en: { h: 'BP02 Doomsday is now playable', b: [
+        'All 100 BP02 Doomsday cards can now be used in the Battle Sim, in every mode: Practice vs Bot, Ranked, Friend online, Same device and Sandbox. Every card has its effect.',
+        'Decks and deck codes with BP02 cards from MHR Deck Lab are no longer refused. Rulings for BP02 cards are in Rules (search BP02).'
+      ] },
+      id: { h: 'BP02 Doomsday kini bisa dimainkan', b: [
+        'Semua 100 kartu BP02 Doomsday kini bisa dipakai di Battle Sim, di semua mode: Practice vs Bot, Ranked, Friend online, Same device dan Sandbox. Setiap kartu sudah punya efek.',
+        'Deck dan kode deck berisi kartu BP02 dari MHR Deck Lab tidak lagi ditolak. Ruling kartu BP02 ada di Rules (cari BP02).'
+      ] }
+    },
+    {
       d: '2026-12-09', t: 'news', v: 'o2.83',
-      en: { h: 'BP02 Doomsday: official card numbers and names; Invisible Woman target', b: [
+      en: { h: 'BP02 Doomsday: official card numbers and names; Invisible Woman and Sentinels rulings', b: [
         'The BP02 cards that used provisional numbers now use their official numbers: 「Photon Missiles」Captain Marvel BP02-087, 「Flight in Space」Captain Marvel BP02-088, 「Photonic Relay」Spectrum BP02-089, 「Mutant Recruit」Professor X BP02-094, 「Shape of My Heart」Gambit BP02-095, 「Shadow Prowl」Nightcrawler BP02-096, 「Forbidden Specimen」Beast BP02-097, 「Absolute Zero」Iceman BP02-098. Doombot BP02-090 to 093 keep their numbers.',
         'Rule change: 「Force Field Smash」Invisible Woman (BP02-022) can now be attached to ANY of your Characters on the field, as long as you have a Lv4 Character on your field (before: only to that Lv4 Character). Rules RS-100.',
+        'Rule change: 「Devourer of Mutant」Sentinels (BP02-020) compares the character name only: any other Sentinels in your BATTLE, such as 「Ability Drain」 or 「Ability Processor」, stops it from attacking (before: only another 「Devourer of Mutant」). Rules RS-095.',
         'Official names replace the fan names of BP02-008 「Spinning Pile Driver」Red Guardian, BP02-010 「Counter Strike」Shang-Chi, BP02-018 「Master and Integrate」Bruce Banner, BP02-019 「Ability Processor」Sentinels and BP02-020 「Devourer of Mutant」Sentinels. Effects do not change. BP02 stays hidden in the Battle Sim until the set opens.'
       ] },
-      id: { h: 'BP02 Doomsday: nomor dan nama resmi; target Invisible Woman', b: [
+      id: { h: 'BP02 Doomsday: nomor dan nama resmi; ruling Invisible Woman dan Sentinels', b: [
         'Kartu BP02 yang dulu memakai nomor sementara kini memakai nomor resmi: 「Photon Missiles」Captain Marvel BP02-087, 「Flight in Space」Captain Marvel BP02-088, 「Photonic Relay」Spectrum BP02-089, 「Mutant Recruit」Professor X BP02-094, 「Shape of My Heart」Gambit BP02-095, 「Shadow Prowl」Nightcrawler BP02-096, 「Forbidden Specimen」Beast BP02-097, 「Absolute Zero」Iceman BP02-098. Doombot BP02-090 sampai 093 tetap.',
         'Perubahan aturan: 「Force Field Smash」Invisible Woman (BP02-022) kini boleh ditempel ke Karakter MANA PUN milik Anda di FIELD, asalkan ada Karakter Lv4 milik Anda di FIELD (sebelumnya hanya ke Karakter Lv4 itu). Rules RS-100.',
+        'Perubahan aturan: 「Devourer of Mutant」Sentinels (BP02-020) hanya membandingkan nama karakter: Sentinels lain di BATTLE Anda, mis. 「Ability Drain」 atau 「Ability Processor」, membuatnya tidak bisa menyerang (sebelumnya hanya 「Devourer of Mutant」 lain). Rules RS-095.',
         'Nama resmi menggantikan nama penggemar untuk BP02-008 「Spinning Pile Driver」Red Guardian, BP02-010 「Counter Strike」Shang-Chi, BP02-018 「Master and Integrate」Bruce Banner, BP02-019 「Ability Processor」Sentinels dan BP02-020 「Devourer of Mutant」Sentinels. Efek tidak berubah. BP02 tetap disembunyikan di Battle Sim sampai set dibuka.'
       ] }
     },

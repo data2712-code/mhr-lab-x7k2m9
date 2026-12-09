@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.23">
+<meta name="version" content="8.24">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -4173,7 +4173,7 @@
 <script src="perf.js?v=7.34"></script>
 <script src="perf-ui.js?v=7.81"></script>
 <script src="rules-faq.js?v=7.68"></script>   <!-- v7.63 — TD-13…19 (PB02) + catatan Vigil of Love; v7.56 — TD-12; v7.24 — Rules FAQ & Errata (window.MHRRules); v7.26 — FAQ versi Bahasa Indonesia; v7.27 — Copy link ke halaman statis faq/ & errata/; v7.28 — TD-11 -->
-<script src="sim-host.js?v=8.23-sim83"></script>   <!-- v7.29 — Battle Sim (menu: semua akun login sejak beta O3, iframe sim/, jembatan login/deck, laporan) -->
+<script src="sim-host.js?v=8.24-sim84"></script>   <!-- v7.29 — Battle Sim (menu: semua akun login sejak beta O3, iframe sim/, jembatan login/deck, laporan) -->
 <!-- v7.82 — tower.js (🗼 Control Tower) & sim-meta.js (🎮 Battle Sim stats) tidak lagi dimuat di sini: admin-roles.js memuat
      tower.js hanya untuk super-admin (cache-buster TOWER_SRC di admin-roles.js), tower.js memuat sim-meta.js saat tabnya
      dibuka (SIMMETA_SRC di tower.js). Pengunjung biasa tidak mengunduh keduanya (±56 KB). -->
@@ -4205,7 +4205,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.23</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.24</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -4493,12 +4493,35 @@ const state = {
 
 /* --- penyimpanan multi-deck (localStorage) --- */
 const STORE_KEY = 'mhrDeckLab_v1';
-let store = { active:'Deck 1', decks:{'Deck 1':{}}, size:50, max:3 };
+let store = { active:'Deck 1', decks:{'Deck 1':{}}, size:50, max:3, bp02v823:1 };
 try {
   const raw = localStorage.getItem(STORE_KEY);
   if(raw){ const p = JSON.parse(raw);
     if(p && p.decks && Object.keys(p.decks).length) store = p; }
 } catch(e){ /* localStorage tidak tersedia — jalan tanpa penyimpanan */ }
+/* v8.23 — 8 kartu BP02 pindah dari nomor sementara ke nomor resmi (087↔097, 088↔098, 089→094→095→096→089).
+   Deck yang tersimpan di browser ini sebelum v8.23 ditukar SEKALI (penanda store.bp02v823), dengan aturan yang sama
+   seperti migrasi Supabase mhr_decklab_v823_bp02_renumber_migrate.sql (repo internal): isi deck, versi kartu per deck
+   & umum, dan kode sinkron terakhir (cloudCode, supaya deck tertaut tidak dianggap diedit). */
+if(!store.bp02v823){
+  try {
+    const MAP = {'087':'097','088':'098','089':'094','094':'095','095':'096','096':'089','097':'087','098':'088'};
+    const no = k => { const m = /^BP02-(\d{3})$/.exec(k); return m && MAP[m[1]] ? 'BP02-' + MAP[m[1]] : k; };
+    const keys = o => { const r = {}; Object.keys(o || {}).forEach(k => { r[no(k)] = o[k]; }); return r; };
+    const code = c => { if(typeof c !== 'string') return c; const s = c.split('.'); if(s[0] !== '1') return c;
+      let b = s[2] || '', out = '', i = 0;
+      for(; i + 5 <= b.length; i += 5){ let t = b.slice(i, i + 5); if(t[0] === 'M' && MAP[t.slice(1, 4)]) t = 'M' + MAP[t.slice(1, 4)] + t[4]; out += t; }
+      s[2] = out + b.slice(i);
+      if(s.length >= 4 && s[3]) s[3] = s[3].split('-').map(a => (/^M\d{3}/.test(a) && MAP[a.slice(1, 4)]) ? 'M' + MAP[a.slice(1, 4)] + a.slice(4) : a).join('-');
+      return s.join('.'); };
+    Object.keys(store.decks).forEach(n => { store.decks[n] = keys(store.decks[n]); });
+    if(store.deckArt) Object.keys(store.deckArt).forEach(n => { store.deckArt[n] = keys(store.deckArt[n]); });
+    if(store.art) store.art = keys(store.art);
+    if(store.cloudCode) Object.keys(store.cloudCode).forEach(n => { store.cloudCode[n] = code(store.cloudCode[n]); });
+  } catch(e){ /* data rusak: biarkan apa adanya */ }
+  store.bp02v823 = 1;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){}
+}
 if(!store.decks[store.active]) store.active = Object.keys(store.decks)[0];
 state.deck = store.decks[store.active];
 
