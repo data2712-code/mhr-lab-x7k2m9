@@ -54,7 +54,7 @@
     },
 
     /* ============================ KUNING ============================ */
-    /* 「Power Sharing」Sentinel — AUTO【BATTLE】: Karakter Lv4+ 【Machine】 Anda di BATTLE R+X (X = jumlah Karakter Anda di BATTLE). */
+    /* 「Ability Processor」Sentinels — AUTO【BATTLE】: Karakter Lv4+ 【Machine】 Anda di BATTLE R+X (X = jumlah Karakter Anda di BATTLE). */
     'BP02-019': {
       auto: [{ stat: 'r', zone: 'BATTLE', value: (A, src, tgt) => {
         const p = A.ctrl(src);
@@ -171,7 +171,7 @@
     /* BP02-084..088: 5 kartu X-Men terjemahan penggemar disembunyikan di situs v7.60 (nomor resmi belum diketahui; 084 = Storm,
        086 = Jean Grey resmi). Resolver 「Absolute Zero」Iceman (dulu 'BP02-088') ada di riwayat git (#133); pasang lagi dengan nomor resminya. */
     /* 「Flight in Space」Captain Marvel */
-    'BP02-098': {
+    'BP02-088': {
       trig: [{
         id: 'atk', zone: 'BATTLE', once: true, optional: true, label: 'Flight in Space',
         text: "Prune 1 Character in your RETREAT (1 opponent Character in BATTLE gets Power-X this turn, X = this card's Power)?",
@@ -318,15 +318,15 @@
         }
       }]
     },
-    /* ⚠ fan:2 (belum resmi) 「Spiral Pile Driver」Red Guardian */
+    /* ⚠ fan:2 (belum resmi) 「Spinning Pile Driver」Red Guardian */
     'BP02-008': {
       acti: [{
-        id: 'pile', zone: 'BATTLE', once: true, label: "Spiral Pile Driver: move 1 opponent Character with [BLOCK] from BATTLE to your opponent's BASE",
+        id: 'pile', zone: 'BATTLE', once: true, label: "Spinning Pile Driver: move 1 opponent Character with [BLOCK] from BATTLE to your opponent's BASE",
         can: A => A.baseRoom(A.opp(A.p)) > 0 && oppBattle(A).some(i => A.hasAb(i, 'block')),
         run: A => {
           const t = A.ask('t', { text: "Choose 1 of your opponent's Characters with [BLOCK] in BATTLE to move to their BASE", from: oppBattle(A).filter(i => A.hasAb(i, 'block')), prefer: 'high' });
-          if (!t.length || !A.moveTo(t[0], A.opp(A.p), 'BASE', 'Spiral Pile Driver')) return;
-          if (A.loc(t[0]) && A.loc(A.self) && A.lv(t[0]) < A.lv(A.self)) A.cover(t[0], 'Spiral Pile Driver');
+          if (!t.length || !A.moveTo(t[0], A.opp(A.p), 'BASE', 'Spinning Pile Driver')) return;
+          if (A.loc(t[0]) && A.loc(A.self) && A.lv(t[0]) < A.lv(A.self)) A.cover(t[0], 'Spinning Pile Driver');
         }
       }]
     },
@@ -344,7 +344,7 @@
         }
       }]
     },
-    /* ⚠ fan:2 (belum resmi) 「Self-Defense Counter」Shang-Chi — UNIQUE, BLOCK. */
+    /* ⚠ fan:2 (belum resmi) 「Counter Strike」Shang-Chi — UNIQUE, BLOCK. */
     'BP02-010': {
       unique: true, block: true,
       auto: [
@@ -352,7 +352,7 @@
         { stat: 'p', zone: 'BATTLE', value: (A, src, tgt) => (A.ctrl(tgt) === A.opp(A.ctrl(src)) && slotOf(A, tgt) === 'B' && !A.isFd(tgt) && isHuman(A, tgt) ? 2500 : 0) }
       ],
       trig: [{
-        id: 'won', zone: 'BATTLE', once: true, label: 'Self-Defense Counter',
+        id: 'won', zone: 'BATTLE', once: true, label: 'Counter Strike',
         when: (e, self) => e.k === 'FIGHT_WON' && e.c === self,
         can: A => A.ret(A.p).length > 0 && A.baseRoom(A.p) > 0,
         run: A => {
@@ -466,19 +466,19 @@
         }
       }]
     },
-    /* ⚠ fan:2 (belum resmi) 「Different Means, Same End」Bruce Banner */
+    /* ⚠ fan:2 (belum resmi) 「Master and Integrate」Bruce Banner */
     'BP02-018': {
       auto: [
         { stat: 'r', zone: 'FIELD', value: (A, src, tgt) => { const p = A.ctrl(src); return A.ctrl(tgt) === p && slotOf(A, tgt) && !A.isFd(tgt) && nameHas(A, tgt, 'Hulk') && A.handCount(p) < A.handCount(A.opp(p)) ? 1 : 0; } },
         { stat: 'p', zone: 'FIELD', value: (A, src, tgt) => { const p = A.ctrl(src); return A.ctrl(tgt) === p && slotOf(A, tgt) && !A.isFd(tgt) && nameHas(A, tgt, 'Hulk') && A.handCount(p) < A.handCount(A.opp(p)) ? 1000 : 0; } }
       ],
       acti: [{
-        id: 'means', zone: 'FIELD', counter: true, once: true, label: 'Different Means, Same End: discard 1 [Hulk] Character from your HAND (you may draw 1 card)',
+        id: 'means', zone: 'FIELD', counter: true, once: true, label: 'Master and Integrate: discard 1 [Hulk] Character from your HAND (you may draw 1 card)',
         can: A => A.hand(A.p).some(i => nameHas(A, i, 'Hulk')),
         run: A => {
           const d = A.ask('d', { text: 'Choose 1 Character with [Hulk] in its name in your HAND to discard', from: A.hand(A.p).filter(i => nameHas(A, i, 'Hulk')), prefer: 'low' });
-          const y = d.length ? A.yes('draw', 'Different Means, Same End: draw 1 card?') : false;
-          if (!d.length || A.discard(d[0], 'Different Means, Same End') === false) return;
+          const y = d.length ? A.yes('draw', 'Master and Integrate: draw 1 card?') : false;
+          if (!d.length || A.discard(d[0], 'Master and Integrate') === false) return;
           if (y) A.draw(A.p, 1);
         }
       }]
@@ -512,17 +512,18 @@
     /* 「Force Field Smash」Invisible Woman (riwayat #188). Pola: BP02-007 Ultron (ACTI【HAND】 tempel, AUTO untuk yang ditempeli),
        SP01-018 Kraven ("In Battle Phase" = Battle Phase siapa pun, TD-09).
        KEPUTUSAN PEMILIK 9 Des 2026 (K-54, RS-100): "the characters with Lv4" = Karakter terbuka MILIK ANDA dengan Lv TEPAT 4 (Lv saat
-       ini) di FIELD (BATTLE atau BASE), dan kartu ini HANYA boleh ditempel ke Karakter Lv4 milik Anda itu. */
+       ini) di FIELD (BATTLE atau BASE). Revisi pemilik 9 Des 2026 (riwayat #190, dari teks resmi versi Indonesia): kartu ini boleh
+       ditempel ke Karakter MANA PUN milik Anda di FIELD, asalkan ada Karakter Lv4 milik Anda di FIELD (syarat, bukan target). */
     'BP02-022': {
       auto: [
         { stat: 'r', zone: 'FIELD', value: (A, src, tgt) => (A.host(src) === tgt && A.phase === 'battle' ? 1 : 0) },
         { stat: 'p', zone: 'FIELD', value: (A, src, tgt) => (A.host(src) === tgt && A.phase === 'battle' ? 2000 : 0) }
       ],
       acti: [{
-        id: 'attach', zone: 'HAND', label: 'Force Field Smash: attach this card to 1 of your Lv4 Characters on the FIELD',
+        id: 'attach', zone: 'HAND', label: 'Force Field Smash: attach this card to 1 of your Characters on the FIELD (you need a Lv4 Character on your FIELD)',
         can: A => A.chars(A.p).some(i => A.lv(i) === 4),
         run: A => {
-          const h = A.ask('h', { text: 'Choose 1 of your Lv4 Characters on the FIELD to attach 「Force Field Smash」Invisible Woman to', from: A.chars(A.p).filter(i => A.lv(i) === 4), prefer: 'high' });
+          const h = A.ask('h', { text: 'Choose 1 of your Characters on the FIELD to attach 「Force Field Smash」Invisible Woman to', from: A.chars(A.p), prefer: 'high' });
           if (h.length) A.attach(A.self, h[0]);
         }
       }]
@@ -1272,7 +1273,7 @@
      Kartu baru v7.96: 032 Doctor Doom, 073 Captain Marvel, 074 Thanos, 099 Clea. Nomor 099 dulu dibaca Spectrum (resolver lama
      dibuang; Spectrum kini BP02-0?? dan tidak ada di cards.js).
      Cicilan 5 (7 Des 2026, riwayat #182, RS-097): 10 kartu bernomor SEMENTARA BP02-087…096 (situs v7.99, `np:1`), termasuk Spectrum
-     (BP02-096) dan Iceman (BP02-088). Blok tersendiri di akhir berkas; ganti kuncinya begitu nomor resmi diketahui.
+     (kini BP02-089) dan Iceman (kini BP02-098). Blok tersendiri di akhir berkas; kunci sudah nomor resmi sejak riwayat #190.
      =================================================================== */
   const isTB = (A, i) => hasTrait(A, i, 'Thunderbolts');
   const isBOC = (A, i) => hasTrait(A, i, 'Black Order') || hasTrait(A, i, 'The Cabal');
@@ -1441,21 +1442,21 @@
         }
       }]
     },
-    /* ⚠ fan:2 (belum resmi) 「Mutant Devourer」Sentinel */
+    /* ⚠ fan:2 (belum resmi) 「Devourer of Mutant」Sentinels */
     'BP02-020': {
       restrict: (A, src, tgt) => tgt === src && inBat(A, src) && A.battleChars(A.ctrl(src)).some(i => i !== src && A.name(i) === A.name(src)) ? { atk: true } : null,
       trig: [{
-        id: 'devour', zone: 'HAND', optional: true, label: 'Mutant Devourer',
-        text: 'Mutant Devourer: retreat 1 of your [Mutant] Characters in BATTLE to place this card into your BATTLE?',
+        id: 'devour', zone: 'HAND', optional: true, label: 'Devourer of Mutant',
+        text: 'Devourer of Mutant: retreat 1 of your [Mutant] Characters in BATTLE to place this card into your BATTLE?',
         when: (e, self, A) => timelineUp(e, A),
         can: A => A.battleChars(A.p).some(i => isMutant(A, i)) && A.canPlace(A.self, A.p),
         run: A => {
           const c = A.ask('c', { text: 'Choose 1 of your [Mutant] Characters in BATTLE to retreat', from: A.battleChars(A.p).filter(i => isMutant(A, i)), prefer: 'low' });
           if (!c.length) return;
           const opts = A.emptySlots(A.p).concat([A.slot(c[0])]).filter(Boolean);
-          const to = A.pick('to', 'Choose the area in your BATTLE for 「Mutant Devourer」Sentinel', slotOpts(A, opts));
-          if (A.retreat(c[0], 'Mutant Devourer') === false || !to) return;
-          A.place(A.self, to, 'Mutant Devourer');
+          const to = A.pick('to', 'Choose the area in your BATTLE for 「Devourer of Mutant」Sentinels', slotOpts(A, opts));
+          if (A.retreat(c[0], 'Devourer of Mutant') === false || !to) return;
+          A.place(A.self, to, 'Devourer of Mutant');
         }
       }]
     },
@@ -1572,7 +1573,7 @@
       }]
     },
     /* 「Photon Missiles」Captain Marvel */
-    'BP02-097': {
+    'BP02-087': {
       trig: [{
         id: 'photon', zone: 'BATTLE', once: true, optional: true, label: 'Photon Missiles',
         text: "Photon Missiles: prune 1 of your Characters in RETREAT so 1 of your opponent's Characters loses [BLOCK] this turn?",
@@ -1588,52 +1589,52 @@
     },
 
     /* ===================================================================================================================
-       NOMOR SEMENTARA BP02-087…096 (cicilan 5, riwayat #182, 7 Des 2026). Kartu ini tampil di situs v7.99 dengan nomor
-       pengisi (`np:1` di cards.js); nomor RESMI belum diketahui. Nomor sementara; ganti kunci begitu nomor resmi diketahui
-       (bersama gambar, cards.js dan halaman cards/). Bacaan Claude: RS-097.
-       fan:2 (terjemahan penggemar dari spoiler China, bisa berubah): 087 Beast, 088 Iceman, 089 Professor X, 094 Gambit,
-       095 Nightcrawler. Teks resmi (fan:1): 090–093 Doombot, 096 Spectrum.
+       Dulu NOMOR SEMENTARA BP02-087…096 (cicilan 5, riwayat #182, 7 Des 2026). Sejak riwayat #190 (9 Des 2026, situs v8.23)
+       kunci memakai NOMOR RESMI dari gambar kartu resmi versi Indonesia: 097 Beast (dulu 087), 098 Iceman (088), 094 Professor X
+       (089), 095 Gambit (094), 096 Nightcrawler (095), 089 Spectrum (096); 090–093 Doombot tetap. Bacaan Claude: RS-097.
+       fan:2 (teks EN terjemahan penggemar dari spoiler China, bisa berubah): 094 Professor X, 095 Gambit, 096 Nightcrawler,
+       097 Beast, 098 Iceman. Teks resmi (fan:1): 089 Spectrum, 090–093 Doombot.
        =================================================================================================================== */
-    /* 「Forbidden Experiment」Beast — UNIQUE · fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui.
+    /* 「Forbidden Specimen」Beast (dulu 「Forbidden Experiment」) — UNIQUE · fan:2 · nomor resmi BP02-097 (dulu sementara 087).
        "your character is placed onto the field" = Karakter Anda lain masuk FIELD (CALL dihitung; juga ditaruh efek / swap;
        bukan kartu yang dipasang). Beast sendiri yang masuk FIELD tidak memicu (keputusan pemilik 7 Des 2026, RS-097). */
-    'BP02-087': {
+    'BP02-097': {
       unique: true,
       trig: [{
-        id: 'exp', zone: 'FIELD', once: true, optional: true, label: 'Forbidden Experiment',
-        text: 'Forbidden Experiment: place the top card of your Deck face-down into your BASE (this card gets Power-2000 this turn)?',
+        id: 'exp', zone: 'FIELD', once: true, optional: true, label: 'Forbidden Specimen',
+        text: 'Forbidden Specimen: place the top card of your Deck face-down into your BASE (this card gets Power-2000 this turn)?',
         when: (e, self, A) => e.k === 'ENTER' && !e.att && e.c !== self && e.p === A.ctrl(self),
         can: A => A.deck(A.p).length > 0 && A.baseRoom(A.p) > 0,
         run: A => {
-          const got = A.setTop(A.p, 1, 'Forbidden Experiment');
-          if (got.length && A.loc(A.self)) A.mod(A.self, 'p', -2000, 'Forbidden Experiment');
+          const got = A.setTop(A.p, 1, 'Forbidden Specimen');
+          if (got.length && A.loc(A.self)) A.mod(A.self, 'p', -2000, 'Forbidden Specimen');
         }
       }]
     },
-    /* 「Absolute Zero」Iceman — fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui (resolver cicilan 1, dulu 'BP02-088').
+    /* 「Absolute Zero」Iceman — fan:2 · nomor resmi BP02-098 (dulu sementara 088, resolver cicilan 1).
        AUTO【BACK】: R Karakter lawan di FRONT jadi 0, kartu ini Power-1500. */
-    'BP02-088': {
+    'BP02-098': {
       auto: [
         { stat: 'r', zone: 'BACK', value: (A, src, tgt) => (A.ctrl(tgt) === A.opp(A.ctrl(src)) && slotOf(A, tgt) === 'F' && !A.isFd(tgt) ? { set: 0 } : 0) },
         { stat: 'p', zone: 'BACK', value: (A, src, tgt) => (tgt === src ? -1500 : 0) }
       ]
     },
-    /* 「Mutant Recruitment」Professor X — fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui.
+    /* 「Mutant Recruit」Professor X (dulu 「Mutant Recruitment」) — fan:2 · nomor resmi BP02-094 (dulu sementara 089).
        TRIG【BASE】 saat kartu ini masuk FIELD lewat CALL (ke BASE): taruh 1 Karakter Lv3 dari RETREAT lawan ke BASE Anda (Anda
        mengendalikannya, kartu tetap milik lawan dan kembali ke pemiliknya saat keluar FIELD, seperti Sentry — keputusan pemilik
        7 Des 2026, RS-097). Bila berhasil, tutup kartu ini. Wajib bila bisa. */
-    'BP02-089': {
+    'BP02-094': {
       trig: [{
-        id: 'recruit', zone: 'BASE', label: 'Mutant Recruitment',
+        id: 'recruit', zone: 'BASE', label: 'Mutant Recruit',
         when: (e, self) => e.k === 'ENTER' && e.c === self && (e.how === 'call' || e.how === 'ccall'),
         can: A => A.baseRoom(A.p) > 0 && A.ret(A.opp(A.p)).some(i => A.origLv(i) === 3 && A.canPlace(i, A.p)),
         run: A => {
           const c = A.ask('c', { text: "Choose 1 Lv3 Character in your opponent's RETREAT to place into your BASE", from: A.ret(A.opp(A.p)).filter(i => A.origLv(i) === 3 && A.canPlace(i, A.p)), prefer: 'high' });
-          if (c.length && A.placeOnto(c[0], 'BASE', A.p, 'Mutant Recruitment') && A.zone(A.self) === 'BASE' && !A.isFd(A.self)) A.cover(A.self, 'Mutant Recruitment');
+          if (c.length && A.placeOnto(c[0], 'BASE', A.p, 'Mutant Recruit') && A.zone(A.self) === 'BASE' && !A.isFd(A.self)) A.cover(A.self, 'Mutant Recruit');
         }
       }]
     },
-    /* 「Bot Clone」Doombot — nomor sementara; ganti kunci begitu nomor resmi diketahui.
+    /* 「Bot Clone」Doombot — nomor sementara ternyata sudah benar (v8.23).
        AUTO【FIELD】 R+X, Power+X000: X = kartu terbuka Anda di FIELD yang namanya memuat 【Doom】 (termasuk kartu terpasang dan
        kartu ini; bacaan nama sama dengan RS-095). ACTI: "remove this card from the field to your BATTLE" hanya saat kartu ini
        menjadi kartu terpasang (attachment): lepas dari induknya ke area BATTLE kosong (keputusan pemilik 7 Des 2026, RS-097). */
@@ -1655,7 +1656,7 @@
         }
       }]
     },
-    /* 「Mystic Absorption」Doombot — nomor sementara; ganti kunci begitu nomor resmi diketahui.
+    /* 「Mystic Absorption」Doombot — nomor sementara ternyata sudah benar (v8.23).
        "you may place 3": pilih 1 sampai 3, dibatasi sisa slot BASE (keputusan pemilik 7 Des 2026, RS-097). */
     'BP02-091': {
       trig: [{
@@ -1670,7 +1671,7 @@
         }
       }]
     },
-    /* 「Clone Transfer」Doombot — nomor sementara; ganti kunci begitu nomor resmi diketahui.
+    /* 「Clone Transfer」Doombot — nomor sementara ternyata sudah benar (v8.23).
        Membuang kartu ini selalu boleh (tanpa target pun); pilihan kartu RETREAT dibuat sebelum membuang. */
     'BP02-092': {
       acti: [{
@@ -1682,7 +1683,7 @@
         }
       }]
     },
-    /* 「Prototype」Doombot — nomor sementara; ganti kunci begitu nomor resmi diketahui.
+    /* 「Prototype」Doombot — nomor sementara ternyata sudah benar (v8.23).
        AUTO【BATTLE】 R Karakter 【Doom】 Anda di BATTLE berubah jadi X (X = Karakter Anda di BATTLE dengan R asli 0). */
     'BP02-093': {
       auto: [{ stat: 'r', zone: 'BATTLE', value: (A, src, tgt) => {
@@ -1691,19 +1692,19 @@
         return { set: A.battleChars(p).filter(i => A.origR(i) === 0).length };
       } }]
     },
-    /* 「Shape of My Heart」Gambit — BLOCK · fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui. */
-    'BP02-094': {
+    /* 「Shape of My Heart」Gambit — BLOCK · fan:2 · nomor resmi BP02-095 (dulu sementara 094). */
+    'BP02-095': {
       block: true,
       auto: [
         { stat: 'r', zone: 'BATTLE', value: (A, src, tgt) => { const p = A.ctrl(src), h = A.handCount(p); return tgt === src && A.tp === p && h <= 5 ? h : 0; } },
         { stat: 'p', zone: 'BATTLE', value: (A, src, tgt) => { const p = A.ctrl(src), h = A.handCount(p); return tgt === src && A.tp !== p && h <= 5 ? 1000 * h : 0; } }
       ]
     },
-    /* 「Shadow Strike」Nightcrawler — fan:2 · nomor sementara; ganti kunci begitu nomor resmi diketahui. X = R tercetak kartu yang di-prune. */
-    'BP02-095': {
+    /* 「Shadow Prowl」Nightcrawler (dulu 「Shadow Strike」) — fan:2 · nomor resmi BP02-096 (dulu sementara 095). X = R tercetak kartu yang di-prune. */
+    'BP02-096': {
       trig: [{
-        id: 'strike', zone: 'FIELD', optional: true, label: 'Shadow Strike',
-        text: "Shadow Strike: prune 1 Lv2-or-lower Character from your HAND (1 of your opponent's Characters in BATTLE gets Power-X000 this turn, X = its R)?",
+        id: 'strike', zone: 'FIELD', optional: true, label: 'Shadow Prowl',
+        text: "Shadow Prowl: prune 1 Lv2-or-lower Character from your HAND (1 of your opponent's Characters in BATTLE gets Power-X000 this turn, X = its R)?",
         when: enterSelf,
         can: A => A.hand(A.p).some(i => A.origLv(i) <= 2),
         run: A => {
@@ -1711,21 +1712,21 @@
           const t = A.ask('t', { text: "Choose 1 of your opponent's Characters in BATTLE (Power-X000, X = R of the pruned card)", from: oppBattle(A), prefer: 'high' });
           if (!d.length) return;
           const X = A.origR(d[0]) || 0;
-          if (A.prune(d[0], 'Shadow Strike') !== false) {
-            if (!X) A.log('Shadow Strike: the pruned card has R0, so no Power is reduced.');
-            else t.forEach(i => { if (A.loc(i)) A.mod(i, 'p', -1000 * X, 'Shadow Strike'); });
+          if (A.prune(d[0], 'Shadow Prowl') !== false) {
+            if (!X) A.log('Shadow Prowl: the pruned card has R0, so no Power is reduced.');
+            else t.forEach(i => { if (A.loc(i)) A.mod(i, 'p', -1000 * X, 'Shadow Prowl'); });
           }
         }
       }]
     },
-    /* 「Photonic Relay」Spectrum — UNIQUE · nomor sementara; ganti kunci begitu nomor resmi diketahui (resolver lama 'BP02-099'
+    /* 「Photonic Relay」Spectrum — UNIQUE · nomor resmi BP02-089 (dulu sementara 096; resolver lama 'BP02-099'
        dibuang di v7.97 karena 099 milik Clea). Keputusan pemilik 7 Des 2026 (RS-097):
        - kenaikan Power karena aura / efek AUTO memicu hanya saat efek AUTO itu pertama kali berlaku pada kartu ini (e.na, mesin
          0.14.20); nilai aura yang bertambah kemudian tidak memicu lagi; tanpa batas per giliran;
        - kenaikan Power karena efek lain (TRIG/ACTI) memicu paling banyak 1 kali per giliran (e.nm, ONCE PER TURN);
        - satu kenaikan yang berasal dari aura baru DAN efek lain sekaligus hanya memicu 1 kali, dihitung sebagai pemakaian
          1x per giliran (upM); upA hanya bila upM sudah terpakai giliran ini (keputusan pemilik 7 Des 2026, riwayat #183). */
-    'BP02-096': {
+    'BP02-089': {
       unique: true,
       upSrc: true,
       trig: [{

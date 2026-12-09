@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-09', t: 'news', v: 'o2.83',
+      en: { h: 'BP02 Doomsday: official card numbers and names; Invisible Woman target', b: [
+        'The BP02 cards that used provisional numbers now use their official numbers: 「Photon Missiles」Captain Marvel BP02-087, 「Flight in Space」Captain Marvel BP02-088, 「Photonic Relay」Spectrum BP02-089, 「Mutant Recruit」Professor X BP02-094, 「Shape of My Heart」Gambit BP02-095, 「Shadow Prowl」Nightcrawler BP02-096, 「Forbidden Specimen」Beast BP02-097, 「Absolute Zero」Iceman BP02-098. Doombot BP02-090 to 093 keep their numbers.',
+        'Rule change: 「Force Field Smash」Invisible Woman (BP02-022) can now be attached to ANY of your Characters on the field, as long as you have a Lv4 Character on your field (before: only to that Lv4 Character). Rules RS-100.',
+        'Official names replace the fan names of BP02-008 「Spinning Pile Driver」Red Guardian, BP02-010 「Counter Strike」Shang-Chi, BP02-018 「Master and Integrate」Bruce Banner, BP02-019 「Ability Processor」Sentinels and BP02-020 「Devourer of Mutant」Sentinels. Effects do not change. BP02 stays hidden in the Battle Sim until the set opens.'
+      ] },
+      id: { h: 'BP02 Doomsday: nomor dan nama resmi; target Invisible Woman', b: [
+        'Kartu BP02 yang dulu memakai nomor sementara kini memakai nomor resmi: 「Photon Missiles」Captain Marvel BP02-087, 「Flight in Space」Captain Marvel BP02-088, 「Photonic Relay」Spectrum BP02-089, 「Mutant Recruit」Professor X BP02-094, 「Shape of My Heart」Gambit BP02-095, 「Shadow Prowl」Nightcrawler BP02-096, 「Forbidden Specimen」Beast BP02-097, 「Absolute Zero」Iceman BP02-098. Doombot BP02-090 sampai 093 tetap.',
+        'Perubahan aturan: 「Force Field Smash」Invisible Woman (BP02-022) kini boleh ditempel ke Karakter MANA PUN milik Anda di FIELD, asalkan ada Karakter Lv4 milik Anda di FIELD (sebelumnya hanya ke Karakter Lv4 itu). Rules RS-100.',
+        'Nama resmi menggantikan nama penggemar untuk BP02-008 「Spinning Pile Driver」Red Guardian, BP02-010 「Counter Strike」Shang-Chi, BP02-018 「Master and Integrate」Bruce Banner, BP02-019 「Ability Processor」Sentinels dan BP02-020 「Devourer of Mutant」Sentinels. Efek tidak berubah. BP02 tetap disembunyikan di Battle Sim sampai set dibuka.'
+      ] }
+    },
+    {
       d: '2026-12-09', t: 'news', v: 'o2.82',
       en: { h: 'BP02 Doomsday complete: effects for BP02-021 Magneto and BP02-022 Invisible Woman', b: [
         'The last two BP02 cards, 「Polarity Inversion」Magneto (BP02-021, UR / MR / SEC) and 「Force Field Smash」Invisible Woman (BP02-022, SEC), now have their effects in the simulator, so all 100 BP02 cards are covered. BP02 stays hidden in the Battle Sim until the set opens.',

@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.22** · 9 Desember 2026
+**Versi saat ini: v8.23** · 9 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,15 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.23 — BP02 Doomsday: nomor resmi 8 kartu (dulu nomor sementara) dan nama resmi 8 kartu; Battle Sim o2.83 — 9 Desember 2026 *(`cards.js`, `images/`, `images/t/`, `images/en/`, `images/en/t/`, `cards/`, `sitemap.xml`, `sw.js`, `index.html`, `sim/`, `sim-host.js`)*
+
+- Nomor dan nama resmi diambil dari gambar kartu resmi versi Indonesia (diterima dari tim MHR Indonesia, **belum dipublikasikan**; gambar & teks Indonesia resmi tetap di repo internal sampai ada izin pemilik). Teks efek `e`/`e_en` tidak berubah.
+- **Nomor sementara (`np:1`) dihapus.** Pindah nomor: 「Photon Missiles」Captain Marvel 097→**087**, 「Flight in Space」Captain Marvel 098→**088**, 「Photonic Relay」Spectrum 096→**089**, Professor X 089→**094**, Gambit 094→**095**, Nightcrawler 095→**096**, Beast 087→**097**, Iceman 088→**098**. Doombot 090–093 sudah benar.
+- **Nama resmi** menggantikan nama penggemar (`fan:2`, teks EN/ID tetap terjemahan penggemar): 008 「Spinning Pile Driver」Red Guardian, 010 「Counter Strike」Shang-Chi, 018 「Master and Integrate」Bruce Banner, 019 「Ability Processor」**Sentinels**, 020 「Devourer of Mutant」**Sentinels**, 094 「Mutant Recruit」Professor X, 096 「Shadow Prowl」Nightcrawler, 097 「Forbidden Specimen」Beast. Trait BP02-074 Thanos → `Eternal Titan` (satu trait, sama dengan kartu Thanos lain).
+- Gambar 8 kartu itu dipindah ke nomor barunya (22 berkas di `images/`, `images/t/`, `images/en/`, `images/en/t/`, isi diverifikasi md5) → berkas lama ditimpa kartu lain, jadi **`sw.js` CACHE_VERSION v20 → v21**. `cards/` 14 halaman dibuat ulang + `sitemap.xml` (`tools/generate_card_pages.py`). `cards.js?v=8.23-bp02n` (juga `sim/index.html`). `api/v1` tidak berubah (BP02 pre-release).
+- Battle Sim o2.83 (`sim-host.js?v=8.23-sim83`, `SIM_URL` o2.83): kunci resolver 8 kartu ikut nomor resmi, label efek memakai nama resmi, RS-097 diperbarui; BP02-022 Invisible Woman kini boleh ditempel ke Karakter sendiri mana pun selama ada Karakter Lv4 milik sendiri (keputusan pemilik, RS-100). Riwayat simulator #190. BP02 tetap disembunyikan. Server: `sim-cards-bp02.js` berubah (hanya kartu BP02) → deploy sebelum BP02 dibuka.
+- **Catatan:** deck/binder yang sudah menyimpan kartu bernomor sementara akan menunjuk kartu lain setelah rilis ini (migrasi belum dibuat, menunggu keputusan pemilik).
 
 ### v8.22 — Battle Sim o2.82: efek BP02-021 Magneto 「Polarity Inversion」 dan BP02-022 Invisible Woman 「Force Field Smash」 (BP02 100/100, tetap tersembunyi) — 9 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; server Battle Sim)*
 
