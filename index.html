@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.20">
+<meta name="version" content="8.21">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -4134,7 +4134,7 @@
      menganggapnya URL baru tiap kali angkanya berubah, jadi tidak memakai salinan
      lama dari cache HTTP-nya. WAJIB dinaikkan (ke nomor versi baru) setiap kali
      cards.js/data.js/auth.js/decks.js/social.js/collection.js diubah. -->
-<script src="cards.js?v=8.19-bp02l"></script>
+<script src="cards.js?v=8.21-bp02m"></script>
 <script src="data.js?v=7.55-cb01"></script>
 <script src="lgs-admin.js?v=7.43"></script>   <!-- v7.31 — jadwal Weekly Rush LGS dari Supabase (lgs_stores) + editor admin; HARUS sesudah data.js (cadangan) -->
 <!-- v6.30 — akun pengguna: Supabase SDK (versi dipin, BUKAN "@2" mengambang,
@@ -4205,7 +4205,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.20</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.21</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -6037,8 +6037,11 @@ function setBelumRilis(seri){
   const t = s && s.rilis && s.rilis.id;
   return (t && Date.parse(t+'T00:00:00+07:00') > Date.now()) ? t : '';
 }
+/* v8.21 — kartu dengan e:"" (teks Indonesia belum ada, mis. BP02-021/022) dihitung TIDAK punya teks ID:
+   tampil sebagai EN (fallback), tanpa lencana "ID*" / catatan fan-translation yang menyesatkan. */
+function hasIdText(c){ return !!c.nm && c.e !== ''; }
 function cardLangInfo(c){
-  const hasId = !!c.nm, hasEn = !!c.nm_en;
+  const hasId = hasIdText(c), hasEn = !!c.nm_en;
   const want = state.cardLang;
   let shown = want;
   if(want === 'en' && !hasEn) shown = hasId ? 'id' : 'en';
@@ -6060,7 +6063,7 @@ function cardVisible(c){ return !!(c.nm || c.nm_en); }
    tooltip peringatan fan-translation (lihat isFanId() di atas). cls opsional untuk gaya beda di grid/
    lightbox (lihat .langtag di CSS). */
 function cardLangBadgeHTML(c, cls){
-  const hasId = !!c.nm, hasEn = !!c.nm_en;
+  const hasId = hasIdText(c), hasEn = !!c.nm_en;
   const base = cls || 'langtag';
   const fanId = isFanId(c);
   if(hasId && hasEn){

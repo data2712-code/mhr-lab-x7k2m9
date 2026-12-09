@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.20** · 8 Desember 2026
+**Versi saat ini: v8.21** · 9 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,19 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.21 — BP02 Doomsday lengkap 100 kartu: +BP02-021 Magneto 「Polarity Inversion」 (UR/MR/SEC) dan BP02-022 Invisible Woman 「Force Field Smash」 (SEC) — 9 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `index.html`, `sim/index.html`)*
+
+- Dua kartu terakhir BP02 dari spoiler resmi Inggris (poster "BP02 New Cards Preview" ASZN/CARDFUN + gambar kartu SEC); nomor terbaca langsung di kartu.
+  - **BP02-021 「Polarity Inversion」Magneto** — Biru, Lv6, R-2, Power 1500, Mutant/X-Men/Hellfire Club, UNIQUE, rarity UR + MR + SEC.
+  - **BP02-022 「Force Field Smash」Invisible Woman** — Biru, Lv4, R-2, Power 3000, Multiverse/Human/Fantastic Four, rarity **SEC** (hanya varian SEC yang sudah terlihat; rarity reguler belum diketahui, pola BP02-071).
+  `fan:1`: nama & teks Inggris resmi. **Teks Indonesia belum ada** (`e:""`), jadi situs menampilkan teks Inggris untuk kedua kartu sampai terjemahan penggemar diisi.
+- Total BP02 di situs: **100 kartu** (001–100, tanpa nomor ganda; 10 di antaranya, 087–096, masih bernomor SEMENTARA `np:1`). Rush Point 119/120 tidak dihitung.
+- Gambar: 4 sumber dipotong ke batas kartu lalu diubah ke 500×698 → `images/` dan `images/en/` (BP02-021.jpg, _MR, _SEC, BP02-022.jpg), thumbnail 240 px lewat `tools/make_thumbs.ps1`.
+  Semua berkas baru, tidak ada yang ditimpa → `sw.js` tetap v20. Sumber disimpan di `mhr-deck-lab-internal/Claude outputs/BP02-021-022/`.
+- `cards/BP02-021.html` dan `cards/BP02-022.html` baru; `sitemap.xml` +2 URL (lastmod 2026-12-09). `api/v1` tidak berubah (BP02 pre-release).
+- `index.html`: fungsi baru `hasIdText()` dipakai `cardLangInfo()` dan `cardLangBadgeHTML()` — kartu dengan `e:""` dianggap belum punya teks Indonesia, jadi tampil sebagai EN (lencana "EN") tanpa catatan "teks Indonesia di atas terjemahan penggemar" yang sebelumnya muncul padahal teks yang tampil teks Inggris resmi.
+- `cards.js?v=8.21-bp02m` (juga di `sim/index.html`). Battle Sim: BP02 tetap tersembunyi; efek 021/022 belum ada di `sim-cards-bp02.js`.
 
 ### v8.20 — Battle Sim o2.81: efek BP02-001 Thor 「The Storm Descends」 (BP02 98/98, tetap tersembunyi) — 8 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; server Battle Sim)*
 
