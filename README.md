@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.19** · 8 Desember 2026
+**Versi saat ini: v8.20** · 8 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,12 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.20 — Battle Sim o2.81: efek BP02-001 Thor 「The Storm Descends」 (BP02 98/98, tetap tersembunyi) — 8 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; server Battle Sim)*
+
+- Efek BP02-001 Thor dipasang di Battle Sim (riwayat simulator #187): saat Power Karakter lawan di FIELD berkurang, Thor Power+1000; bila Power Karakter itu lebih rendah → di-Prune (ONCE PER TURN). Bacaan RS-099; keputusan pemilik K-53: Karakter lawan yang sudah Retreat (mis. karena Power 0) tetap di-Prune dari RETREAT. **BP02 tetap disembunyikan.**
+- Mesin tidak berubah (0.14.22). `sim/` di-generate ulang (`sim-cards-bp02.js`, `sim-rules.js`, `sim-updates.js`, `index.html` `?v=o2.81`); `SIM_URL ?v=o2.81`, `sim-host.js?v=8.20-sim81`. `cards.js` dan `sw.js` tidak berubah.
+- Server Battle Sim: `sim-cards-bp02.js` berubah, hanya dipakai kartu BP02 → situs boleh di-push dulu; server di-deploy sebelum BP02 dibuka.
 
 ### v8.19 — BP02 Doomsday: +BP02-001 Thor 「The Storm Descends」 (UR/MR/SEC) — 8 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `index.html`, `sim/index.html`)*
 

@@ -16,6 +16,17 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-08', t: 'news', v: 'o2.81',
+      en: { h: 'BP02 Doomsday: effect for BP02-001 Thor', b: [
+        'New BP02 card 「The Storm Descends」Thor (BP02-001, UR / MR / SEC) now has its effect in the simulator, so all 98 BP02 cards are covered. BP02 stays hidden in the Battle Sim until the set opens.',
+        'When the Power of your opponent\'s Character on the field is decreased, Thor gets Power+1000 this turn and prunes that Character if its Power is lower than Thor\'s (once per turn). How it is read: Rules RS-099.'
+      ] },
+      id: { h: 'BP02 Doomsday: efek BP02-001 Thor', b: [
+        'Kartu BP02 baru 「The Storm Descends」Thor (BP02-001, UR / MR / SEC) kini sudah punya efek di simulator, jadi semua 98 kartu BP02 tercakup. BP02 tetap disembunyikan di Battle Sim sampai set dibuka.',
+        'Saat Power Karakter lawan di FIELD berkurang, Thor mendapat Power+1000 giliran ini dan mem-Prune Karakter itu bila Power-nya lebih rendah dari Thor (sekali per giliran). Cara membacanya: Rules RS-099.'
+      ] }
+    },
+    {
       d: '2026-12-07', t: 'rules', v: 'o2.80',
       en: { h: 'ONSLAUGHT + ASSAULT: 2 Rush Points', b: [
         'Owner ruling changed: a Character with both [ASSAULT] and ONSLAUGHT that attacks a Character and wins the fight now gets 2 Rush Points: 1 from [ASSAULT] (the won fight counts as a successful attack on a Weakness) and 1 more from ONSLAUGHT. This replaces the o2.79 ruling.',

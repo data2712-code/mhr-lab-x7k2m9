@@ -246,6 +246,29 @@
         }
       }]
     },
+    /* 「The Storm Descends」Thor — UNIQUE; TRIG【BATTLE/ONCE PER TURN】: saat Power Karakter lawan di FIELD berkurang (event
+       STAT_DOWN, RS-001: efek siapa pun, termasuk yang membuat Karakter itu Retreat), kartu ini Power+1000 giliran ini; "if you
+       do" dan Power Karakter itu lebih rendah dari kartu ini (dibandingkan SESUDAH +1000) → Prune Karakter itu.
+       Keputusan pemilik 8 Des 2026 (K-53, riwayat #187): Karakter yang sudah Retreat (mis. karena Power-nya 0 akibat pengurangan
+       itu) sebelum TRIG ini diselesaikan tetap di-Prune dari RETREAT. Karakter yang pindah ke zona lain (HAND, Deck, VOID) tidak.
+       Bacaan Claude: kartu ini harus masih di BATTLE agar +1000 dianggap "dilakukan". */
+    'BP02-001': {
+      unique: true,
+      trig: [{
+        id: 'storm', zone: 'BATTLE', once: true, label: 'The Storm Descends',
+        when: (e, self, A) => e.k === 'STAT_DOWN' && e.stat === 'p' && e.p === A.opp(A.ctrl(self)),
+        run: A => {
+          const c = ev(A).c, me = A.loc(A.self);
+          if (!me || me.zone !== 'bat') return;
+          A.mod(A.self, 'p', 1000, 'The Storm Descends');
+          const L = A.loc(c);
+          if (L && L.zone === 'ret' && L.p !== A.p) { A.prune(c, 'The Storm Descends'); return; }   // K-53: sudah Retreat → Prune dari RETREAT
+          if (!L || (L.zone !== 'bat' && L.zone !== 'base') || L.p === A.p) { A.log('The Storm Descends: that Character is no longer on the field or in RETREAT, so it is not pruned.'); return; }
+          if (A.pw(c) < A.pw(A.self)) A.prune(c, 'The Storm Descends');
+          else A.log('The Storm Descends: that Character\'s Power is not lower than Thor\'s, so it is not pruned.');
+        }
+      }]
+    },
     /* 「Phoenix Host」Marvel Girl */
     'BP02-004': {
       acti: [{

@@ -943,6 +943,15 @@
     '「Bot Clone」Doombot: "Remove this card from the field to your BATTLE" hanya bisa dipakai saat kartu ini menjadi kartu terpasang: kartu ini lepas dari bawah Karakternya ke area BATTLE kosong. 「Mystic Absorption」Doombot: menaruh 1 sampai 3 kartu, dibatasi sisa tempat di BASE. 「Photonic Relay」Spectrum: kenaikan Power karena aura (efek AUTO) memicu hanya sekali, saat efek AUTO itu pertama kali berlaku pada Spectrum; bila nilai aura yang sama naik lagi, tidak memicu lagi. Kenaikan Power karena efek lain memicu paling banyak 1 kali per giliran. Keduanya dihitung terpisah, tetapi satu kenaikan Power yang berasal dari aura baru dan efek lain sekaligus hanya memicu 1 kali, dan itu dihitung sebagai jatah 1 kali per giliran untuk efek lain.',
     'Cara simulator membaca sisanya: 「Bot Clone」Doombot: X menghitung kartu terbuka Anda di FIELD yang namanya memuat Doom, termasuk kartu terpasang dan kartu ini. 「Clone Transfer」Doombot: boleh dibuang walau tidak ada kartu yang bisa diambil. 「Prototype」Doombot: R asli = R tercetak; R kartu ini ikut berubah. 「Shadow Strike」Nightcrawler: X = R tercetak kartu yang di-prune.'
   ]);
+  r('RS-099', 'cards', 'owner', ['BP02-001'], [
+    'BP02 Doomsday (not playable yet): 「The Storm Descends」Thor',
+    'It triggers when the Power of any of your opponent\'s Characters on the FIELD (BATTLE or BASE) is decreased, whoever\'s effect it is, including an aura that starts to apply and a decrease that makes the Character Retreat. ONCE PER TURN. Thor must still be in BATTLE to get Power+1000.',
+    'The Powers are compared after Thor gets +1000: only a Character with LOWER Power is pruned, not one with the same Power. If that Character has already Retreated before Thor\'s effect resolves (for example because its Power became 0), Thor gets +1000 and prunes it from RETREAT (owner ruling, 8 Dec 2026).'
+  ], [
+    'BP02 Doomsday (belum bisa dimainkan): 「The Storm Descends」Thor',
+    'Terpicu saat Power salah satu Karakter lawan di FIELD (BATTLE atau BASE) berkurang, karena efek siapa pun, termasuk aura yang mulai berlaku dan pengurangan yang membuat Karakter itu Retreat. ONCE PER TURN. Thor harus masih di BATTLE untuk mendapat Power+1000.',
+    'Power dibandingkan sesudah Thor mendapat +1000: hanya Karakter dengan Power LEBIH RENDAH yang di-Prune, bukan yang Power-nya sama. Bila Karakter itu sudah Retreat sebelum efek Thor diselesaikan (mis. karena Power-nya 0), Thor tetap +1000 dan mem-Prune Karakter itu dari RETREAT (ruling pemilik, 8 Des 2026).'
+  ]);
 
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;
