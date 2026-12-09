@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.21** · 9 Desember 2026
+**Versi saat ini: v8.22** · 9 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,12 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.22 — Battle Sim o2.82: efek BP02-021 Magneto 「Polarity Inversion」 dan BP02-022 Invisible Woman 「Force Field Smash」 (BP02 100/100, tetap tersembunyi) — 9 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; server Battle Sim)*
+
+- Efek 2 kartu BP02 terakhir dipasang di Battle Sim (riwayat simulator #188–#189); semua 100 kartu BP02 kini punya efek. Keputusan pemilik K-54 (RS-100): Invisible Woman hanya bisa ditempel ke Karakter milik sendiri dengan Lv saat ini tepat 4. **BP02 tetap disembunyikan.**
+- Mesin tidak berubah (0.14.22). `sim/` di-generate ulang (`sim-cards-bp02.js`, `sim-rules.js` RS-100, `sim-updates.js`, `index.html` `?v=o2.82`); `SIM_URL ?v=o2.82`, `sim-host.js?v=8.22-sim82`. `cards.js` dan `sw.js` tidak berubah.
+- Server Battle Sim: `sim-cards-bp02.js` berubah, hanya dipakai kartu BP02 → situs boleh di-push dulu; server di-deploy sebelum BP02 dibuka.
 
 ### v8.21 — BP02 Doomsday lengkap 100 kartu: +BP02-021 Magneto 「Polarity Inversion」 (UR/MR/SEC) dan BP02-022 Invisible Woman 「Force Field Smash」 (SEC) — 9 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `cards/`, `sitemap.xml`, `index.html`, `sim/index.html`)*
 

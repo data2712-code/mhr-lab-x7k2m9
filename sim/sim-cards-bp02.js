@@ -485,6 +485,48 @@
     },
 
     /* ============================ BIRU ============================ */
+    /* 「Polarity Inversion」Magneto — UNIQUE (riwayat #188). Pola: SP01-054 Lasher (BBMOVE Karakter lawan, termasuk oleh efek — FAQ-06),
+       BP01-032 Black Panther (TRIG【HAND】 ke area BATTLE yang kosong), SP01-020 Tarantula / SP01-044 Electro (cover). */
+    'BP02-021': {
+      unique: true,
+      trig: [{
+        id: 'hand', zone: 'HAND', optional: true, label: 'Polarity Inversion',
+        text: "Polarity Inversion: your opponent's Character took BATTLE-BASE MOVE. Place this card from your HAND onto your BATTLE?",
+        when: (e, self, A) => e.k === 'BBMOVE' && A.ctrl(e.c) === A.opp(A.p),
+        can: A => A.zone(A.self) === 'HAND' && A.emptySlots(A.p).length > 0 && A.canPlace(A.self, A.p),
+        run: A => {
+          const to = A.pick('to', 'Choose an empty area in your BATTLE for 「Polarity Inversion」Magneto', slotOpts(A, A.emptySlots(A.p)));
+          if (to) A.place(A.self, to, 'Polarity Inversion');
+        }
+      }, {
+        id: 'enter', zone: 'BATTLE', optional: true, label: 'Polarity Inversion',
+        text: "Polarity Inversion: cover (turn face-down) 1 of your opponent's Characters in BASE?",
+        when: enterSelf,
+        can: A => A.base(A.opp(A.p)).some(i => !A.isFd(i)),
+        run: A => {
+          const t = A.ask('t', { text: "Choose 1 of your opponent's Characters in BASE to cover (turn face-down)", from: A.base(A.opp(A.p)).filter(i => !A.isFd(i)), prefer: 'high' });
+          t.forEach(i => A.cover(i, 'Polarity Inversion'));
+        }
+      }]
+    },
+    /* 「Force Field Smash」Invisible Woman (riwayat #188). Pola: BP02-007 Ultron (ACTI【HAND】 tempel, AUTO untuk yang ditempeli),
+       SP01-018 Kraven ("In Battle Phase" = Battle Phase siapa pun, TD-09).
+       KEPUTUSAN PEMILIK 9 Des 2026 (K-54, RS-100): "the characters with Lv4" = Karakter terbuka MILIK ANDA dengan Lv TEPAT 4 (Lv saat
+       ini) di FIELD (BATTLE atau BASE), dan kartu ini HANYA boleh ditempel ke Karakter Lv4 milik Anda itu. */
+    'BP02-022': {
+      auto: [
+        { stat: 'r', zone: 'FIELD', value: (A, src, tgt) => (A.host(src) === tgt && A.phase === 'battle' ? 1 : 0) },
+        { stat: 'p', zone: 'FIELD', value: (A, src, tgt) => (A.host(src) === tgt && A.phase === 'battle' ? 2000 : 0) }
+      ],
+      acti: [{
+        id: 'attach', zone: 'HAND', label: 'Force Field Smash: attach this card to 1 of your Lv4 Characters on the FIELD',
+        can: A => A.chars(A.p).some(i => A.lv(i) === 4),
+        run: A => {
+          const h = A.ask('h', { text: 'Choose 1 of your Lv4 Characters on the FIELD to attach 「Force Field Smash」Invisible Woman to', from: A.chars(A.p).filter(i => A.lv(i) === 4), prefer: 'high' });
+          if (h.length) A.attach(A.self, h[0]);
+        }
+      }]
+    },
     /* 「Time Traveler」Captain America — UNIQUE */
     'BP02-023': {
       unique: true,

@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-09', t: 'news', v: 'o2.82',
+      en: { h: 'BP02 Doomsday complete: effects for BP02-021 Magneto and BP02-022 Invisible Woman', b: [
+        'The last two BP02 cards, 「Polarity Inversion」Magneto (BP02-021, UR / MR / SEC) and 「Force Field Smash」Invisible Woman (BP02-022, SEC), now have their effects in the simulator, so all 100 BP02 cards are covered. BP02 stays hidden in the Battle Sim until the set opens.',
+        'Magneto: when your opponent\'s Character takes BATTLE-BASE MOVE (by action or by an effect), you may place Magneto from your HAND onto an empty area of your BATTLE; when it enters your BATTLE, you may cover 1 of your opponent\'s Characters in BASE.',
+        'Invisible Woman: attach it from your HAND only to 1 of your face-up Characters on the field (BATTLE or BASE) whose current Lv is exactly 4; in any player\'s Battle Phase that Character gets R+1 and Power+2000. How it is read: Rules RS-100.'
+      ] },
+      id: { h: 'BP02 Doomsday lengkap: efek BP02-021 Magneto dan BP02-022 Invisible Woman', b: [
+        'Dua kartu BP02 terakhir, 「Polarity Inversion」Magneto (BP02-021, UR / MR / SEC) dan 「Force Field Smash」Invisible Woman (BP02-022, SEC), kini sudah punya efek di simulator, jadi semua 100 kartu BP02 tercakup. BP02 tetap disembunyikan di Battle Sim sampai set dibuka.',
+        'Magneto: dipicu saat Karakter lawan melakukan BATTLE-BASE MOVE (lewat aksi maupun efek); hanya bisa ditaruh ke area BATTLE yang kosong. Efek masuk FIELD-nya hanya berlaku bila Magneto masuk ke BATTLE.',
+        'Invisible Woman: hanya bisa ditempel dari HAND ke salah satu Karakter terbuka milik Anda di FIELD (BATTLE atau BASE) dengan Lv saat ini tepat 4; bonusnya berlaku di Battle Phase pemain siapa pun. Cara membacanya: Rules RS-100.'
+      ] }
+    },
+    {
       d: '2026-12-08', t: 'news', v: 'o2.81',
       en: { h: 'BP02 Doomsday: effect for BP02-001 Thor', b: [
         'New BP02 card 「The Storm Descends」Thor (BP02-001, UR / MR / SEC) now has its effect in the simulator, so all 98 BP02 cards are covered. BP02 stays hidden in the Battle Sim until the set opens.',

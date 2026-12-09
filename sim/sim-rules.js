@@ -953,6 +953,17 @@
     'Power dibandingkan sesudah Thor mendapat +1000: hanya Karakter dengan Power LEBIH RENDAH yang di-Prune, bukan yang Power-nya sama. Bila Karakter itu sudah Retreat sebelum efek Thor diselesaikan (mis. karena Power-nya 0), Thor tetap +1000 dan mem-Prune Karakter itu dari RETREAT (ruling pemilik, 8 Des 2026).'
   ]);
 
+  r('RS-100', 'cards', 'owner', ['BP02-022', 'BP02-021'], [
+    'BP02 Doomsday (not playable yet): 「Force Field Smash」Invisible Woman and 「Polarity Inversion」Magneto',
+    'Invisible Woman (owner decision 9 Dec 2026): "the characters with Lv4" means one of YOUR face-up Characters on the FIELD (BATTLE or BASE) whose current Lv is exactly 4 (not "Lv4 or above"; Lv changes count). You can attach this card from your HAND only to one of those Lv4 Characters of yours.',
+    'In any player\'s Battle Phase, the Character Invisible Woman is attached to gets R+1 and Power+2000.',
+    'Magneto: it triggers whenever your opponent\'s Character takes BATTLE-BASE MOVE, by an action or by an effect, and can only be placed onto an empty area of your BATTLE. Its "enters the field" effect works only when it enters your BATTLE.'
+  ], [
+    'BP02 Doomsday (belum bisa dimainkan): 「Force Field Smash」Invisible Woman dan 「Polarity Inversion」Magneto',
+    'Invisible Woman (keputusan pemilik 9 Des 2026): syarat "Lv4" berarti salah satu Karakter terbuka MILIK ANDA di FIELD (BATTLE atau BASE) dengan Lv saat ini tepat 4 (bukan "Lv4 ke atas"; perubahan Lv ikut dihitung). Kartu ini hanya boleh ditempel dari HAND ke salah satu Karakter Lv4 milik Anda itu.',
+    'Di Battle Phase pemain siapa pun, Karakter yang ditempeli Invisible Woman mendapat R+1 dan Power+2000.',
+    'Magneto: terpicu setiap kali Karakter lawan melakukan BATTLE-BASE MOVE, lewat aksi maupun efek, dan hanya bisa ditaruh ke area BATTLE yang kosong. Efek "masuk FIELD"-nya hanya berlaku bila Magneto masuk ke BATTLE.'
+  ]);
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
