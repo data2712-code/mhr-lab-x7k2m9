@@ -616,6 +616,12 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v8.25 — Battle Sim o2.85: kartu terpasang yang dilepas ke BATTLE dihitung sebagai gerakan, mesin 0.14.24 — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; server Battle Sim)*
+
+Laporan pemain #133 (Sniper Beam tidak terpicu saat Groot melepas kartu terpasang ke BATTLE); rincian di riwayat simulator #195 (RS-101).
+- `sim/` digenerate dengan `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.85`; `SIM_URL ?v=o2.85`, `sim-host.js?v=8.25-sim85`, versi 8.25. `cards.js`, gambar dan `sw.js` tidak berubah.
+- ⚠ **Server Battle Sim di-deploy (mesin 0.14.24) sebelum situs di-push**, supaya mesin browser dan server sama.
+
 ### v8.24 — Battle Sim o2.84: BP02 Doomsday dibuka di semua mode, mesin 0.14.23 — 9 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; server Battle Sim)*
 
 Permintaan pemilik: "aktifkan set BP02 di battle sim" (riwayat simulator #192; sebelumnya #184: tunggu izin; bila dibuka = semua mode).

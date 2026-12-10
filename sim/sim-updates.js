@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-11', t: 'fix', v: 'o2.85', reports: [133], cards: ['BP02-042', 'PB02-001'],
+      en: { h: 'Detaching a card into BATTLE now counts as a move', b: [
+        'When an effect detaches a card and moves it into BATTLE (for example 「Rooted Revival」Groot), it now counts as a move (CR 301.26.b): from a Character in the BASE it is a BATTLE-BASE MOVE, from a Character in BATTLE it is a BATTLE MOVE.',
+        'So 「Sniper Beam」Cyclops and other "BATTLE-BASE MOVE" effects now trigger on it. It still does not count as entering the FIELD.',
+        'Saved games and replays from before this update play exactly as before.'
+      ] },
+      id: { h: 'Melepas kartu terpasang ke BATTLE kini dihitung sebagai gerakan', b: [
+        'Saat efek melepas kartu terpasang dan memindahkannya ke BATTLE (misalnya 「Rooted Revival」Groot), itu kini dihitung sebagai gerakan (CR 301.26.b): dari Karakter di BASE = BATTLE-BASE MOVE, dari Karakter di BATTLE = BATTLE MOVE.',
+        'Jadi 「Sniper Beam」Cyclops dan efek "BATTLE-BASE MOVE" lain kini terpicu. Tetap tidak dihitung masuk FIELD.',
+        'Permainan tersimpan dan replay dari sebelum pembaruan ini berjalan sama seperti dulu.'
+      ] }
+    },
+    {
       d: '2026-12-09', t: 'news', v: 'o2.84',
       en: { h: 'BP02 Doomsday is now playable', b: [
         'All 100 BP02 Doomsday cards can now be used in the Battle Sim, in every mode: Practice vs Bot, Ranked, Friend online, Same device and Sandbox. Every card has its effect.',
