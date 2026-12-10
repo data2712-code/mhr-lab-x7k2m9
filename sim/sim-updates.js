@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-11', t: 'news', v: 'o2.86', cards: ['TB02-001', 'TB02-002', 'TB02-003', 'TB03-011'],
+      en: { h: 'New promo cards: three Doctor Doom and Scarlet Witch', b: [
+        'Four new promo cards can now be used in every mode, with their effects: 「Path to Revenge」, 「Path to Repentance」 and 「Path to Salvation」 Doctor Doom (TB02) and 「Chaos Revival」 Scarlet Witch (TB03).',
+        '「Path to Revenge」 Doctor Doom has ONSLAUGHT while it has 3 or more attached cards, and its second effect triggers every time a card is attached to it.',
+        'The English text of 「Path to Repentance」 is a fan translation of the official Indonesian text.'
+      ] },
+      id: { h: 'Kartu promo baru: tiga Doctor Doom dan Scarlet Witch', b: [
+        'Empat kartu promo baru kini bisa dipakai di semua mode, lengkap dengan efeknya: 「Path to Revenge」, 「Path to Repentance」 dan 「Path to Salvation」 Doctor Doom (TB02) serta 「Chaos Revival」 Scarlet Witch (TB03).',
+        '「Path to Revenge」 Doctor Doom punya ONSLAUGHT selama membawa 3 kartu terpasang atau lebih, dan efek keduanya terpicu setiap kali sebuah kartu dipasang padanya.',
+        'Teks Inggris 「Path to Repentance」 adalah terjemahan fan dari teks resmi Indonesia.'
+      ] }
+    },
+    {
       d: '2026-12-11', t: 'fix', v: 'o2.85', reports: [133], cards: ['BP02-042', 'PB02-001'],
       en: { h: 'Detaching a card into BATTLE now counts as a move', b: [
         'When an effect detaches a card and moves it into BATTLE (for example 「Rooted Revival」Groot), it now counts as a move (CR 301.26.b): from a Character in the BASE it is a BATTLE-BASE MOVE, from a Character in BATTLE it is a BATTLE MOVE.',

@@ -1,8 +1,9 @@
 /* ===================================================================
-   MHR BATTLE SIM — RESOLVER TAHAP 4: PB01, EB01, TB01 (sim-cards-s4.js)      v0.11
+   MHR BATTLE SIM — RESOLVER TAHAP 4: PB01, EB01, TB01, TB02, TB03 (sim-cards-s4.js)      v0.12
    ===================================================================
    Dibuat dari TEKS INGGRIS (e_en) di cards.js, format sama dengan sim-cards.js / sim-cards-bp01.js.
    - PB01-001…011 (promo Guardians of the Galaxy + Avengers), EB01-006…014, TB01-001.
+   - o2.86 (riwayat #196): TB02-001…003 (Doctor Doom, promo GSC), TB03-011 (Scarlet Witch, Singapore Comic Con).
    - 4 kartu EB01 adalah cetak ulang dengan teks Inggris sama: EB01-010 (= BP01-016), EB01-011 (= SD02-004,
      teks "[COUNTER]" = kemampuan COUNTER yang sama), EB01-012 (= BP01-066), EB01-013 (= BP01-005).
    Bacaan yang belum pasti ditandai "RS-049…" (ruling-simulator.md, sementara) dan ditanyakan sebagai K-32…
@@ -30,6 +31,9 @@
   const inField = (A, i) => { const L = A.loc(i); return !!L && (L.zone === 'bat' || L.zone === 'base' || L.zone === 'att'); };
   // Kartu terbuka di FIELD lawan, termasuk kartu terpasang (RS-049: kartu tertutup tidak punya Lv, CR 301.21.e).
   const oppFieldCards = A => { const out = []; oppChars(A).forEach(i => { out.push(i); A.attached(i).forEach(a => out.push(a)); }); return out.filter(i => !A.isFd(i)); };
+  // TB03-011: nama karakter tanpa 「judul」 (RS-095).
+  const charName = (A, i) => A.name(i).replace(/^「[^」]*」\s*/, '');
+  const chaosCand = A => A.ret(A.p).filter(i => hasTrait(A, i, 'Mutant') && charName(A, i) !== charName(A, A.self) && !S.uniqueBlocked(A.st, i, A.p));
 
   const DEFS = {
     /* ============================ PB01 ============================ */
@@ -245,6 +249,68 @@
         run: A => {
           const t = A.ask('t', { text: "Choose 1 of your opponent's cards with Lv2 or lower in the field to Prune", from: oppFieldCards(A).filter(i => A.lv(i) <= 2), prefer: 'high' });
           t.forEach(i => A.prune(i, 'Lord of Battleworld'));
+        }
+      }]
+    },
+
+    /* ============================ TB02 · TB03 (o2.86, riwayat #196, RS-103) ============================ */
+    /* 「Path to Revenge」Doctor Doom — keputusan pemilik 11 Des 2026: (1) "TRIG【FIELD】 If this card has 3 or more attached
+       cards, this card gets ONSLAUGHT" dibaca sebagai kondisi terus-menerus (seperti AUTO); (2) "would have a card attached"
+       = setiap kali sebuah kartu dipasang ke kartu ini (FAQ-04, sama dengan SP01-002). Tidak "may": wajib bila ada target. */
+    'TB02-001': {
+      unique: true,
+      abil: (A, self) => A.attached(self).length >= 3 ? ['rampage'] : [],
+      trig: [{
+        id: 'att', zone: 'FIELD', label: 'Path to Revenge',
+        when: (e, self) => e.k === 'ATTACHED' && e.host === self,
+        can: A => oppBattle(A).length > 0,
+        run: A => {
+          const t = A.ask('t', { text: "Choose 1 of your opponent's Characters in BATTLE (Power-1000 this turn; pruned if it is retreated by this effect)", from: oppBattle(A), prefer: 'low' });
+          t.forEach(c => {
+            A.mod(c, 'p', -1000, 'Path to Revenge');
+            if (inField(A, c) && A.origP(c) > 0 && A.pw(c) === 0 && A.retreat(c, 'Attack Power reduced to 0 by an effect, 301.16.a.1')) A.prune(c, 'Path to Revenge');
+          });
+        }
+      }]
+    },
+    /* 「Path to Repentance」Doctor Doom — teks Indonesia resmi: "Pada akhir giliran Anda, jika tidak ada karakter di BATTLE
+       Anda, Anda dapat menempatkan kartu ini dari tangan ke BATTLE Anda." Area BATTLE pilihan pemain (semuanya kosong). */
+    'TB02-002': {
+      unique: true,
+      trig: [{
+        id: 'end', zone: 'HAND', optional: true, label: 'Path to Repentance',
+        text: 'Path to Repentance: place this card from your HAND onto your BATTLE?',
+        when: (e, self, A) => e.k === 'TURN_END' && e.p === A.owner(self),
+        can: A => A.battleChars(A.p).length === 0 && A.emptySlots(A.p).length > 0 && !S.uniqueBlocked(A.st, A.self, A.p),
+        run: A => {
+          const to = A.pick('to', 'Choose an area in your BATTLE', slotOpts(A, A.emptySlots(A.p)));
+          if (to) A.place(A.self, to, 'Path to Repentance');
+        }
+      }]
+    },
+    /* 「Path to Salvation」Doctor Doom — TRIG【BATTLE】 "enters the field" = saat masuk BATTLE (pola RS-100). */
+    'TB02-003': {
+      unique: true,
+      trig: [{
+        id: 'enter', zone: 'BATTLE', optional: true, label: 'Path to Salvation',
+        text: 'Path to Salvation: discard the top 2 cards of your Deck to draw 1 card?',
+        when: enterSelf,
+        can: A => A.deck(A.p).length >= 2,
+        run: A => { A.mill(A.p, 2, 'Path to Salvation'); A.draw(A.p, 1); }
+      }]
+    },
+    /* 「Chaos Revival」Scarlet Witch — "different name from this card" = nama karakter tanpa 「judul」 (RS-095). Pilihan dibuat
+       sebelum membuang (aturan mesin); kartu ini sendiri tidak memenuhi syarat (nama sama). */
+    'TB03-011': {
+      unique: true,
+      acti: [{
+        id: 'revival', zone: 'HAND', counter: true, label: 'Discard this card: place 1 [Mutant] Character with a different name from your RETREAT onto your BATTLE',
+        can: A => A.emptySlots(A.p).length > 0 && chaosCand(A).length > 0,
+        run: A => {
+          const c = A.ask('c', { text: 'Choose 1 [Mutant] Character with a different name in your RETREAT to place onto your BATTLE', from: chaosCand(A), prefer: 'high' });
+          const to = A.pick('to', 'Choose an empty area in your BATTLE', slotOpts(A, A.emptySlots(A.p)));
+          if (!c.length || !to || A.discard(A.self, 'Chaos Revival') === false) return;
+          if (A.zone(c[0]) === 'RETREAT') A.place(c[0], to, 'Chaos Revival');
         }
       }]
     }

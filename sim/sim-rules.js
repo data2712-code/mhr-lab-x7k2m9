@@ -964,6 +964,30 @@
     'Di Battle Phase pemain siapa pun, Karakter yang ditempeli Invisible Woman mendapat R+1 dan Power+2000.',
     'Magneto: terpicu setiap kali Karakter lawan melakukan BATTLE-BASE MOVE, lewat aksi maupun efek, dan hanya bisa ditaruh ke area BATTLE yang kosong. Efek "masuk FIELD"-nya hanya berlaku bila Magneto masuk ke BATTLE.'
   ]);
+
+  r('RS-101', 'cards', 'owner', ['PB02-001', 'BP02-042'], [
+    'Detaching an Attached Card into BATTLE is a move',
+    'Detach is treated as movement (CR 301.26.b) and an Attached Card is in the same area as its host (301.25.k). Detached from a host in the BASE into BATTLE: it takes a BATTLE-BASE MOVE (301.24.b), so effects such as 「Sniper Beam」Cyclops trigger. From a host in BATTLE: a BATTLE MOVE. It does not enter the FIELD, so "enters the field" effects do not trigger (owner, 11 Dec 2026).'
+  ], [
+    'Melepas Attached Card ke BATTLE adalah gerakan',
+    'Detach dihitung sebagai gerakan (CR 301.26.b) dan Attached Card berada di area yang sama dengan induknya (301.25.k). Dilepas dari induk di BASE ke BATTLE: BATTLE-BASE MOVE (301.24.b), jadi efek seperti 「Sniper Beam」Cyclops terpicu. Dari induk di BATTLE: BATTLE MOVE. Tidak masuk FIELD, jadi efek "masuk FIELD" tidak terpicu (pemilik, 11 Des 2026).'
+  ]);
+  r('RS-102', 'cards', 'owner', ['BP02-023'], [
+    '「Time Traveler」Captain America',
+    '"Place this card from HAND onto your FRONT" can only be used while your FRONT is empty (owner, 11 Dec 2026).'
+  ], [
+    '「Time Traveler」Captain America',
+    '"Taruh kartu ini dari HAND ke FRONT Anda" hanya bisa dipakai selama FRONT Anda kosong (pemilik, 11 Des 2026).'
+  ]);
+  r('RS-103', 'cards', 'owner', ['TB02-001', 'TB02-002', 'TB02-003', 'TB03-011'], [
+    'Promo cards TB02 and TB03',
+    '「Path to Revenge」Doctor Doom (owner, 11 Dec 2026): while it has 3 or more attached cards it has ONSLAUGHT. Its second effect triggers every time a card is attached to it: 1 of your opponent\'s Characters in BATTLE gets Power-1000 this turn; if that Character is retreated by this (Power 0), it is pruned.',
+    '「Path to Repentance」Doctor Doom: at the end of your turn, only if you have no Character in BATTLE; you choose the area. 「Path to Salvation」Doctor Doom: its "enters the field" effect works only when it enters BATTLE. 「Chaos Revival」Scarlet Witch: "a different name" compares the character name without the 「title」.'
+  ], [
+    'Kartu promo TB02 dan TB03',
+    '「Path to Revenge」Doctor Doom (pemilik, 11 Des 2026): selama membawa 3 kartu terpasang atau lebih, Doom punya ONSLAUGHT. Efek keduanya terpicu setiap kali sebuah kartu dipasang padanya: 1 Karakter lawan di BATTLE mendapat Power-1000 giliran ini; bila Karakter itu Retreat karenanya (Power 0), Karakter itu di-Prune.',
+    '「Path to Repentance」Doctor Doom: di akhir giliran Anda, hanya bila Anda tidak punya Karakter di BATTLE; Anda memilih areanya. 「Path to Salvation」Doctor Doom: efek "masuk FIELD"-nya hanya berlaku bila masuk ke BATTLE. 「Chaos Revival」Scarlet Witch: "nama berbeda" membandingkan nama karakter tanpa 「judul」.'
+  ]);
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

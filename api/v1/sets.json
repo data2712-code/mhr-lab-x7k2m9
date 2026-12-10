@@ -1,6 +1,6 @@
 {
   "api_version": 1,
-  "updated": "2026-11-30",
+  "updated": "2026-12-10",
   "sets": [
     {
       "code": "CB01",
@@ -43,6 +43,20 @@
       "type": "Other",
       "cards": 14,
       "versions": 15
+    },
+    {
+      "code": "TB03",
+      "name": "Treasure Booster",
+      "type": "Other",
+      "cards": 1,
+      "versions": 1
+    },
+    {
+      "code": "TB02",
+      "name": "Treasure Booster",
+      "type": "Other",
+      "cards": 3,
+      "versions": 3
     },
     {
       "code": "TB01",

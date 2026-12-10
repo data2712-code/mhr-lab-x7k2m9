@@ -616,6 +616,17 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v8.26 — Kartu promo TB02 (3 Doctor Doom) dan TB03 (Scarlet Witch); Battle Sim o2.86, mesin 0.14.25 — 11 Desember 2026 *(`cards.js`, `data.js`, `index.html`, `images/`, `images/t/`, `images/en/`, `images/en/t/`, `cards/`, `sitemap.xml`, `api/v1/`, `sim/`, `sim-host.js`; server Battle Sim)*
+
+Permintaan pemilik: "tambahkan kartu ini ke database website dan battle sim" (4 gambar kartu); rincian di riwayat simulator #196 (RS-103).
+- `cards.js`: TB02-001 「Path to Revenge」, TB02-002 「Path to Repentance」, TB02-003 「Path to Salvation」 Doctor Doom, TB03-011 「Chaos Revival」 Scarlet Witch, semua TR. Keputusan pemilik: teks yang belum ada diisi terjemahan fan berlabel — `fan:1` untuk 001/003/TB03-011 (teks Indonesia fan), `fan:3` baru untuk TB02-002 (teks Indonesia resmi, teks Inggris fan; lencana "ID+EN*", `isFanEnOnly()` dan catatan di lightbox).
+- `data.js`: set TB02 dan TB03 (nama sementara "Treasure Booster"). Kode deck: TB02 'O', TB03 'P' (`SER2L`, sama dengan mesin simulator).
+- Gambar dari kiriman pemilik → JPEG 500×698, sudut latar hitam, **watermark SAMPLE ditambahkan** (syarat izin gambar; TB02-003 sudah ber-watermark). TB02-002 cetakan Indonesia hanya di `images/`; tiga lainnya cetakan Inggris di `images/` dan `images/en/`. Thumbnail lewat `tools/make_thumbs.ps1`. Berkas baru, tidak menimpa → `sw.js` tetap.
+- `cards/` 4 halaman + `sitemap.xml`: dibuat dengan skrip Node yang meniru `tools/generate_card_pages.py` (Python tidak terpasang di PC ini; keluaran untuk TB01-001 dicek identik). `api/v1/` dibuat ulang (`node tools/generate_api.js`).
+- Cache-buster: `cards.js?v=8.26-tb02` (dulu 8.23-bp02n), `data.js?v=8.26-tb02` (dulu 7.55-cb01), di `index.html` dan `sim/index.html`.
+- `sim/` digenerate dengan `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.86`; `SIM_URL ?v=o2.86`, `sim-host.js?v=8.26-sim86`, versi 8.26.
+- ⚠ **Server Battle Sim di-deploy (mesin 0.14.25) sebelum situs di-push**; kalau tidak, deck dengan kartu baru ditolak server di Ranked/Friend online.
+
 ### v8.25 — Battle Sim o2.85: kartu terpasang yang dilepas ke BATTLE dihitung sebagai gerakan, mesin 0.14.24 — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; server Battle Sim)*
 
 Laporan pemain #133 (Sniper Beam tidak terpicu saat Groot melepas kartu terpasang ke BATTLE); rincian di riwayat simulator #195 (RS-101).

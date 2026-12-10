@@ -18,7 +18,7 @@
 <meta property="og:description" content="Free Marvel Hero Rush TCG companion: search every card with official English and Indonesian text, build and share decks, find weekly LGS tournaments, study tournament decklists, and track your collection and win rate.">
 <meta property="og:image" content="https://mhrdecklab.com/og-image.jpg?v=7.03">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="version" content="8.25">
+<meta name="version" content="8.26">
 <!-- PWA: bisa "Add to Home Screen" dan jalan offline (lihat sw.js + manifest.json).
      Ikon dibuat dari palet situs sendiri (ink #0E1216 + accent #F2B01E), bukan
      turunan og-image.jpg — silakan diganti kapan saja kalau mau motif lain,
@@ -4134,8 +4134,8 @@
      menganggapnya URL baru tiap kali angkanya berubah, jadi tidak memakai salinan
      lama dari cache HTTP-nya. WAJIB dinaikkan (ke nomor versi baru) setiap kali
      cards.js/data.js/auth.js/decks.js/social.js/collection.js diubah. -->
-<script src="cards.js?v=8.23-bp02n"></script>
-<script src="data.js?v=7.55-cb01"></script>
+<script src="cards.js?v=8.26-tb02"></script>
+<script src="data.js?v=8.26-tb02"></script>
 <script src="lgs-admin.js?v=7.43"></script>   <!-- v7.31 — jadwal Weekly Rush LGS dari Supabase (lgs_stores) + editor admin; HARUS sesudah data.js (cadangan) -->
 <!-- v6.30 — akun pengguna: Supabase SDK (versi dipin, BUKAN "@2" mengambang,
      supaya perilaku situs tidak bisa berubah diam-diam kalau ada rilis baru) -->
@@ -4173,7 +4173,7 @@
 <script src="perf.js?v=7.34"></script>
 <script src="perf-ui.js?v=7.81"></script>
 <script src="rules-faq.js?v=7.68"></script>   <!-- v7.63 — TD-13…19 (PB02) + catatan Vigil of Love; v7.56 — TD-12; v7.24 — Rules FAQ & Errata (window.MHRRules); v7.26 — FAQ versi Bahasa Indonesia; v7.27 — Copy link ke halaman statis faq/ & errata/; v7.28 — TD-11 -->
-<script src="sim-host.js?v=8.25-sim85"></script>   <!-- v7.29 — Battle Sim (menu: semua akun login sejak beta O3, iframe sim/, jembatan login/deck, laporan) -->
+<script src="sim-host.js?v=8.26-sim86"></script>   <!-- v7.29 — Battle Sim (menu: semua akun login sejak beta O3, iframe sim/, jembatan login/deck, laporan) -->
 <!-- v7.82 — tower.js (🗼 Control Tower) & sim-meta.js (🎮 Battle Sim stats) tidak lagi dimuat di sini: admin-roles.js memuat
      tower.js hanya untuk super-admin (cache-buster TOWER_SRC di admin-roles.js), tower.js memuat sim-meta.js saat tabnya
      dibuka (SIMMETA_SRC di tower.js). Pengunjung biasa tidak mengunduh keduanya (±56 KB). -->
@@ -4205,7 +4205,7 @@
   pemegang haknya masing-masing. Data kartu dirujuk dari
   <a href="https://www.marvelherorush.com/id/cards" target="_blank" rel="noopener">database resmi marvelherorush.com</a>.
   Alat ini akan diturunkan apabila diminta oleh pemegang hak.</span>
-  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.25</div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10.5px;color:#5A6673">v8.26</div>
 </footer>
 
 <div class="dview" id="simView" hidden>
@@ -5441,6 +5441,9 @@ const T = {
   langBothTip: 'Available in Indonesian & English',
   langBothFanTip: 'This card\'s Indonesian text is still a fan-made translation (NOT yet official from MHR Indonesia/CARDFUN) — the English text is official.',
   langFanNote: '⚠ The Indonesian text above is still a fan-made translation, not yet official from MHR Indonesia/CARDFUN.',
+  /* v8.26 — fan:3: teks Indonesia resmi, teks Inggris terjemahan fan (TB02-002) */
+  langEnFanTip: 'This card\'s Indonesian text is official — the English text is still a fan-made translation (no official English text yet).',
+  langEnFanNote: '⚠ The English text above is a fan-made translation of the official Indonesian text (no official English text yet).',
   /* v7.02 — fan:2 (SD05/SD06/PB02) */
   langFan2Tag: 'UNOFFICIAL',   /* v7.20 — lencana kartu fan:2 (pengganti kotak catatan di atas daftar kartu) */
   langFan2Tip: 'Unofficial translation: both the Indonesian and English text are fan-made translations of the official Chinese card text. They will be updated once the official text is published on the official website.',
@@ -6047,11 +6050,13 @@ function t(k){
    cards.js), bukan per seri lagi: 79 kartu SP01 sudah memakai teks resmi
    Indonesia (dari gambar kartu resmi MHR Indonesia), tinggal SP01-029 dan
    EB01-010..014 yang masih fan-translation. */
-function isFanId(c){ return !!(c && c.fan); }
+function isFanId(c){ return !!(c && (c.fan === 1 || c.fan === 2)); }   /* v8.26: fan:3 = teks Indonesia resmi */
 /* v7.02 — fan:2 = teks Inggris JUGA fan-translation (SD05/SD06/PB02: baru ada teks
    resmi China). Dipakai cardLangInfo() (fanEn), cardLangBadgeHTML() ("ID*+EN*") dan
    catatan di lightbox. */
 function isFanEn(c){ return !!(c && c.fan === 2); }
+/* v8.26 — fan:3 = hanya teks Inggris yang fan-translation (teks Indonesia resmi, mis. TB02-002). */
+function isFanEnOnly(c){ return !!(c && c.fan === 3); }
 /* v7.02 — set yang tanggal rilis Indonesia-nya (SETS.rilis.id di data.js) belum
    lewat: kartunya sudah bisa dilihat & dipakai di Deck Builder, tapi belum legal di
    Events. Mengembalikan 'YYYY-MM-DD' kalau belum rilis, '' kalau sudah/tidak diatur. */
@@ -6091,6 +6096,7 @@ function cardLangBadgeHTML(c, cls){
   const fanId = isFanId(c);
   if(hasId && hasEn){
     if(isFanEn(c)) return `<span class="${base} both fan" title="${t('langFan2Tip')}">${t('langFan2Tag')}</span>`;   /* v7.20 — dulu "ID*+EN*" */
+    if(isFanEnOnly(c)) return `<span class="${base} both fan" title="${t('langEnFanTip')}">ID+EN*</span>`;   /* v8.26 */
     return fanId
       ? `<span class="${base} both fan" title="${t('langBothFanTip')}">ID*+EN</span>`
       : `<span class="${base} both" title="${t('langBothTip')}">ID+EN</span>`;
@@ -7312,7 +7318,8 @@ function openLightbox(no){
       <div class="lb-eff">${cardEff(c)}</div>
       ${lbLearnHTML(c)}
       ${isFanEn(c) ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFan2Note')}</div>`
-        : li.fanId ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFanNote')}</div>` : ''}
+        : li.fanId ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFanNote')}</div>`
+        : (isFanEnOnly(c) && li.shown === 'en') ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langEnFanNote')}</div>` : ''}
       ${c.np ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:4px 0 0">${t('npNote')}</div>` : ''}
       ${setBelumRilis(c.s) ? `<div class="lb-fan-note" style="font-size:11px;color:var(--muted);margin:4px 0 0">${t('preRelNote').replace('{d}', tglRilis(setBelumRilis(c.s)))}</div>` : ''}
       ${relatedHTML(c)}
@@ -7876,8 +7883,8 @@ function tanggalDMY(iso){
    Kode kartu: 1 huruf seri + 3 digit nomor + jumlah (basis36, 1 karakter).
    Angka "1" di depan adalah versi format — jangan diubah artinya; kalau nanti
    formatnya berganti, naikkan jadi 2 dan tetap dukung pembacaan versi 1. */
-/* v7.02 — + SD05 'J', SD06 'K', PB02 'L'. 24 Nov 2026: + BP02 'M', CB01 'N'. Huruf lama JANGAN diubah (link deck lama). */
-const SER2L = {BP01:'A', PB01:'B', EB01:'C', TB01:'D', SD01:'E', SD02:'F', SD03:'G', SD04:'H', SP01:'I', SD05:'J', SD06:'K', PB02:'L', BP02:'M', CB01:'N'};
+/* v7.02 — + SD05 'J', SD06 'K', PB02 'L'. 24 Nov 2026: + BP02 'M', CB01 'N'. v8.26: + TB02 'O', TB03 'P'. Huruf lama JANGAN diubah (link deck lama). */
+const SER2L = {BP01:'A', PB01:'B', EB01:'C', TB01:'D', SD01:'E', SD02:'F', SD03:'G', SD04:'H', SP01:'I', SD05:'J', SD06:'K', PB02:'L', BP02:'M', CB01:'N', TB02:'O', TB03:'P'};
 const L2SER = Object.fromEntries(Object.entries(SER2L).map(([k,v])=>[v,k]));
 
 function b64urlEncode(str){

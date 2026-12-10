@@ -1144,6 +1144,7 @@
     return '<div class="cardinfo"><div class="big">' + cardHTML(iid).replace(/data-iid=/g, 'data-x=') + '</div><div><div class="nm">' + esc(S.nameEn(c)) + '</div><div class="small muted">' + esc(c.no) + ' · ' + loc + '</div>' +
       '<div class="small" style="margin-top:4px">Lv <b>' + S.getLv(G, iid) + '</b> · R <b>' + S.getR(G, iid) + '</b> · Power <b>' + S.getPower(G, iid) + '</b></div><div class="small muted">' + esc(c.f || '') + '</div></div></div>' +
       ownerLineHTML(iid) + attPeekHTML(iid) + breakdownHTML(iid) + '<div class="eff">' + esc(cardText(c)) + (c.fan === 2 ? '\n⚠ This English text is a fan translation of the Chinese text (no official English text yet).' : '') +
+      (c.fan === 3 ? '\n⚠ This English text is a fan translation of the official Indonesian text (no official English text yet).' : '') +   // o2.86: TB02-002
       (S.textEn(c) && !/no effect text/i.test(S.textEn(c)) && !S.hasResolver(x.no) ? '\n(No resolver yet: this effect is not applied.)' : '') +
       '</div>' + stateHTML(iid);
   }
@@ -2242,7 +2243,8 @@
     return '<div class="cardinfo"><div class="big"><div class="card" style="cursor:default" title="' + esc(S.nameEn(c)) + '"><div class="ph">' + esc(S.nameEn(c)) + '</div>' + imgTag(no, null) +
       '<div class="cbar" style="background:' + (COLOR[c.c] || '#888') + '"></div></div></div><div><div class="nm">' + esc(S.nameEn(c)) + '</div><div class="small muted">' + esc(c.no) + ' · printed card</div>' +
       '<div class="small" style="margin-top:4px">Lv <b>' + c.l + '</b> · R <b>' + c.r + '</b> · Power <b>' + c.p + '</b></div><div class="small muted">' + esc(c.f || '') + '</div></div></div>' +
-      '<div class="eff">' + esc(cardText(c)) + (c.fan === 2 ? '<br>⚠ This English text is a fan translation of the Chinese text (no official English text yet).' : '') + '</div>';
+      '<div class="eff">' + esc(cardText(c)) + (c.fan === 2 ? '<br>⚠ This English text is a fan translation of the Chinese text (no official English text yet).' : '') +
+      (c.fan === 3 ? '<br>⚠ This English text is a fan translation of the official Indonesian text (no official English text yet).' : '') + '</div>';   // o2.86: TB02-002
   }
   function renderLog(v) {
     const lg = S.logFor(G, v === null ? -1 : v), f = ui.logF, fresh = ui.logPrevN;
