@@ -865,7 +865,8 @@
     renderSide(v);
     fitHand();
     if (sideGeo) placeSide(tr, 'abar' + (ui.msg ? ' err' : '') + (dockable ? ' dock' : '') + (effp ? ' eff' : '') + (dockable && ui.trayMin ? ' min' : ''));
-    if (AR) { arenaQuick(tr); arenaFan(); } else { const qb = document.querySelector('#midzone .qbar'); if (qb) qb.remove(); restoreClassic(); }
+    // o2.87: arenaOrderCount diukur setelah kolom kanan (renderSide) selesai, karena panel bisa menyusut agar Undo/Menu tetap terlihat.
+    if (AR) { arenaQuick(tr); arenaHand(); arenaOrderCount(tr, epr); } else { const qb = document.querySelector('#midzone .qbar'); if (qb) qb.remove(); restoreClassic(); }
     // o2.56 (laporan #67/#68): di panel yang menempel, tombol "Confirm cost" / tujuan CALL selalu digulir ke dalam pandangan.
     if ((dockable || sideGeo) && !ui.trayMin) { const cd = tr.querySelector('.cpdest:not(.dim)'); if (cd && cd.scrollIntoView) cd.scrollIntoView({ block: 'nearest' }); }
     drawArrows();
@@ -1924,6 +1925,19 @@
   }
   // Kembali ke Classic: kembalikan elemen kolom kanan yang dipindah.
   function restoreClassic() { const o = $('arenaOpp'); if (o) o.remove(); document.querySelectorAll('#drawer > .phstep').forEach(e => e.remove()); }
+  // o2.87: panel "Order effects" di kolom kanan Arena menampilkan jumlah efek dan petunjuk "scroll" bila daftar lebih panjang dari panel.
+  // Bila kolom kanan meluap (Undo/Menu terdorong keluar layar), panel dipendekkan sebesar luapan itu (min. 140 px) dan isinya digulir.
+  function arenaOrderCount(tr, pr) {
+    tr.querySelectorAll('.ordn').forEach(e => e.remove());
+    tr.classList.remove('scrl');
+    if (!pr || pr.type !== 'order' || !pr.jobs || !tr.classList.contains('seff')) return;
+    const ttl = tr.querySelector('.hint .ttl'); if (!ttl) return;
+    const col = tr.parentElement, spill = col ? col.scrollHeight - col.clientHeight : 0;
+    if (spill > 0) tr.style.maxHeight = Math.max(140, tr.offsetHeight - spill) + 'px';
+    const n = pr.jobs.length, over = tr.scrollHeight > tr.clientHeight + 2;
+    ttl.insertAdjacentHTML('beforeend', ' <span class="ordn">' + n + ' effect' + (n === 1 ? '' : 's') + (over ? ' · scroll ▾' : '') + '</span>');
+    tr.classList.toggle('scrl', over);
+  }
   // Bar aksi cepat di garis tengah: judul momen + salinan tombol utama panel (klik = data-act yang sama).
   function arenaQuick(tr) {
     const mz = $('midzone'); if (!mz) return;
@@ -1939,18 +1953,28 @@
     }
     mz.insertAdjacentHTML('beforeend', '<div class="qbar' + (pb ? ' on' : '') + '"><span class="qt">' + esc(t || '') + '</span>' + btn + '</div>');
   }
-  // HAND sebagai kipas di kolom kiri: lebar tetap, makin banyak kartu makin rapat (mockup "HAND with 9 cards").
-  function arenaFan() {
+  // o2.87: HAND 2 tingkat di kolom kiri (ganti kipas). >= 4 kartu dibagi dua baris (atas = ceil(n/2)), <= 3 kartu satu baris; kartu lurus
+  // rata kiri. Bila tidak muat kartu saling menutup (minimal 45% lebar terlihat), lalu dikecilkan (minimum 52 px).
+  function arenaHand() {
     const hc = document.querySelector('#handRow .handcards'); if (!hc) return;
-    const cards = [...hc.querySelectorAll('.card')], n = cards.length; if (!n) return;
-    const w = cards[0].offsetWidth || 100, W = (hc.clientWidth || 260) - 28, mid = (n - 1) / 2;
-    const step = n > 1 ? Math.min(w * 0.62, (W - w) / (n - 1)) : 0, off = 14 + Math.max(0, (W - (w + step * (n - 1))) / 2);
-    const rot = n > 1 ? Math.min(4, 22 / (n - 1)) : 0;
+    const cards = [...hc.querySelectorAll('.card')], n = cards.length;
+    if (!n) { hc.style.height = ''; return; }
+    const W = hc.clientWidth || 260, GAP = 6, RGAP = 10, MINR = 0.45;
+    const cols = n >= 4 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / cols);
+    let w = Math.max(76, Math.min(124, Math.round(W * 0.36)));
+    let step = w + GAP;
+    if (cols > 1 && (cols - 1) * step + w > W) {
+      step = (W - w) / (cols - 1);
+      if (step < w * MINR) { w = Math.max(52, Math.floor(W / (1 + MINR * (cols - 1)))); step = cols > 1 ? Math.min(w + GAP, (W - w) / (cols - 1)) : 0; }
+    }
+    const h = Math.round(w * 1.4);
+    hc.style.setProperty('--cw', w + 'px');
+    hc.style.height = (rows * h + (rows - 1) * RGAP + 14) + 'px';
     cards.forEach((c, i) => {
+      const r = Math.floor(i / cols), j = i % cols;
       c.style.marginRight = '0';
-      c.style.left = Math.round(off + i * step) + 'px';
-      c.style.setProperty('--r', ((i - mid) * rot).toFixed(1) + 'deg');
-      c.style.setProperty('--y', Math.round(Math.abs(i - mid) * 3) + 'px');
+      c.style.left = Math.round(j * step) + 'px';
+      c.style.top = (r * (h + RGAP) + 10) + 'px';
       c.style.zIndex = String(i + 1);
     });
   }

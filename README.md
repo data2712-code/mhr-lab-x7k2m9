@@ -616,6 +616,11 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v8.27 — Battle Sim o2.87: tampilan Layout Arena desktop (uji internal) — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
+
+Permintaan pemilik; rincian di riwayat simulator #197. Hanya `?layout=arena` di layar ≥ 821 px: mat lawan mirror dengan mat kita, HAND 2 tingkat, jumlah efek + petunjuk scroll di panel Order Effects.
+- `sim/` digenerate dengan `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.87`; `SIM_URL ?v=o2.87`, `sim-host.js?v=8.27-sim87`, versi 8.27. Mesin, `cards.js`, gambar dan `sw.js` tidak berubah; **tidak perlu deploy server**.
+
 ### v8.26 — Kartu promo TB02 (3 Doctor Doom) dan TB03 (Scarlet Witch); Battle Sim o2.86, mesin 0.14.25 — 11 Desember 2026 *(`cards.js`, `data.js`, `index.html`, `images/`, `images/t/`, `images/en/`, `images/en/t/`, `cards/`, `sitemap.xml`, `api/v1/`, `sim/`, `sim-host.js`; server Battle Sim)*
 
 Permintaan pemilik: "tambahkan kartu ini ke database website dan battle sim" (4 gambar kartu); rincian di riwayat simulator #196 (RS-103).

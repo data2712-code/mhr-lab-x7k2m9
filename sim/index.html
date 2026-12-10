@@ -760,20 +760,20 @@ svg.arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   #game.arena .plate.op{border-color:#4A2A30}
   #game.arena .plate.me{border:2px solid #2F5FA8}
   #game.arena #baseRow{display:none}
-  /* HAND kipas */
+  /* HAND 2 tingkat (o2.87): kartu lurus rata kiri, >= 4 kartu dibagi dua baris; posisi diatur arenaHand() di sim-ui.js */
   #game.arena .handbar .hand{flex:1;min-height:0;display:block;padding:0;--cw:clamp(64px,calc(var(--alw) * .36),112px)}
   #game.arena .handbar .hand .zl{display:block;margin:0 0 10px;font-family:var(--disp);font-size:16px;letter-spacing:.08em;color:var(--text)}
-  #game.arena .handbar .handcards{position:relative;display:block;height:calc(var(--cw) * 1.4 + 40px);margin-top:26px}
-  #game.arena .handbar .handcards .card{position:absolute;top:0;transform:translateY(var(--y,0)) rotate(var(--r,0deg));transform-origin:50% 100%;transition:transform .12s;margin:0}
-  #game.arena .handbar .handcards .card:hover,#game.arena .handbar .handcards .card.sel{transform:translateY(-26px) rotate(0deg);z-index:60 !important}
-  /* mat */
+  #game.arena .handbar .handcards{position:relative;display:block;height:calc(var(--cw) * 2.8 + 24px);margin-top:8px;padding:0}
+  #game.arena .handbar .handcards .card{position:absolute;margin:0;transition:transform .12s;box-shadow:-3px 0 6px rgba(0,0,0,.45)}
+  #game.arena .handbar .handcards .card:hover,#game.arena .handbar .handcards .card.sel{transform:translateY(-8px) scale(1.1);z-index:60 !important}
+  /* mat — o2.87: mat lawan mirror dengan mat kita (RP | rail | BATTLE | BASE dari kiri ke kanan); atas-bawah tetap terbalik */
   #game.arena .half{flex:0 1 auto;border-radius:16px;border:2px solid #2A3646;background:linear-gradient(180deg,#151D29 0%,#111821 100%);padding:10px 14px;gap:14px;margin:0}
-  #game.arena .half.side-opp{border-color:#5A2A2E;grid-template-columns:auto minmax(0,1fr) 96px 40px}
+  #game.arena .half.side-opp{border-color:#5A2A2E;grid-template-columns:40px 96px minmax(0,1fr) auto}
   #game.arena .half.side-me{border-color:#2F5FA8;background:linear-gradient(0deg,#151D29 0%,#111821 100%);grid-template-columns:40px 96px minmax(0,1fr) auto}
-  #game.arena .side-opp .basecol{order:1;align-self:center;padding:0}
-  #game.arena .side-opp .battle{order:2}
-  #game.arena .side-opp .rail{order:3}
-  #game.arena .side-opp .rpstrip{order:4}
+  #game.arena .side-opp .rpstrip{order:1}
+  #game.arena .side-opp .rail{order:2}
+  #game.arena .side-opp .battle{order:3}
+  #game.arena .side-opp .basecol{order:4;align-self:center;padding:0}
   #game.arena .side-me .rpstrip{order:1}
   #game.arena .side-me .rail{order:2}
   #game.arena .side-me .battle{order:3}
@@ -820,6 +820,9 @@ svg.arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   #game.arena .abar.arenatray .ordj>button.sm{flex:none;width:auto;min-width:56px;text-align:center}
   #game.arena .abar.arenatray .cpay .cphead > button{width:auto}
   #game.arena .abar.arenatray .tmin{display:none}
+  /* o2.87: jumlah efek + petunjuk scroll di panel "Order effects" (arenaOrderCount di sim-ui.js) */
+  #game.arena .abar.arenatray .hint .ttl .ordn{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(242,176,30,.16);border:1px solid rgba(242,176,30,.55);color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.2px;vertical-align:middle;white-space:nowrap}
+  #game.arena .abar.arenatray.scrl{scrollbar-width:thin;scrollbar-color:var(--gold) #1A1F18}
   #game.arena #sideBody{flex:1 1 auto;min-height:60px}
   #game.arena .rcol > .phstep{flex-wrap:wrap;gap:2px 4px;font-size:11px}
   #game.arena #acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0;flex:none}
@@ -1390,27 +1393,27 @@ window.MHRSIM_BASE = '../';
 </script>
 <script src="../cards.js?v=8.26-tb02" onerror="window.MHRSIM_CARDS_FAIL=true"></script>
 <script src="../data.js?v=8.26-tb02" onerror="window.MHRSIM_DATA_FAIL=true"></script>
-<script src="sim.js?v=o2.86"></script>
-<script src="sim-cards.js?v=o2.86"></script>
-<script src="sim-cards-bp01.js?v=o2.86"></script>
-<script src="sim-cards-s4.js?v=o2.86"></script>
-<script src="sim-cards-sp01.js?v=o2.86"></script>
-<script src="sim-cards-t6.js?v=o2.86"></script>
-<script src="sim-cards-bp02.js?v=o2.86"></script>
-<script src="sim-cards-cb01.js?v=o2.86"></script>
-<script src="sim-bot.js?v=o2.86"></script>
-<script src="sim-sound.js?v=o2.86"></script>
-<script src="sim-shadow.js?v=o2.86"></script>
-<script src="sim-ui.js?v=o2.86"></script>
-<script src="sim-sandbox.js?v=o2.86"></script>
-<script src="sim-report.js?v=o2.86"></script>
-<script src="sim-modes.js?v=o2.86"></script>
-<script src="sim-i18n.js?v=o2.86"></script>
-<script src="sim-online.js?v=o2.86"></script>
-<script src="sim-ranked.js?v=o2.86"></script>
-<script src="sim-stats.js?v=o2.86"></script>
-<script src="sim-updates.js?v=o2.86"></script>
-<script src="sim-rules.js?v=o2.86"></script>
-<script src="sim-learn.js?v=o2.86"></script>
+<script src="sim.js?v=o2.87"></script>
+<script src="sim-cards.js?v=o2.87"></script>
+<script src="sim-cards-bp01.js?v=o2.87"></script>
+<script src="sim-cards-s4.js?v=o2.87"></script>
+<script src="sim-cards-sp01.js?v=o2.87"></script>
+<script src="sim-cards-t6.js?v=o2.87"></script>
+<script src="sim-cards-bp02.js?v=o2.87"></script>
+<script src="sim-cards-cb01.js?v=o2.87"></script>
+<script src="sim-bot.js?v=o2.87"></script>
+<script src="sim-sound.js?v=o2.87"></script>
+<script src="sim-shadow.js?v=o2.87"></script>
+<script src="sim-ui.js?v=o2.87"></script>
+<script src="sim-sandbox.js?v=o2.87"></script>
+<script src="sim-report.js?v=o2.87"></script>
+<script src="sim-modes.js?v=o2.87"></script>
+<script src="sim-i18n.js?v=o2.87"></script>
+<script src="sim-online.js?v=o2.87"></script>
+<script src="sim-ranked.js?v=o2.87"></script>
+<script src="sim-stats.js?v=o2.87"></script>
+<script src="sim-updates.js?v=o2.87"></script>
+<script src="sim-rules.js?v=o2.87"></script>
+<script src="sim-learn.js?v=o2.87"></script>
 </body>
 </html>
