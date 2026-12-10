@@ -511,6 +511,9 @@
     aspect-ratio:63/88;object-fit:cover;background:var(--panel2);
     border:1px solid var(--line);opacity:0;transition:opacity .25s}
   .card-img.loaded{opacity:1}
+  .in-deck.bump{display:inline-block;animation:inDeckBump .28s ease-out}
+  @keyframes inDeckBump{0%{transform:scale(1.4)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.in-deck.bump{animation:none}}
   .card-img.failed{display:none}
   .card-main{flex:1;min-width:0}
   .card-link{font-size:11px;color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
@@ -4978,13 +4981,63 @@ function addCard(no){
   if(cur >= max) return;
   state.deck[no] = cur+1;
   if(window.MHRUsage){ window.MHRUsage.mark('bld_add'); if(Object.values(state.deck).reduce((a,b)=>a+b, 0) === 50) window.MHRUsage.mark('bld_full'); }   // v7.25
-  renderAll();
+  renderSetelahUbahDeck(no);
 }
 function decCard(no){
   if(!state.deck[no]) return;
   state.deck[no]--;
   if(state.deck[no]<=0) delete state.deck[no];
-  renderAll();
+  renderSetelahUbahDeck(no);
+}
+/* Fix flicker +Deck: sebelumnya addCard/decCard memanggil renderAll(), yang
+   membangun ulang SELURUH #cards — semua <img> dibuat baru (mulai opacity:0
+   lalu fade-in) dan kartu di atas 24 dicicil ulang lewat rAF, sehingga
+   tinggi halaman sempat menyusut dan daftar berkedip/melompat. Sekarang hanya
+   kartu yang terkena (semua kartu bernama sama, karena kuota dihitung per
+   nama) yang ditambal: badge ×N dan status tombol + Deck. Render penuh tetap
+   dipakai bila filter "★ Di deck" aktif (isi daftar bisa berubah). */
+function renderSetelahUbahDeck(no){
+  if(!tambalKartuDeck(no)) renderCards();
+  renderDeck(); persist();
+}
+function tambalKartuDeck(no){
+  const c0 = DB.find(d=>d.no===no);
+  const cardsEl = $('#cards');
+  if(!c0 || !cardsEl || state.onlyDeck || rpMode()) return false;
+  const grid = cardsEl.classList.contains('grid');
+  DB.filter(d=>d.nm===c0.nm).forEach(c=>{
+    const q = state.deck[c.no]||0;
+    cardsEl.querySelectorAll(`.card[data-no="${c.no}"]`).forEach(el=>{
+      const host = el.querySelector(grid ? '.g-top-right' : '.card-actions');
+      let b = el.querySelector('.in-deck');
+      if(q && host){
+        if(!b){ b = document.createElement('span'); b.className = 'in-deck'; host.prepend(b); }
+        b.textContent = '×' + q;
+        if(c.no === no){ b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+      } else if(b) b.remove();
+      if(!grid){
+        const btn = el.querySelector('.btn-add');
+        if(btn){ const full = penuh(c); btn.disabled = full; btn.textContent = full ? t('cFull') : t('cAdd'); }
+      }
+    });
+  });
+  return true;
+}
+/* Fix flicker panel deck: innerHTML baru membuat ulang semua gambar strip/grid
+   sehingga sempat kosong sekejap. Gambar lama yang src-nya sama dipakai ulang
+   (sudah ter-decode), jadi yang berubah hanya baris yang benar-benar baru. */
+function setDeckListHTML(html){
+  const el = $('#deckList');
+  const lama = new Map();
+  el.querySelectorAll('img[data-rar]').forEach(img=>{
+    if(img.complete && img.naturalWidth && !lama.has(img.src)) lama.set(img.src, img);
+  });
+  el.innerHTML = html;
+  if(!lama.size) return;
+  el.querySelectorAll('img[data-rar]').forEach(img=>{
+    const old = lama.get(img.src);
+    if(old && old.className === img.className){ lama.delete(img.src); img.replaceWith(old); }
+  });
 }
 
 /* v6.20 — flag untuk fix CLS #deckList: true sampai renderDeck() pertama
@@ -5147,7 +5200,7 @@ function renderDeck(){
        kartu 3 kolom. Atribut data-dec/data-inc/data-zoom/data-prev sama dengan
        versi teks lama, jadi listener klik & pratinjau hover di bawah tetap dipakai. */
     if(deckListView === 'grid'){
-      $('#deckList').innerHTML = collBox + `<div class="dl-grid">${tampil.map(({c,q})=>
+      setDeckListHTML(collBox + `<div class="dl-grid">${tampil.map(({c,q})=>
         `<div class="dg">
           <button type="button" class="dg-img" data-zoom="${c.no}" title="${cardName(c).replace(/"/g,'&quot;')} · ${c.no} · ${c.f}">
             <img src="${artFile(c.no, deckRar(store.active, c.no))}" data-rar="${deckRar(store.active, c.no)}" alt=""${cardName(c).replace(/"/g,'&quot;')}" loading="lazy" data-ext="0" onerror="imgFallback(this,'${c.no}')">
@@ -5160,9 +5213,9 @@ function renderDeck(){
             <button class="qbtn" data-inc="${c.no}" aria-label="+1 ${c.no}">+</button>
           </div>
           ${varChips(c, true)}
-        </div>`).join('')}</div>`;
+        </div>`).join('')}</div>`);
     } else {
-      $('#deckList').innerHTML = collBox + `<div class="dl-strip">${tampil.map(({c,q})=>
+      setDeckListHTML(collBox + `<div class="dl-strip">${tampil.map(({c,q})=>
         `<div class="ds">
           <img class="ds-art" src="${artFile(c.no, deckRar(store.active, c.no))}" data-rar="${deckRar(store.active, c.no)}" alt=""" loading="lazy" data-ext="0" onerror="imgFallback(this,'${c.no}')">
           <div class="ds-hit" data-zoom="${c.no}" data-prev="${c.no}" title="${cardName(c).replace(/"/g,'&quot;')} · ${c.no} · ${c.f}">
@@ -5176,7 +5229,7 @@ function renderDeck(){
             <span class="qty">${q}</span>
             <button class="qbtn" data-inc="${c.no}" aria-label="+1 ${c.no}">+</button>
           </span>
-        </div>`).join('')}</div>`;
+        </div>`).join('')}</div>`);
     }
   }
 
