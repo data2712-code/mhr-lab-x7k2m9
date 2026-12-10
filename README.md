@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.24** · 9 Desember 2026
+**Versi saat ini: v8.28** · 11 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,15 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.28 — Deck Builder: tombol + Deck tidak lagi membuat daftar kartu berkedip — 11 Desember 2026 *(`index.html`)*
+
+Permintaan pemilik: daftar kartu selalu flicker saat menekan tombol kuning + Deck. Penyebab: `addCard()`/`decCard()` memanggil `renderAll()` yang membangun ulang seluruh `#cards` — semua `<img>` dibuat baru (mulai `opacity:0` lalu fade-in) dan kartu setelah 24 pertama dicicil ulang lewat rAF, sehingga tinggi halaman sempat menyusut dan scroll melompat. Panel deck juga membuat ulang semua gambar strip/grid.
+- `renderSetelahUbahDeck()` + `tambalKartuDeck()`: hanya kartu bernama sama (kuota dihitung per nama) yang ditambal — badge ×N dan status tombol + Deck / "Quota full". Render penuh tetap dipakai bila filter "★ Di deck" aktif atau mode Rush Point.
+- `setDeckListHTML()`: gambar panel deck yang sudah ter-decode dengan `src` sama dipakai ulang setelah `innerHTML` diganti.
+- Badge ×N kartu yang baru ditambah diberi animasi pop 0,28 detik (`.in-deck.bump`; mati di `prefers-reduced-motion`).
+- Diuji di server lokal: tampilan grid & list, 0 kartu dibangun ulang, kuota nama kembar (BP01-005 + EB01-013), filter "★ Di deck", tanpa error konsol.
+- Penanda versi: komentar kepala (dulu masih 7.94), `<meta name="version">`, footer, dan baris "Versi saat ini" README (dulu masih v8.24) → 8.28. Tidak ada berkas JS/gambar yang berubah, jadi `?v=` dan `sw.js` tetap.
 
 ### v8.27 — Battle Sim o2.87: tampilan Layout Arena desktop (uji internal) — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
 
