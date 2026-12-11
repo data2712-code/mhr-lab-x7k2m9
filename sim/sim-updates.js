@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-12', t: 'improve', v: 'o2.95',
+      en: { h: 'New tournament meta decks for the bot', b: [
+        'The Expert bot now picks from 10 decks: recent tournament winners (including Regionals 2026 and Multiverse Battle November) and variants built from the most played and strongest decks.',
+        'You can now choose any tournament meta deck, for you or for the bot, in the deck list under "Tournament meta decks".',
+        'The Battle Sim menu loads faster.'
+      ] },
+      id: { h: 'Deck meta turnamen baru untuk bot', b: [
+        'Bot Expert kini memilih dari 10 deck: juara turnamen terbaru (termasuk Regionals 2026 dan Multiverse Battle November) dan varian yang disusun dari deck paling banyak dipakai dan paling kuat.',
+        'Anda kini bisa memilih deck meta turnamen, untuk Anda sendiri atau untuk bot, di daftar deck bagian "Tournament meta decks".',
+        'Menu Battle Sim dimuat lebih cepat.'
+      ] }
+    },
+    {
       d: '2026-12-12', t: 'improve', v: 'o2.94', reports: [127, 128, 130],
       en: { h: 'Clearer Pym Arrow log and blocked Power boosts', b: [
         '「Pym Arrow」Hawkeye: when it triggers but its cost cannot be paid, the Play-by-play now says why (for example, only 1 card is in the HAND and the cost is discarding 2).',

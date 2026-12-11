@@ -49,7 +49,7 @@ api.lessons.forEach(L => L.terms.forEach(([t]) => ok(ids.includes(api.gid(t)), `
 ok(!api.lessons.some(L => api.extra[L.slug]), 'slug pelajaran bentrok dengan glossary/quiz/next-steps');
 
 /* 3 — tautan */
-const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const idx = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');   // v8.35: skrip utama pindah dari index.html ke app.js
 const PAGES = eval(/const PAGES = (\[[^\]]*\])/.exec(idx)[1]);
 const GUIDE = /^(panduan|faq|errata|rules)(\/.*)?$/;
 function known(h) {

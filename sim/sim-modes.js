@@ -19,18 +19,25 @@
   let histTab = null;                    // #85: default Online (akun) bila tersedia, kalau tidak Offline
   const MODE_LABEL = { practice: 'Practice vs Bot', friend: 'Friend · same device', custom: 'Custom game', sandbox: 'Sandbox' };
   // Kartu di hero menu Battle Sim (permintaan pemilik 13 Nov 2026): kiri, tengah, kanan. Gambar Inggris (images/en/).
-  const FAN_CARDS = ['SP01-021_MR', 'SD06-001_SEC', 'SD01-001_SEC'];
-  /* Deck bot level Expert (permintaan pemilik 14 Nov 2026): 9 deck juara 1 dari menu Tournament Decks (tabel tournaments, diambil
-     14 Nov 2026). Nama pemain tidak dipakai; nama deck = warna + turnamen. Bila pemain memilih sendiri deck bot, pilihan itu yang dipakai. */
-  const WINNER_DECKS = [["Yellow-Green · MVB October 2026 winner","1.WWVsbG93LUdyZWVuIMK3IE1WQiBPY3RvYmVyIDIwMjYgd2lubmVy.F0043F0123H0022H0132I0213I0223I0253I0263I0273I0292I0323I0633I0653I0671I0682I0792I0803I0303A1003"],
-    ["Red-Blue · Jakarta Game On winner","1.UmVkLUJsdWUgwrcgSmFrYXJ0YSBHYW1lIE9uIHdpbm5lcg.A0013A0023A0081A0113A0132A0153A0222A0633A0643A0663A0672A0773A0802A0833G0113I0031I0441I0491I0072G0043G0011I0421A0611"],
-    ["Yellow-Green · Asia Peak Invitational winner","1.WWVsbG93LUdyZWVuIMK3IEFzaWEgUGVhayBJbnZpdGF0aW9uYWwgd2lubmVy.H0023I0213I0223I0253I0263I0273I0303I0323I0342I0633I0653I0673I0683I0703I0773I0793I0803"],
+  const FAN_CARDS = ['SP01-021_MR', 'SD06-001_SEC', 'SD01-001_SEC'];   // o2.95: dimuat dari images/en/t/ (thumbnail 240 px; tampil ≤126 px) — hemat ±337 KB
+  /* Deck meta turnamen (o2.95, riwayat #208; dulu 9 juara 1, permintaan pemilik 14 Nov 2026). Sumber: tabel tournaments
+     (Top deck, diambil 12 Des 2026) — juara + varian konsensus arketipe terpopuler/terkuat, dipilih lewat round-robin bot Expert.
+     Nama pemain tidak dipakai; nama deck = warna + turnamen/varian. Elemen ke-3 false = hanya di menu pilihan deck, tidak dipakai
+     acak oleh bot Expert (Yellow-Green: bot belum mahir memainkannya). Bila pemain memilih sendiri deck bot, pilihan itu yang dipakai. */
+  const WINNER_DECKS = [["Red-Green · MAC Batam Qualifier winner","1.UmVkLUdyZWVuIMK3IE1BQyBCYXRhbSBRdWFsaWZpZXIgd2lubmVy.A0222I0062A0023A0113I0073A0132A0013A1003A1063B0062I0633I0713A0953H0053H0103I0671I0803A1042H0013"],
+    ["Red-Green · Regionals 2026 winner","1.UmVkLUdyZWVuIMK3IFJlZ2lvbmFscyAyMDI2IHdpbm5lcg.A0081A0222I0031I0063A0023A0113I0073A0013A0152A1003A1063I0762I0633I0713A0953H0103I0672I0803A1041H0013"],
+    ["Red-Green · Meta Nov 2026 variant","1.UmVkLUdyZWVuIMK3IE1ldGEgTm92IDIwMjYgdmFyaWFudA.A0023A1003A1063H0103H0013A0113A0013A0153I0073A0952I0713H0093A0222I0063I0803I0672I0632A0991H0022"],
+    ["Red-Green · MVB August 2026 winner","1.UmVkLUdyZWVuIMK3IE1WQiBBdWd1c3QgMjAyNiB3aW5uZXI.A0221A0022A0052A0113A0271A0941A0293A0131A0011A0151A1002A1041A1063A0973A0993A1073A1081H0013H0032H0093H0103H0123A0931H0023"],
+    ["Red-Blue · tournament consensus variant","1.UmVkLUJsdWUgwrcgdG91cm5hbWVudCBjb25zZW5zdXMgdmFyaWFudA.A0023A0773A0663A0013G0113A0633A0113A0643G0013A0672A0833A0222A0152I0063I0423G0043I0492A0802I0441"],
+    ["Red-Blue · Meta Nov 2026 variant","1.UmVkLUJsdWUgwrcgTWV0YSBOb3YgMjAyNiB2YXJpYW50.A0023A0773A0663A0013G0113A0633A0643G0013A0833A0113A0223A0672I0063A0152I0423I0492I0503A0802"],
     ["Red-Blue · MAC Jakarta Qualifier winner","1.UmVkLUJsdWUgwrcgTUFDIEpha2FydGEgUXVhbGlmaWVyIHdpbm5lcg.A0023A0222I0061A0112I0072A0131A0013A0152I0492A0672A0773A0902G0042G0113A0833A0802I0502A0632A0643A0663G0062I0441G0012"],
-    ["Red-Green · MAC Batam Qualifier winner","1.UmVkLUdyZWVuIMK3IE1BQyBCYXRhbSBRdWFsaWZpZXIgd2lubmVy.A0222I0062A0023A0113I0073A0132A0013A1003A1063B0062I0633I0713A0953H0053H0103I0671I0803A1042H0013"],
-    ["Red-Blue · MAC Bandung Qualifier winner","1.UmVkLUJsdWUgwrcgTUFDIEJhbmR1bmcgUXVhbGlmaWVyIHdpbm5lcg.I0091I0063A0023A0113A0213A0281I0423I0442I0412I0583I0433I0473I0013I0513I0522I0543I0503I0533I0493"],
-    ["Red-Blue · MAC Surabaya Qualifier winner","1.UmVkLUJsdWUgwrcgTUFDIFN1cmFiYXlhIFF1YWxpZmllciB3aW5uZXI.A0212I0063A0023A0113I0013I0423I0513A0773A0901I0503I0521I0543B0031I0433I0443I0412I0583A0611I0473I0533"],
-    ["Red-Green · MVB September 2026 winner","1.UmVkLUdyZWVuIMK3IE1WQiBTZXB0ZW1iZXIgMjAyNiB3aW5uZXI.A0023A0113A0122A0222A0231A0271A0293A0131A0013A0151A1003A1063A0973A0991A1073H0032H0093H0102H0123A0942H0013H0022"],
-    ["Red-Green · MVB August 2026 winner","1.UmVkLUdyZWVuIMK3IE1WQiBBdWd1c3QgMjAyNiB3aW5uZXI.A0221A0022A0052A0113A0271A0941A0293A0131A0011A0151A1002A1041A1063A0973A0993A1073A1081H0013H0032H0093H0103H0123A0931H0023"]];
+    ["Red-Blue · MVB November (Jakarta) winner","1.UmVkLUJsdWUgwrcgTVZCIE5vdmVtYmVyIChKYWthcnRhKSB3aW5uZXI.A0222A0212I0063A0023A0012I0011N0062I0492I0513A0773A0802A0832G0113I0503I0521I0543A0632A0643A0663I0473I0532"],
+    ["Blue-Green · Superhero Clash Tanjungpinang winner","1.Qmx1ZS1HcmVlbiDCtyBTdXBlcmhlcm8gQ2xhc2ggVGFuanVuZ3BpbmFuZyB3aW5uZXI.A0611A0632A0643A0663A0671A0773A0803A0833B0061G0012G0022G0043G0113G0131H0013H0023H0052H0103I0532I0672I0761I0803"],
+    ["Orange-Purple · tournament consensus variant","1.T3JhbmdlLVB1cnBsZSDCtyB0b3VybmFtZW50IGNvbnNlbnN1cyB2YXJpYW50.L0013L0083J0113L0033L0043L0093J0023J0173L0163L0133K0143L0123L0023L0202L0112K0012K0123L0172"],
+    ["Yellow-Green · MVB November (Bandung) winner","1.WWVsbG93LUdyZWVuIMK3IE1WQiBOb3ZlbWJlciAoQmFuZHVuZykgd2lubmVy.I0653I0681I0792I0633I0671I0803A1003H0022H0132I0213I0223I0253I0263I0273I0292I0303I0323F0042F0122L0211H0102",false],
+    ["Yellow-Green · MVB October 2026 winner","1.WWVsbG93LUdyZWVuIMK3IE1WQiBPY3RvYmVyIDIwMjYgd2lubmVy.F0043F0123H0022H0132I0213I0223I0253I0263I0273I0292I0323I0633I0653I0671I0682I0792I0803I0303A1003",false]];
+  const EXPERT_DECKS = WINNER_DECKS.filter(d => d[2] !== false);
+  window.MHRSIM_EXPERT_DECKS = EXPERT_DECKS;
   window.MHRSIM_WINNER_DECKS = WINNER_DECKS;
   const LEVEL_LABEL = { easy: 'Easy', normal: 'Normal', hard: 'Hard', expert: 'Expert' };
   const CLOCK_LABEL = { off: 'No clock', standard: 'Standard 2:30 / 0:45 + 1:00 bank', relaxed: 'Relaxed 5:00 / 1:00', long: 'Long 10:00 / 2:00', match30: 'Match 30:00' };
@@ -48,6 +55,11 @@
     const src = $('dk0'); if (!src) return '';
     const tmp = src.cloneNode(true);
     if (!withCode) { const o = tmp.querySelector('option[value="code"]'); if (o) o.remove(); }
+    // o2.95 (riwayat #208): deck meta turnamen (juara + variasi) bisa dipilih langsung, untuk bot maupun pemain.
+    const og = document.createElement('optgroup'); og.label = 'Tournament meta decks';
+    WINNER_DECKS.forEach((d, i) => { const op = document.createElement('option'); op.value = 'md:' + i; op.textContent = d[0]; og.appendChild(op); });
+    const codeOpt = tmp.querySelector('option[value="code"]');
+    if (codeOpt) tmp.insertBefore(og, codeOpt); else tmp.appendChild(og);
     return tmp.innerHTML;
   }
   /* #80 (keputusan pemilik 12 Nov 2026): "Your deck" di Battle Sim situs = deck yang disimpan pemain ke akunnya + tempel
@@ -254,7 +266,7 @@
     let h = '<section class="pbhero"><div class="kick"><span>MARVEL HERO RUSH · MATCH SIMULATOR</span>' + (betaOn() ? '<span class="betatag">BETA</span>' : '') + '</div>' +
       '<h2>CALL. ATTACK.<br><em>RUSH.</em></h2><p>Every rule and card effect is handled for you. Pick a mode, pick your deck, press PLAY.</p>' +
       '<div class="hstats">' + (mine.length ? '<span><b>' + mine.length + '</b> <i>games</i></span><span class="w"><b>' + W + '</b> <i>wins</i></span><span class="l"><b>' + L + '</b> <i>losses</i></span>' : '<span><i>No games yet: start with the bot</i></span>') +
-      '<span class="e"><i>Engine</i> <b>v' + esc(S.VERSION) + '</b></span></div><div class="fan">' + FAN_CARDS.map(f => '<i><img src="' + (window.MHRSIM_BASE || '../') + 'images/en/' + f + '.jpg" alt="" loading="lazy" onerror="this.remove()"></i>').join('') + '</div></section>';
+      '<span class="e"><i>Engine</i> <b>v' + esc(S.VERSION) + '</b></span></div><div class="fan">' + FAN_CARDS.map(f => '<i><img src="' + (window.MHRSIM_BASE || '../') + 'images/en/t/' + f + '.jpg" alt="" loading="lazy" onerror="this.remove()"></i>').join('') + '</div></section>';
     // o2.35: ajakan Learn to Play untuk pemula (sim-learn.js), di dalam hero supaya tetap tampil di atas (grid #home)
     h = h.replace(/<\/section>$/, '<button class="lnbanner" data-mode="learn"><span class="ic">🎓</span><span class="tx"><b>New to Marvel Hero Rush?</b><small>Learn to play in 5 short lessons with a coach.</small></span><span class="go">Start →</span></button></section>');
     h += '<aside class="pblade"><div class="pblbl">MODE</div><div class="pbmodes">' +
@@ -332,7 +344,7 @@
     const mine = saved ? Object.assign(ui.deckFrom('code', saved.code, 'Your'), { name: saved.name }) : ui.deckFrom(o.deck, o.code || '', 'Your');
     let botV = o.bot || 'random';
     let win = null;
-    if (botV === 'random' && level === 'expert') win = WINNER_DECKS[Math.floor(Math.random() * WINNER_DECKS.length)];
+    if (botV === 'random' && level === 'expert') win = EXPERT_DECKS[Math.floor(Math.random() * EXPERT_DECKS.length)];
     else if (botV === 'random') { const vals = testDeckValues().filter(v => !/^cd:/.test(v)); botV = vals[Math.floor(Math.random() * vals.length)]; }
     const bot = win ? Object.assign(ui.deckFrom('code', win[1], "The bot's"), { name: win[0] }) : ui.deckFrom(botV, '', "The bot's");
     const errs = [];

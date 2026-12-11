@@ -127,6 +127,9 @@
     if (/^bp01[rybg]$/.test(v)) return { list: S.testDeck(v.toUpperCase()), name: 'BP01 ' + ({ r: 'Red', y: 'Yellow', b: 'Blue', g: 'Green' })[v[4]] + ' test deck' };
     if (/^s4[rybg]$/.test(v)) return { list: S.testDeck(v.toUpperCase()), name: 'Stage 4 ' + ({ r: 'Red', y: 'Yellow', b: 'Blue', g: 'Green' })[v[2]] + ' test deck' };
     if (/^sp[rybg]$/.test(v)) return { list: S.testDeck(v.toUpperCase()), name: 'SP01 ' + ({ r: 'Red', y: 'Yellow', b: 'Blue', g: 'Green' })[v[2]] + ' test deck' };
+    // o2.95 (riwayat #208): deck meta turnamen (sim-modes.js WINNER_DECKS: juara + variasi).
+    const md = /^md:(\d+)$/.exec(v || ''), MD = window.MHRSIM_WINNER_DECKS;
+    if (md && MD && MD[+md[1]]) { const d = S.decodeDeckCode(MD[+md[1]][1]); if (d) return { list: d.list, name: MD[+md[1]][0], unknown: d.unknown, hidden: d.hidden, art: d.art }; }
     // Tahap 5: deck komunitas dari data.js situs (dibaca saja).
     const cm = v.match(/^cd:(\d+)$/);
     if (cm && window.DECK_KOMUNITAS && window.DECK_KOMUNITAS[+cm[1]]) {

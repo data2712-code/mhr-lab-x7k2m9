@@ -12,6 +12,15 @@
      Ini supaya update situs (versi baru, jadwal LGS baru di data.js, dst)
      langsung kepakai — tidak mengulang masalah "kok masih versi lama" yang
      pernah terjadi karena cache browser biasa.
+   - v8.36: berkas ber-?v= selain HTML (cards.js?v=8.34, sim/sim.js?v=o2.94, app.js?v=…)
+     → CACHE-FIRST. (sim/index.html?v=… dan halaman HTML lain tetap network-first.) Isi satu URL ber-?v= tidak pernah berubah, jadi cukup
+     diambil sekali; saat versi naik URL-nya berubah dan diambil baru, salinan
+     versi lama dengan path yang sama dibuang. Dulu ikut network-first dengan
+     cache:'reload', sehingga tiap buka halaman semua skrip (±325 KB situs,
+     ±373 KB Battle Sim) diunduh ulang. KONSEKUENSI: mengubah berkas ber-?v=
+     WAJIB menaikkan ?v=-nya; tanpa itu pengunjung lama tidak akan menerima
+     perubahannya. Kalau Cloudflare sempat menyimpan isi lama di URL ?v= baru
+     (cek tayang terlalu cepat), Purge saja tidak cukup: naikkan ?v= sekali lagi.
    - images/**  → CACHE-FIRST. Gambar kartu praktis tidak pernah berubah
      setelah diunggah, jadi begitu tersimpan di cache, tidak perlu diambil
      ulang dari server tiap kali. Ini yang bikin mode offline kepakai dan
@@ -27,12 +36,14 @@
    =================================================================== */
 
 const CACHE_VERSION = 'v22'; // 11 Des 2026 — images/(en/)(t/)BP02-022.jpg & 071.jpg kini cetakan UR (SEC pindah ke _SEC) (v21: 9 Des 2026 — 8 kartu BP02 bernomor sementara pindah ke nomor resmi: images/(en/)(t/)BP02-087…089, 094…098 kini berisi kartu lain (v20: 7 Des 2026 — 46 gambar BP02 di-upscale EDSR (images/(en/)(t/)BP02-028…120 yang buram + 087–096 nomor sementara) (v19: 7 Des 2026 — images/(t/)BP02-087.jpg & 088.jpg kini 500×698 (dulu 306×428; Beast & Iceman, nomor sementara) (v18: 6 Des 2026 — images/(en/)(t/)BP02-099.jpg kini Clea 「Dimensional Interference」 (dulu Spectrum salah nomor) (v17: 4 Des 2026 — images/(en/)(t/)BP02-016.jpg & BP02-078.jpg kini gambar resmi Inggris (v16: 2 Des 2026 — images/(t/)BP02-085.jpg (dulu Gambit tersembunyi) kini Storm 「Tempest Surge」 (v15: 1 Des 2026 — images/(en/)(t/)BP02-016.jpg kini Blink, Spider-Man pindah ke BP02-014 (v14: 30 Nov 2026 — gambar resmi Indonesia images/SD06-018.jpg menimpa gambar China; v13: 17 Nov 2026 — 39 gambar resmi Indonesia SD05/SD06 menimpa images/SD05-*.jpg & SD06-*.jpg (v12: 2 Nov 2026 — gambar images/BP01-043.jpg dilengkapi (errata V.1) (v11: 29 Okt images/SP01-061.jpg & _MR untuk errata V.2; v10: images/en/SP01-026.jpg; v9: v6.92 gambar BP01-061; v8: v6.65 tournaments.js))))). Gambar cache-first, jadi wajib naik supaya HP lama ambil ulang
-const CACHE_STATIC = `mhr-shell-${CACHE_VERSION}`;
+const CACHE_STATIC = `mhr-shell-${CACHE_VERSION}-s2`;   // v8.36: "-s2" = mulai bersih untuk aturan cache-first ?v= (cache gambar tidak ikut dibuang)
 const CACHE_IMAGES = `mhr-images-${CACHE_VERSION}`;
 
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './app.js', // v8.36 — skrip utama (dulu inline di index.html)
+  './app.css', // v8.36 — gaya utama (dulu inline di index.html)
   './cards.js',
   './data.js',
   './manifest.json',
@@ -94,6 +105,37 @@ self.addEventListener('fetch', e=>{
         return res;
       }catch(err){
         return hit || Response.error();
+      }
+    })());
+    return;
+  }
+
+  /* v8.36 — berkas ber-?v=: cache-first (lihat catatan di atas). Dokumen HTML (halaman & iframe
+     sim/index.html?v=…) TIDAK termasuk: isinya kadang diubah tanpa menaikkan ?v= (mis. baris
+     cards.js?v= di sim/index.html), jadi tetap network-first seperti dulu. */
+  const isDoc = req.mode === 'navigate' || req.destination === 'document' || req.destination === 'iframe' || /\.html?$/i.test(url.pathname);
+  if(url.searchParams.has('v') && !isDoc){
+    e.respondWith((async ()=>{
+      const cache = await caches.open(CACHE_STATIC);
+      const hit = await cache.match(req);
+      if(hit) return hit;
+      try{
+        const res = await fetch(req);
+        if(res && res.ok){
+          const copy = res.clone();
+          e.waitUntil((async ()=>{
+            for(const k of await cache.keys()){
+              const ku = new URL(k.url);
+              if(ku.pathname === url.pathname && ku.searchParams.has('v') && ku.search !== url.search) await cache.delete(k);
+            }
+            await cache.put(req, copy);
+          })());
+        }
+        return res;
+      }catch(err){
+        const any = await cache.match(req, {ignoreSearch: true});
+        if(any) return any;
+        throw err;
       }
     })());
     return;

@@ -46,13 +46,22 @@
     return { t: 'discard', cards: h.slice(0, pr.n) };
   }
 
-  function chooseGreedy(st, rng) {
-    const pr = st.prompt, p = pr.p, P = st.P[p];
+  /* v0.15 (riwayat #208): angka-angka aturan greedy jadi parameter. GP0 = nilai v0.14 (level Normal tetap memakainya);
+     simulasi di dalam Hard/Expert bisa memakai set lain (opt.gp) yang disetel lewat pertandingan bot-vs-bot. */
+  const GP0 = { callMin: 1500, acti: 0.45, depHand: 2, ctrActi: 0.3, mullLv: 6, mullKeep: 2 };
+  let ROLL_GP = null;   // parameter greedy untuk simulasi Hard/Expert (null = GP0); diisi setelah penyetelan (riwayat #208)
+  function rollPol(o) {
+    if (o && o.pol === 'L' && LEARNED) return chooseLearned;
+    const gp = o && o.gp !== undefined ? o.gp : ROLL_GP;
+    return gp ? (c, r) => chooseGreedy(c, r, gp) : chooseGreedy;
+  }
+  function chooseGreedy(st, rng, gp) {
+    const pr = st.prompt, p = pr.p, P = st.P[p], G = gp || GP0;
     switch (pr.type) {
       case 'mulligan': {
         // Kembalikan kartu Lv6 kalau tangan berisi lebih dari 2.
-        const big = P.hand.filter(i => S.getLv(st, i) >= 6);
-        return { t: 'mulligan', cards: big.length > 2 ? big.slice(2) : [] };
+        const big = P.hand.filter(i => S.getLv(st, i) >= G.mullLv);
+        return { t: 'mulligan', cards: big.length > G.mullKeep ? big.slice(G.mullKeep) : [] };
       }
       case 'main': {
         const acts = S.legalActions(st);
@@ -66,17 +75,17 @@
             return value(st, a.c) - lostBattle - 50 * (a.cost || []).length + slotBonus + rng();
           };
           const best = calls.sort((x, y) => score(y) - score(x))[0];
-          if (score(best) > 1500) return best;
+          if (score(best) > G.callMin) return best;
         }
         // 2) Pindahkan karakter BASE ke slot BATTLE kosong.
         const moveUp = acts.filter(a => a.t === 'bbmove' && a.to !== 'BASE');
         if (moveUp.length) return moveUp.sort((x, y) => value(st, y.c) - value(st, x.c))[0];
         // 2b) Efek ACTI (pasang Hulk Buster / Black Widow, dsb.) kadang-kadang.
         const actis = acts.filter(a => a.t === 'acti');
-        if (actis.length && rng() < 0.45) return pick(rng, actis);
+        if (actis.length && rng() < G.acti) return pick(rng, actis);
         // 3) Base Deployment kartu paling lemah (menambah bahan korban, tarik 1).
         const dep = acts.filter(a => a.t === 'deploy');
-        if (dep.length && P.hand.length > 2) return dep.sort((x, y) => value(st, x.c) - value(st, y.c))[0];
+        if (dep.length && P.hand.length > G.depHand) return dep.sort((x, y) => value(st, x.c) - value(st, y.c))[0];
         return { t: 'endAction' };
       }
       case 'arrange': {
@@ -117,7 +126,7 @@
         const cc = acts.filter(a => a.t === 'ccall' && b && !b.tg && a.to === b.slot && pr.p !== st.tp);
         if (cc.length) return cc[0];
         const ac = acts.filter(a => a.t === 'acti');
-        if (ac.length && rng() < 0.3) return pick(rng, ac);
+        if (ac.length && rng() < G.ctrActi) return pick(rng, ac);
         return { t: 'pass' };
       }
       case 'discard': return discardLowest(st, pr);
@@ -161,33 +170,37 @@
     c.rng = Math.floor(rng() * 4294967296) >>> 0;
     return c;
   }
-  function boardScore(st, p) {
-    const P = st.P[p];
+  /* v0.15 (riwayat #208): bobot penilaian posisi jadi parameter (EW0 = nilai v0.14), supaya bisa disetel lewat pertandingan bot. */
+  const EW0 = { rp: 1300, rp7: 600, occ: 220, pw: 8, r: 60, empty: 320, base: 35, hand: 70, handCap: 7, deck: 450, rpHi: 400, handDiff: 25 };
+  let EW = EW0;
+  function boardScore(st, p, w) {
+    w = w || EW; const P = st.P[p];
     let s = 0;
     S.SLOTS.forEach(sl => {
       const i = P.bat[sl];
-      if (i) s += 220 + S.getPower(st, i) / 8 + 60 * S.getR(st, i);
-      else s -= 320;                                             // Weakness terbuka
+      if (i) s += w.occ + S.getPower(st, i) / w.pw + w.r * S.getR(st, i);
+      else s -= w.empty;                                         // Weakness terbuka
     });
-    s += 35 * P.base.length + 70 * Math.min(P.hand.length, 7);
-    if (P.deck.length < 6) s -= (6 - P.deck.length) * 450;       // 103.1.b: Deck habis = kalah
+    s += w.base * P.base.length + w.hand * Math.min(P.hand.length, w.handCap);
+    if (P.deck.length < 6) s -= (6 - P.deck.length) * w.deck;    // 103.1.b: Deck habis = kalah
     return s;
   }
-  function evaluate(st, me) {
+  function evaluate(st, me, w) {
     if (st.result) return st.result.winner === me ? 1e6 : st.result.winner < 0 ? 0 : -1e6;
-    const o = 1 - me;
-    return 1300 * (st.P[me].rp - st.P[o].rp) + (st.P[me].rp >= 7 ? 600 : 0) - (st.P[o].rp >= 7 ? 600 : 0) +
-      boardScore(st, me) - boardScore(st, o);
+    w = w || EW; const o = 1 - me;
+    return w.rp * (st.P[me].rp - st.P[o].rp) + (st.P[me].rp >= 7 ? w.rp7 : 0) - (st.P[o].rp >= 7 ? w.rp7 : 0) +
+      boardScore(st, me, w) - boardScore(st, o, w);
   }
   // Jalankan sisa giliran (kedua pihak greedy) sampai giliran berganti atau permainan selesai.
-  function rollout(c, rng, turn0) {
+  function rollout(c, rng, turn0, pol) {
+    pol = pol || chooseGreedy;
     for (let k = 0; k < 160 && !c.result && c.prompt && c.turn === turn0; k++) {
-      const a = c.prompt.type === 'rps' ? { t: 'rps', v: 'rock' } : chooseGreedy(c, rng);
+      const a = c.prompt.type === 'rps' ? { t: 'rps', v: 'rock' } : pol(c, rng);
       if (!S.apply(c, a).ok) break;
     }
   }
-  function chooseHard(st, rng) {
-    const pr = st.prompt;
+  function chooseHard(st, rng, opt) {
+    const pr = st.prompt, pol = rollPol(opt);
     if (!pr || !HARD_TYPES[pr.type] || st.vanilla && pr.type === 'counter') return chooseGreedy(st, rng);
     let acts = S.legalActions(st, { limit: 200 });
     if (acts.length <= 1) return acts[0] || chooseGreedy(st, rng);
@@ -203,8 +216,8 @@
       for (let s = 0; s < HARD_SAMPLES; s++) {
         const c = hiddenClone(st, me, rng);
         if (!S.apply(c, cand[ci]).ok) { v = -Infinity; break; }
-        rollout(c, rng, st.turn);
-        v += evaluate(c, me);
+        rollout(c, rng, st.turn, pol);
+        v += evaluate(c, me, opt && opt.ew);
       }
       v = v / HARD_SAMPLES + (ci === 0 ? 40 : 0) + rng();          // seri: condong ke pilihan greedy
       if (v > bestV) { bestV = v; best = cand[ci]; }
@@ -243,18 +256,19 @@
     }
     return out;
   }
-  function rolloutLong(c, rng, turn0) {
+  function rolloutLong(c, rng, turn0, pol) {
+    pol = pol || chooseGreedy;
     for (let k = 0; k < 420 && !c.result && c.prompt && c.turn <= turn0 + 1; k++) {
-      const a = c.prompt.type === 'rps' ? { t: 'rps', v: pick(rng, RPS) } : chooseGreedy(c, rng);
+      const a = c.prompt.type === 'rps' ? { t: 'rps', v: pick(rng, RPS) } : pol(c, rng);
       if (!S.apply(c, a).ok) break;
     }
   }
-  function evaluateX(st, me) {
+  function evaluateX(st, me, w) {
     if (st.result) return st.result.winner === me ? 1e6 : st.result.winner < 0 ? 0 : -1e6;
-    const o = 1 - me, rm = st.P[me].rp, ro = st.P[o].rp;
+    w = w || EW; const o = 1 - me, rm = st.P[me].rp, ro = st.P[o].rp;
     // Rush Point makin berharga mendekati 9 (RP_WIN); ancaman lawan di 7–8 dihitung berat.
-    const rpv = r => 1300 * r + (r >= 6 ? 400 * (r - 5) : 0);
-    return rpv(rm) - rpv(ro) + boardScore(st, me) - boardScore(st, o) + 25 * (st.P[me].hand.length - st.P[o].hand.length);
+    const rpv = r => w.rp * r + (r >= 6 ? w.rpHi * (r - 5) : 0);
+    return rpv(rm) - rpv(ro) + boardScore(st, me, w) - boardScore(st, o, w) + w.handDiff * (st.P[me].hand.length - st.P[o].hand.length);
   }
   // Penilaian v2 (uji 14 Nov 2026): Weakness dihitung sebagai ancaman Rush Point nyata — tiap area BATTLE kosong yang bisa
   // diserang lawan pada giliran berikutnya bernilai mendekati 1 Rush Point, dibatasi jumlah penyerang yang bisa lawan siapkan.
@@ -283,9 +297,12 @@
       : pr.type === 'order' ? pr.jobs.map(j => ({ t: 'order', job: j.id })) : S.legalActions(st, { limit: 300 });
     if (acts.length <= 1) return acts[0] || chooseGreedy(st, rng);
     const g = chooseGreedy(st, rng), gk = JSON.stringify(g);
-    const rest = shuffleArr(rng, acts.filter(a => JSON.stringify(a) !== gk));
+    let rest = shuffleArr(rng, acts.filter(a => JSON.stringify(a) !== gk));
+    // v0.15: kandidat diurutkan penilai hasil belajar (langkah yang mirip pilihan pemain pemenang dicoba lebih dulu)
+    const gk2 = akey(g);
+    if (o.order === 'L' && LEARNED && LEARN_TYPES[pr.type]) rest = rest.map(a => [scoreL(st, a, LEARNED, gk2), a]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
     const cand = [g].concat(rest.slice(0, o.cand - 1));
-    const me = pr.p, t0 = Date.now();
+    const me = pr.p, t0 = Date.now(), pol = rollPol(o);
     let best = g, bestV = -Infinity;
     for (let ci = 0; ci < cand.length; ci++) {
       if (ci > 0 && Date.now() - t0 > o.ms) break;
@@ -293,9 +310,9 @@
       for (let s = 0; s < o.n; s++) {
         const c = hiddenClone(st, me, rng);
         if (!S.apply(c, cand[ci]).ok) { v = -Infinity; break; }
-        if (o.long) rolloutLong(c, rng, st.turn); else rollout(c, rng, st.turn);
-        let e = o.ev === 'h' ? evaluate(c, me) : o.ev === 'x2' ? evaluateX2(c, me, o.we || 700) : evaluateX(c, me);
-        if (o.mix && !c.result) { rolloutLong(c, rng, st.turn); e = (1 - o.mix) * e + o.mix * (o.ev === 'x2' ? evaluateX2(c, me, o.we || 700) : evaluateX(c, me)); }
+        if (o.long) rolloutLong(c, rng, st.turn, pol); else rollout(c, rng, st.turn, pol);
+        let e = o.ev === 'h' ? evaluate(c, me, o.ew) : o.ev === 'x2' ? evaluateX2(c, me, o.we || 700) : evaluateX(c, me, o.ew);
+        if (o.mix && !c.result) { rolloutLong(c, rng, st.turn, pol); e = (1 - o.mix) * e + o.mix * (o.ev === 'x2' ? evaluateX2(c, me, o.we || 700) : evaluateX(c, me, o.ew)); }
         v += e;
       }
       v = v / o.n + (ci === 0 ? 60 : 0) + rng();
@@ -304,14 +321,66 @@
     return best;
   }
 
-  // Jankenpon (O-14): pilihan acak murni, tidak melihat pilihan lawan.
-  const RPS = ['rock', 'paper', 'scissors'];
-  function choose(st, style, rng) {
-    if (st.prompt && st.prompt.type === 'rps') return { t: 'rps', v: pick(rng, RPS) };
-    return (style === 'random' ? chooseRandom : style === 'hard' ? chooseHard : style === 'expert' ? chooseExpert : chooseGreedy)(st, rng);
+  /* ---------- v0.15 (riwayat #208): penilai langkah hasil belajar ----------
+     feat(st, a) mengubah satu aksi sah menjadi vektor ciri (hanya informasi yang boleh dilihat pemain: kartu sendiri, FIELD terbuka).
+     Bobot LEARNED dilatih di luar browser (mhr-simulator\analisis-bot\latih.js) dari langkah pemain pemenang di riwayat pertandingan
+     online dan dari pertandingan bot; dipakai (1) sebagai kebijakan di dalam simulasi Hard/Expert (opt.pol 'L') dan (2) untuk
+     mengurutkan kandidat Expert. Tanpa bobot (LEARNED = null) perilaku sama persis dengan v0.14. */
+  const FEAT_N = 33;   // [32] = aksi ini pilihan greedy (model belajar kapan menyimpang dari greedy)
+  const akey = a => [a.t, a.c, a.to, a.a, a.tg, a.air ? 1 : 0, a.eff, a.yes, (a.cost || []).slice().sort().join('.')].join('|');
+  const NEED = { F: 1, W1: 2, W2: 2, B: 3 };
+  function feat(st, a, gk) {
+    const f = new Float32Array(FEAT_N), p = st.prompt.p, P = st.P[p];
+    if (gk && akey(a) === gk) f[32] = 1;
+    switch (a.t) {
+      case 'endAction': f[0] = 1; f[18] = S.SLOTS.filter(s => !P.bat[s]).length; f[19] = P.hand.length / 10; break;
+      case 'call': {
+        f[1] = 1; f[6] = S.getPower(st, a.c) / 1000; f[7] = S.getR(st, a.c); f[20] = S.getLv(st, a.c);
+        f[8] = a.to !== 'BASE' && S.getR(st, a.c) >= NEED[a.to] ? 1 : 0; f[9] = a.to === 'F' ? 1 : 0; f[10] = a.to === 'BASE' ? 1 : 0;
+        f[11] = (a.cost || []).length; f[12] = (a.cost || []).filter(i => S.locate(st, i).zone === 'bat').reduce((s, i) => s + value(st, i), 0) / 1000;
+        f[13] = a.to !== 'BASE' && !P.bat[a.to] ? 1 : 0; f[14] = S.hasResolver && S.hasResolver(st.inst[a.c].no) ? 1 : 0;
+        break;
+      }
+      case 'deploy': f[2] = 1; f[15] = value(st, a.c) / 1000; f[16] = P.hand.length >= 5 ? 1 : 0; break;
+      case 'bbmove': if (a.to === 'BASE') f[4] = 1; else f[3] = 1; f[17] = value(st, a.c) / 1000; break;
+      case 'acti': f[5] = 1; break;
+      case 'attack': {
+        const pa = S.getPower(st, a.a), tg = st.P[1 - p].bat[a.tg];
+        if (!tg) f[21] = 1; else if (a.air) f[22] = 1;
+        else { const pd = S.getPower(st, tg); if (pa > pd) { f[23] = 1; f[26] = pd / 1000; } else if (pa === pd) f[24] = 1; else f[25] = 1; }
+        break;
+      }
+      case 'noAttack': f[27] = 1; break;
+      case 'ccall': { const b = st.bt && st.bt.cur; if (b && !b.tg && a.to === b.slot) f[28] = 1; else f[29] = 1; break; }
+      case 'pass': f[31] = 1; break;
+    }
+    if (a.t === 'acti' && st.prompt.type === 'counter') { f[5] = 0; f[30] = 1; }
+    return f;
+  }
+  let LEARNED = null;   // Float32Array(FEAT_N) atau null — diisi di bawah setelah pelatihan (lihat riwayat #208)
+  const LEARN_TYPES = { main: 1, attack: 1, counter: 1 };
+  function scoreL(st, a, w, gk) { const f = feat(st, a, gk); let s = 0; for (let k = 0; k < FEAT_N; k++) s += f[k] * w[k]; return s; }
+  function chooseLearned(st, rng, w) {
+    w = w || LEARNED; const pr = st.prompt;
+    if (!w || !pr || !LEARN_TYPES[pr.type] || st.vanilla && pr.type === 'counter') return chooseGreedy(st, rng);
+    const acts = S.legalActions(st, { limit: 300 });
+    if (acts.length <= 1) return acts[0] || chooseGreedy(st, rng);
+    const gk = akey(chooseGreedy(st, rng));
+    let best = null, bv = -Infinity;
+    for (const a of acts) { const v = scoreL(st, a, w, gk) + rng() * 1e-3; if (v > bv) { bv = v; best = a; } }
+    return best;
   }
 
-  const API = { makeRng, choose, chooseRandom, chooseGreedy, chooseHard, chooseExpert };
+  // Jankenpon (O-14): pilihan acak murni, tidak melihat pilihan lawan.
+  const RPS = ['rock', 'paper', 'scissors'];
+  function choose(st, style, rng, opt) {
+    if (st.prompt && st.prompt.type === 'rps') return { t: 'rps', v: pick(rng, RPS) };
+    return (style === 'random' ? chooseRandom : style === 'hard' ? chooseHard : style === 'expert' ? chooseExpert : style === 'learned' ? chooseLearned : (s, r) => chooseGreedy(s, r, opt && opt.gp))(st, rng, opt);
+  }
+
+  const API = { makeRng, choose, chooseRandom, chooseGreedy, chooseHard, chooseExpert, chooseLearned, feat, FEAT_N, akey, GP0, EW0, setEW: w => { EW = w ? Object.assign({}, EW0, w) : EW0; }, getEW: () => EW,
+    setRollGP: g => { ROLL_GP = g || null; }, getRollGP: () => ROLL_GP,
+    setLearned: w => { LEARNED = w ? Float32Array.from(w) : null; }, getLearned: () => LEARNED };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.MHRBot = API;
 })(typeof window !== 'undefined' ? window : this);

@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.35** · 12 Desember 2026
+**Versi saat ini: v8.36** · 12 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -616,6 +616,11 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
 
+### v8.36 — Situs lebih cepat (service worker, app.js/app.css) + Battle Sim o2.95: deck meta turnamen untuk bot — 12 Desember 2026 *(`sw.js`, `index.html`, `app.js`, `app.css`, `tools/check_learn.js`, `sim/`, `sim-host.js`)*
+
+- **Service worker:** berkas ber-`?v=` (selain HTML) kini cache-first; salinan versi lama dengan path sama dibuang. Cache skrip `mhr-shell-v22-s2`. **Aturan baru: setiap mengubah berkas ber-`?v=`, WAJIB naikkan `?v=`-nya** (kalau tidak, pengunjung lama tetap memakai salinan lama).
+- **index.html:** `<style>` inline → `app.css?v=8.36`, skrip utama inline → `app.js?v=8.36` (isi identik). index.html 861 → 65 KB; `tools/check_learn.js` kini membaca `app.js`. Patch UI di `release-bp02-id.js` (repo internal) juga menulis ke `app.js`.
+- **Battle Sim o2.95** (riwayat simulator #208): bot Expert memakai 10 deck meta turnamen (juara terbaru + varian konsensus); deck meta bisa dipilih di daftar deck; kartu menu Sim dari thumbnail `images/en/t/`. `SIM_URL ?v=o2.95`, `sim-host.js?v=8.36-sim95`.
 ### v8.35 — Battle Sim o2.94: Log Pym Arrow lebih jelas, aura yang diblokir tampil di rincian Power — 12 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
 
 Laporan pemain #127, #128, #130; rincian di riwayat simulator #207. Log 「Pym Arrow」Hawkeye menyebut alasan bila biaya (buang 2 kartu HAND) tidak bisa dibayar; detail kartu menampilkan perubahan Power/R/Lv yang tidak berlaku karena kartu kebal terhadap sumbernya (dicoret, "blocked: immune"). Aturan tidak berubah.
