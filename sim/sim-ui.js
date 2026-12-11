@@ -867,7 +867,7 @@
     fitHand();
     if (sideGeo) placeSide(tr, 'abar' + (ui.msg ? ' err' : '') + (dockable ? ' dock' : '') + (effp ? ' eff' : '') + (dockable && ui.trayMin ? ' min' : ''));
     // o2.87: arenaOrderCount diukur setelah kolom kanan (renderSide) selesai, karena panel bisa menyusut agar Undo/Menu tetap terlihat.
-    if (AR) { arenaQuick(tr); arenaHand(); arenaOrderCount(tr, epr); } else { const qb = document.querySelector('#midzone .qbar'); if (qb) qb.remove(); restoreClassic(); }
+    if (AR) { arenaQuick(tr); arenaHand(); arenaOrderCount(tr, epr); arenaDetail(); } else { const qb = document.querySelector('#midzone .qbar'); if (qb) qb.remove(); restoreClassic(); arenaDetail(); }
     // o2.56 (laporan #67/#68): di panel yang menempel, tombol "Confirm cost" / tujuan CALL selalu digulir ke dalam pandangan.
     if ((dockable || sideGeo) && !ui.trayMin) { const cd = tr.querySelector('.cpdest:not(.dim)'); if (cd && cd.scrollIntoView) cd.scrollIntoView({ block: 'nearest' }); }
     drawArrows();
@@ -1971,7 +1971,9 @@
     if (!n) { hc.style.height = ''; return; }
     const W = hc.clientWidth || 260, GAP = 6, RGAP = 10, MINR = 0.45;
     const cols = n >= 4 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / cols);
-    let w = Math.max(76, Math.min(124, Math.round(W * 0.36)));
+    // o2.91 (riwayat #202): layar besar → kartu HAND boleh lebih besar (≥ 1700 px maks. 130, ≥ 2300 px maks. 152; di bawahnya tetap 124).
+    const WMAX = innerWidth >= 2300 ? 152 : innerWidth >= 1700 ? 130 : 124;
+    let w = Math.max(76, Math.min(WMAX, Math.round(W * 0.36)));
     let step = w + GAP;
     if (cols > 1 && (cols - 1) * step + w > W) {
       step = (W - w) / (cols - 1);
@@ -1988,6 +1990,39 @@
       c.style.zIndex = String(i + 1);
     });
   }
+  /* o2.91 (riwayat #204, usulan 4 disetujui pemilik): panel "Card detail" di kolom kiri Arena, di celah antara pelat lawan dan
+     pelat Anda. Menampilkan kartu yang terakhir disorot kursor (gambar besar, Lv/R/Power saat ini, teks efek, keadaan). Hanya
+     kartu yang boleh dilihat pemain ini (canSee): kartu tertutup lawan / HAND lawan tidak pernah tampil. Panel hanya dipasang
+     bila Arena aktif dan celahnya ≥ 170 px; tampilan saja (pointer-events:none), klik kartu tetap membuka popover seperti biasa. */
+  function cdOk(iid) {
+    const x = G && G.inst[iid]; if (!x) return false;
+    const L = S.locate(G, iid); if (!L || L.zone === 'deck') return false;
+    return canSee(iid) || !(x.fd || x.hidden || L.zone === 'hand');
+  }
+  function arenaDetail() {
+    let p = $('cdPanel');
+    const lc = document.querySelector('#game .lcol'), tm = $('teamR'), me = document.querySelector('#game .handbar .plate.me');
+    if (!ui.arenaNow || !lc || !tm || !me) { if (p) p.remove(); return; }
+    const lr = lc.getBoundingClientRect(), tb = tm.getBoundingClientRect(), mr = me.getBoundingClientRect();
+    const top = tb.bottom - lr.top + 12, h = mr.top - lr.top - 12 - top;
+    if (h < 170) { if (p) p.remove(); return; }
+    if (!p) { p = document.createElement('div'); p.id = 'cdPanel'; lc.appendChild(p); }
+    p.className = 'cdpanel' + (h < 300 ? ' short' : '');   // celah pendek: gambar disembunyikan (sudah terlihat di papan), teks efek diutamakan
+    p.style.cssText = 'left:' + Math.round(tb.left - lr.left) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(tb.width) + 'px;height:' + Math.round(h) + 'px;--cdw:' + Math.round(Math.max(70, Math.min(150, tb.width * 0.3, (h - 44) / 1.4))) + 'px';
+    if (ui.cdIid != null && !cdOk(ui.cdIid)) ui.cdIid = null;
+    const key = ui.cdIid == null ? '' : ui.cdIid + '|' + G.log.length + '|' + (window.MHRSimI18N ? window.MHRSimI18N.lang : '');
+    if (p.dataset.k === key && p.firstChild) return;
+    p.dataset.k = key;
+    p.innerHTML = '<div class="cdh">CARD DETAIL</div>' + (ui.cdIid == null ? '<div class="cde">Hover over a card to read it here.</div>' : '<div class="cdb">' + infoHTML(ui.cdIid, false).replace(/data-act=/g, 'data-x-act=') + '</div>');
+    if (window.MHRSimI18N) window.MHRSimI18N.apply();
+  }
+  document.addEventListener('mouseover', e => {
+    if (!G || !ui.arenaNow || !$('cdPanel') || !e.target.closest) return;
+    const c = e.target.closest(CARD_SEL); if (!c) return;
+    const iid = c.dataset.iid;
+    if (iid === ui.cdIid || !cdOk(iid)) return;
+    ui.cdIid = iid; arenaDetail();
+  });
   /* o2.64 (permintaan pemilik 27 Nov 2026): panel keputusan di kanan papan desktop, di antara BASE lawan (atas) dan BASE sendiri (bawah).
      sideGeometry() = ruang yang tersedia (null bila < 200 px tinggi / < 300 px lebar → perilaku lama); placeSide() menaruh panel di tengah
      ruang itu secara vertikal, rata kanan dengan papan. */

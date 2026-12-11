@@ -16,6 +16,23 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-11', t: 'improve', v: 'o2.91',
+      en: { h: 'Arena fits big screens better', b: [
+        'On large monitors (1700 px wide and up) the cards on the board and in your HAND are bigger, and both mats sit together in the middle instead of stretching across the whole screen.',
+        'The panels on the right (decision panel, Play-by-play, buttons) and the player plates are a little larger on very wide screens, so they are easier to read.',
+        'Your plate and HAND now sit at the bottom of the left column, next to your own mat.',
+        'New Card detail panel on the left: point at any card you can see and its full text, current Lv/R/Power and status appear there, no click needed. Face-down cards of your opponent are never shown.',
+        'Laptops and phones look the same as before.'
+      ] },
+      id: { h: 'Arena lebih pas di layar besar', b: [
+        'Di monitor besar (lebar 1700 px ke atas), kartu di papan dan di HAND lebih besar, dan kedua mat berkumpul di tengah, tidak lagi meregang selebar layar.',
+        'Panel di kanan (panel keputusan, Play-by-play, tombol) dan pelat pemain sedikit lebih besar di layar yang sangat lebar, jadi lebih mudah dibaca.',
+        'Pelat dan HAND Anda kini berada di bawah kolom kiri, sejajar dengan mat Anda.',
+        'Panel Card detail baru di kiri: arahkan kursor ke kartu yang bisa Anda lihat, lalu teks lengkap, Lv/R/Power saat ini, dan keadaannya tampil di sana tanpa perlu klik. Kartu tertutup lawan tidak pernah ditampilkan.',
+        'Tampilan di laptop dan HP tetap sama.'
+      ] }
+    },
+    {
       d: '2026-12-11', t: 'improve', v: 'o2.89',
       en: { h: 'New board layout on desktop: Arena', b: [
         'On a computer screen the Battle Sim now opens with the Arena layout: one mat per player, your opponent\'s mat in the same left-to-right order as yours, your HAND in two neat rows on the left, and the decision panel on the right.',

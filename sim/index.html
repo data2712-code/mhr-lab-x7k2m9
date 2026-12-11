@@ -756,6 +756,9 @@ svg.arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   #game.arena #board{grid-column:2;grid-row:1 / span 2;padding:0 10px 0 0;gap:0;justify-content:center}
   #game.arena .handbar{grid-column:1;grid-row:2;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;border:0;background:none;padding-top:12px;min-height:0}
   #game.arena .handbar .plate{width:auto}
+  /* o2.91 (riwayat #203): pelat Anda + HAND turun ke bawah, sejajar mat Anda (margin auto tidak memotong bila ruang sempit) */
+  #game.arena .handbar .plate.me{margin-top:auto}
+  #game.arena .handbar .hand{flex:none !important}
   #game.arena .plate{border:1px solid #2A3646;border-radius:14px;background:#121A24;padding:12px 14px;flex-wrap:wrap}
   #game.arena .plate.op{border-color:#4A2A30}
   #game.arena .plate.me{border:2px solid #2F5FA8}
@@ -828,6 +831,50 @@ svg.arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   #game.arena #acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0;flex:none}
   #game.arena #acts button{min-width:0;padding:5px 4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #game.arena #acts button span{display:none}
+}
+/* o2.91 (riwayat #202, permintaan pemilik): Arena di layar besar (≥ 1700 px) tidak lagi kosong.
+   (1) kartu boleh membesar sampai 170 px (dulu maks. 120 px; tinggi layar tetap jadi pembatas);
+   (2) isi mat (RP · rail · BATTLE · BASE) dirapatkan selebar isinya dan diletakkan di tengah, bukan BATTLE meregang selebar layar;
+   (3) kolom kiri/kanan sedikit lebih lebar, dan di ≥ 1800 px teks/tombol kolom kanan + pelat pemain diperbesar (zoom).
+   Di bawah 1700 px tidak ada yang berubah. */
+/* o2.91 (riwayat #204): panel Card detail Arena (diisi arenaDetail() di sim-ui.js) */
+.cdpanel{position:absolute;z-index:5;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid #2A3646;border-radius:14px;background:#121A24;overflow:hidden;pointer-events:none}
+.cdpanel .cdh{flex:none;font-family:var(--disp);font-size:12px;letter-spacing:.12em;color:var(--muted)}
+.cdpanel .cde{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);border:1px dashed #2A3646;border-radius:10px;padding:10px}
+.cdpanel .cdb{flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent);mask-image:linear-gradient(180deg,#000 88%,transparent)}
+.cdpanel .cardinfo{display:block}
+.cdpanel .cardinfo .big{--cw:var(--cdw,96px);float:left;margin:0 10px 4px 0}
+.cdpanel .eff,.cdpanel .ownl,.cdpanel .attpk{display:flow-root}
+.cdpanel .cardinfo .big .card{width:var(--cw);height:calc(var(--cw) * 1.4);cursor:default}
+.cdpanel .nm{font-family:var(--disp);font-weight:800;font-size:14px;line-height:1.25}
+.cdpanel .small{font-size:12px}
+.cdpanel .eff{font-size:12.5px;line-height:1.45;color:#d8dde6;background:#0e1216;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0 0;white-space:pre-line}
+.cdpanel button{display:none}
+.cdpanel.short .cardinfo .big,.cdpanel.short .cardinfo .small.muted{display:none}
+.cdpanel.short{gap:5px;padding:8px 12px}
+@media (min-width:1700px){
+  .cdpanel .nm{font-size:16px}
+  .cdpanel .eff,.cdpanel .small{font-size:13.5px}
+}
+@media (min-width:1700px){
+  #game.arena{--alw:clamp(220px,17vw,360px);--arw:clamp(300px,21vw,440px);
+    --cw: clamp(40px, min(calc((100vh - 210px) / 5.8), calc((100vw - var(--alw) - var(--arw) - 330px) / 5.4)), 170px)}
+  #game.arena #board{align-items:center}
+  #game.arena .half{width:max-content;max-width:100%;align-self:center;box-sizing:border-box;
+    grid-template-columns:40px 96px auto auto;column-gap:clamp(28px,2.6vw,72px);padding:12px clamp(18px,1.4vw,32px)}
+  #game.arena .half.side-opp,#game.arena .half.side-me{grid-template-columns:40px 96px auto auto}
+  #game.arena .battle{column-gap:clamp(14px,1.1vw,26px)}
+  #game.arena .handbar .hand{--cw:clamp(64px,calc(var(--alw) * .36),130px)}
+}
+@media (min-width:1800px){
+  #game.arena .rcol{zoom:1.12}
+  #game.arena .plate{zoom:1.12}
+}
+@media (min-width:2300px){
+  #game.arena{--alw:clamp(220px,17vw,420px)}
+  #game.arena .handbar .hand{--cw:clamp(64px,calc(var(--alw) * .36),152px)}
+  #game.arena .rcol{zoom:1.25}
+  #game.arena .plate{zoom:1.25}
 }
 @keyframes sidepop{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 @media (min-width:821px){
@@ -1393,27 +1440,27 @@ window.MHRSIM_BASE = '../';
 </script>
 <script src="../cards.js?v=8.26-tb02" onerror="window.MHRSIM_CARDS_FAIL=true"></script>
 <script src="../data.js?v=8.26-tb02" onerror="window.MHRSIM_DATA_FAIL=true"></script>
-<script src="sim.js?v=o2.89"></script>
-<script src="sim-cards.js?v=o2.89"></script>
-<script src="sim-cards-bp01.js?v=o2.89"></script>
-<script src="sim-cards-s4.js?v=o2.89"></script>
-<script src="sim-cards-sp01.js?v=o2.89"></script>
-<script src="sim-cards-t6.js?v=o2.89"></script>
-<script src="sim-cards-bp02.js?v=o2.89"></script>
-<script src="sim-cards-cb01.js?v=o2.89"></script>
-<script src="sim-bot.js?v=o2.89"></script>
-<script src="sim-sound.js?v=o2.89"></script>
-<script src="sim-shadow.js?v=o2.89"></script>
-<script src="sim-ui.js?v=o2.89"></script>
-<script src="sim-sandbox.js?v=o2.89"></script>
-<script src="sim-report.js?v=o2.89"></script>
-<script src="sim-modes.js?v=o2.89"></script>
-<script src="sim-i18n.js?v=o2.89"></script>
-<script src="sim-online.js?v=o2.89"></script>
-<script src="sim-ranked.js?v=o2.89"></script>
-<script src="sim-stats.js?v=o2.89"></script>
-<script src="sim-updates.js?v=o2.89"></script>
-<script src="sim-rules.js?v=o2.89"></script>
-<script src="sim-learn.js?v=o2.89"></script>
+<script src="sim.js?v=o2.91"></script>
+<script src="sim-cards.js?v=o2.91"></script>
+<script src="sim-cards-bp01.js?v=o2.91"></script>
+<script src="sim-cards-s4.js?v=o2.91"></script>
+<script src="sim-cards-sp01.js?v=o2.91"></script>
+<script src="sim-cards-t6.js?v=o2.91"></script>
+<script src="sim-cards-bp02.js?v=o2.91"></script>
+<script src="sim-cards-cb01.js?v=o2.91"></script>
+<script src="sim-bot.js?v=o2.91"></script>
+<script src="sim-sound.js?v=o2.91"></script>
+<script src="sim-shadow.js?v=o2.91"></script>
+<script src="sim-ui.js?v=o2.91"></script>
+<script src="sim-sandbox.js?v=o2.91"></script>
+<script src="sim-report.js?v=o2.91"></script>
+<script src="sim-modes.js?v=o2.91"></script>
+<script src="sim-i18n.js?v=o2.91"></script>
+<script src="sim-online.js?v=o2.91"></script>
+<script src="sim-ranked.js?v=o2.91"></script>
+<script src="sim-stats.js?v=o2.91"></script>
+<script src="sim-updates.js?v=o2.91"></script>
+<script src="sim-rules.js?v=o2.91"></script>
+<script src="sim-learn.js?v=o2.91"></script>
 </body>
 </html>
