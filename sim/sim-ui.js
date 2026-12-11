@@ -442,11 +442,12 @@
      berhadapan (sisi lawan dicerminkan), jalur Rush Point di tepi mat; kolom kiri = pelat pemain + HAND kipas; kolom kanan =
      HAND lawan (punggung kartu), kapsul giliran, panel keputusan, Play-by-play; bar aksi cepat di garis tengah. Desktop saja. */
   const KEY_LAYOUT = 'mhrsim.layout.v1';
-  // Disimpan untuk review pemilik (27 Nov 2026): BELUM menjadi opsi pemain — tidak ada tombol; hanya lewat ?layout=arena /
-  // #layout=arena pada sim/index.html (uji internal). KEY_LAYOUT dipakai lagi bila tombol ▦ diaktifkan kembali.
+  // o2.89 (keputusan pemilik 11 Des 2026): Arena = bawaan desktop (≥ 821 px); HP tetap Classic (arenaOn butuh !narrow()).
+  // Tidak ada tombol; ?layout=classic / #layout=classic membuka Classic desktop (uji/cadangan). KEY_LAYOUT dipakai lagi bila
+  // tombol ▦ diaktifkan kembali.
   function readLayout() {
-    try { const m = (location.search + location.hash).match(/layout=(arena|classic)/); return m ? m[1] : 'classic'; }
-    catch (e) { return 'classic'; }
+    try { const m = (location.search + location.hash).match(/layout=(arena|classic)/); return m ? m[1] : 'arena'; }
+    catch (e) { return 'arena'; }
   }
   const arenaOn = () => (ui.layout || (ui.layout = readLayout())) === 'arena' && !narrow();
   const CONF_NEXT = { on: 'auto', auto: 'off', off: 'on' };
@@ -1930,13 +1931,22 @@
   function arenaOrderCount(tr, pr) {
     tr.querySelectorAll('.ordn').forEach(e => e.remove());
     tr.classList.remove('scrl');
-    if (!pr || pr.type !== 'order' || !pr.jobs || !tr.classList.contains('seff')) return;
+    if (!pr || pr.type !== 'order' || !pr.jobs || !tr.classList.contains('seff')) { ui.ordScroll = null; return; }
     const ttl = tr.querySelector('.hint .ttl'); if (!ttl) return;
     const col = tr.parentElement, spill = col ? col.scrollHeight - col.clientHeight : 0;
     if (spill > 0) tr.style.maxHeight = Math.max(140, tr.offsetHeight - spill) + 'px';
     const n = pr.jobs.length, over = tr.scrollHeight > tr.clientHeight + 2;
     ttl.insertAdjacentHTML('beforeend', ' <span class="ordn">' + n + ' effect' + (n === 1 ? '' : 's') + (over ? ' · scroll ▾' : '') + '</span>');
     tr.classList.toggle('scrl', over);
+    // o2.89 (riwayat #201): render() mengganti isi panel sehingga posisi gulir kembali ke atas (mis. sesudah Skip satu efek, pesan
+    // server, atau ubah ukuran jendela). Selama daftar yang sama (ada id efek yang sama), posisi gulir dipulihkan.
+    const s = ui.ordScroll;
+    if (s && over && pr.jobs.some(j => s.ids.includes(j.id))) tr.scrollTop = s.top;
+    ui.ordScroll = { ids: pr.jobs.map(j => j.id), top: tr.scrollTop };
+    if (!tr.dataset.ordl) {
+      tr.dataset.ordl = '1';
+      tr.addEventListener('scroll', () => { if (ui.ordScroll && tr.classList.contains('scrl')) ui.ordScroll.top = tr.scrollTop; }, { passive: true });
+    }
   }
   // Bar aksi cepat di garis tengah: judul momen + salinan tombol utama panel (klik = data-act yang sama).
   function arenaQuick(tr) {

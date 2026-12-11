@@ -16,6 +16,19 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-11', t: 'improve', v: 'o2.89',
+      en: { h: 'New board layout on desktop: Arena', b: [
+        'On a computer screen the Battle Sim now opens with the Arena layout: one mat per player, your opponent\'s mat in the same left-to-right order as yours, your HAND in two neat rows on the left, and the decision panel on the right.',
+        'When several effects trigger at once, the Order effects panel shows how many there are and scrolls if the list is long.',
+        'Phones and small screens keep the usual layout. The rules and games themselves do not change.'
+      ] },
+      id: { h: 'Tampilan papan baru di desktop: Arena', b: [
+        'Di layar komputer, Battle Sim kini terbuka dengan tampilan Arena: satu mat per pemain, mat lawan dengan urutan kiri-kanan yang sama seperti mat Anda, HAND Anda rapi dalam dua baris di kiri, dan panel keputusan di kanan.',
+        'Saat beberapa efek terpicu bersamaan, panel Order effects menunjukkan jumlahnya dan bisa digulir bila daftarnya panjang.',
+        'HP dan layar kecil tetap memakai tampilan biasa. Aturan dan jalannya permainan tidak berubah.'
+      ] }
+    },
+    {
       d: '2026-12-11', t: 'rules', v: 'o2.88',
       en: { h: 'Ranked: fairer points when the point gap is big', b: [
         'Thanks to your feedback: Find a match can pair you with anyone, and a loss against a much lower player used to cost up to −44 while a win gave only +4. Card games have more luck than chess, so that was too harsh.',

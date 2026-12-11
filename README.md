@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.29** · 11 Desember 2026
+**Versi saat ini: v8.30** · 11 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,11 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.30 — Battle Sim o2.89: Layout Arena jadi tampilan bawaan di desktop — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
+
+Keputusan Data; rincian di riwayat simulator #199 dan #201. Desktop (≥ 821 px) langsung memakai Layout Arena (mat mirror, HAND 2 tingkat, jumlah efek di Order Effects); HP tetap Classic; `?layout=classic` membuka Classic desktop. Panel Order Effects dengan banyak efek bisa digulir dan posisi gulirnya tidak lagi kembali ke atas setelah Skip.
+- `sim/` digenerate dengan `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.89`; `SIM_URL ?v=o2.89`, `sim-host.js?v=8.30-sim89`, versi 8.30. Tampilan saja; **tidak perlu SQL atau deploy server**.
 
 ### v8.29 — Battle Sim o2.88: poin Ranked "Fair Gap" (selisih poin besar tidak lagi merugikan) — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; SQL v8.29)*
 
