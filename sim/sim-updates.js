@@ -16,6 +16,17 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-12', t: 'improve', v: 'o2.94', reports: [127, 128, 130],
+      en: { h: 'Clearer Pym Arrow log and blocked Power boosts', b: [
+        '「Pym Arrow」Hawkeye: when it triggers but its cost cannot be paid, the Play-by-play now says why (for example, only 1 card is in the HAND and the cost is discarding 2).',
+        'Card details: a Power, R or Lv change that does not apply because the card is immune to its source (for example Ghost\'s +2000 against a Character with 「Dimensional Clone」Doombot attached) is now listed and crossed out as "blocked: immune".'
+      ] },
+      id: { h: 'Log Pym Arrow lebih jelas dan tambahan Power yang diblokir', b: [
+        '「Pym Arrow」Hawkeye: bila terpicu tetapi biayanya tidak bisa dibayar, Play-by-play kini menyebut alasannya (misalnya HAND hanya berisi 1 kartu, sedangkan biayanya membuang 2).',
+        'Detail kartu: perubahan Power, R, atau Lv yang tidak berlaku karena kartu kebal terhadap sumbernya (misalnya +2000 Ghost pada Karakter yang dipasangi 「Dimensional Clone」Doombot) kini tampil dan dicoret dengan tanda "blocked: immune".'
+      ] }
+    },
+    {
       d: '2026-12-11', t: 'fix', v: 'o2.93', reports: [134],
       en: { h: 'Online: one undo request per move', b: [
         'Your opponent can now ask to undo each move only once. If you decline, if they cancel the request, or if no one answers within 20 seconds, they cannot ask again for that move.',

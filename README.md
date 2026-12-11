@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.34** · 11 Desember 2026
+**Versi saat ini: v8.35** · 12 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,11 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.35 — Battle Sim o2.94: Log Pym Arrow lebih jelas, aura yang diblokir tampil di rincian Power — 12 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
+
+Laporan pemain #127, #128, #130; rincian di riwayat simulator #207. Log 「Pym Arrow」Hawkeye menyebut alasan bila biaya (buang 2 kartu HAND) tidak bisa dibayar; detail kartu menampilkan perubahan Power/R/Lv yang tidak berlaku karena kartu kebal terhadap sumbernya (dicoret, "blocked: immune"). Aturan tidak berubah.
+- `sim/` digenerate dengan `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.94`; `SIM_URL ?v=o2.94`, `sim-host.js?v=8.35-sim94`, versi 8.35. Tanpa SQL. **`sim.js` berubah (teks log): build `online/build3.js` + deploy (staging dulu, produksi saat 0 pertandingan) setelah push agar log online ikut berubah.** Cek tayang: `index.html` dulu, baru URL ber-`?v=`.
 
 ### v8.34 — BP02: Invisible Woman (022) dan Doctor Doom (071) kini UR + MR + SEC — 11 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `sw.js`, `index.html`, `sim/index.html`)*
 

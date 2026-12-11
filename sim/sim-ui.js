@@ -2268,12 +2268,18 @@
     let h = '';
     [['p', 'Power'], ['r', 'R'], ['lv', 'Lv']].forEach(([st, lab]) => {
       const b = S.statBreakdown(G, iid, st);
-      if (!b.rows.length && b.value === b.base) return;
+      const blk = b.blocked || [];
+      if (!b.rows.length && !blk.length && b.value === b.base) return;
       h += '<table class="bd"><tr><td>Printed ' + lab + '</td><td>' + b.base + '</td></tr>' + b.rows.map(r => {
         const who = r.kind === 'manual' ? 'Manual effect' : r.srcName && srcVisible(r.src) ? r.srcName : 'Effect';
         const how = r.kind === 'auto' ? 'AUTO, while it applies' : 'this turn';
         const val = r.set != null ? '→ ' + r.set : (r.d > 0 ? '+' : '') + r.d;
         return '<tr class="' + (r.on ? '' : 'off') + '" title="' + (r.on ? '' : 'Overridden by a later “changes to” (301.41)') + '"><td>' + esc(who) + ' <span class="muted">(' + how + ')</span></td><td class="' + (r.set != null ? '' : r.d < 0 ? 'neg' : 'pos') + '">' + val + '</td></tr>';
+      }).join('') + blk.map(r => {
+        // o2.94 (laporan #130): aura yang tidak berlaku karena kartu ini kebal terhadap sumbernya.
+        const who = r.srcName && srcVisible(r.src) ? r.srcName : 'Effect';
+        const val = r.set != null ? '→ ' + r.set : (r.d > 0 ? '+' : '') + r.d;
+        return '<tr class="off blk" title="Not applied: this card is immune to effects of that card"><td>' + esc(who) + ' <span class="muted">(AUTO, blocked: immune)</span></td><td>' + val + '</td></tr>';
       }).join('') + '<tr class="tot"><td>' + lab + ' now</td><td>' + b.value + '</td></tr></table>';
     });
     return h;

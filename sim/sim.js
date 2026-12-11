@@ -460,7 +460,38 @@
       set: e.set != null ? e.set : null, d: e.set != null ? 0 : e.d, on: e.set != null ? e === s : (!s || e.t > s.t)
     }));
     const value = stat === 'lv' ? getLv(st, iid) : stat === 'r' ? getR(st, iid) : getPower(st, iid);
-    return { base, rows, value };
+    return { base, rows, value, blocked: blockedAutos(st, iid, stat) };
+  }
+  /* o2.94 (laporan #130, persetujuan pemilik 12 Des 2026): efek AUTO yang TIDAK berlaku pada kartu ini karena kartu ini kebal
+     terhadap sumbernya (immuneTo, mis. BP02-083 Dimensional Clone vs aura +2000 Ghost BP02-034). Hanya untuk tampilan rincian stat;
+     tidak dipakai rawStat(), jadi aturan, aksi, log, dan hash tidak berubah. */
+  function blockedAutos(st, iid, stat) {
+    const out = [];
+    if (st.vanilla || !st.inst[iid]) return out;
+    const key = 'blk:' + iid + ':' + stat;
+    if (computing.has(key)) return out;
+    computing.add(key);
+    try {
+      const live = new Set();
+      for (let p = 0; p < 2; p++) {
+        const P = st.P[p];
+        SLOTS.forEach(sl => { const i = P.bat[sl]; if (i) { live.add(i); st.inst[i].att.forEach(a => live.add(a)); } });
+        P.base.forEach(i => { live.add(i); st.inst[i].att.forEach(a => live.add(a)); });
+        P.hand.forEach(i => live.add(i));
+      }
+      for (const src of autoSources(st)) {
+        if (!live.has(src) || !immuneTo(st, iid, src)) continue;
+        const def = defOf(st, src);
+        if (!def || !def.auto) continue;
+        for (const a of def.auto) {
+          if (a.stat !== stat || !inZone(st, src, a.zone)) continue;
+          let v; try { v = a.value(readApi(st, src), src, iid); } catch (e) { v = 0; }
+          if (!v) continue;
+          out.push({ src, srcName: nameOf(st, src), set: typeof v === 'object' ? (v.set != null ? v.set : null) : null, d: typeof v === 'object' ? (v.d || 0) : v });
+        }
+      }
+    } finally { computing.delete(key); }
+    return out;
   }
   function getLv(st, iid) { return Math.max(0, rawStat(st, iid, 'lv')); }
   function getR(st, iid) { return Math.max(0, rawStat(st, iid, 'r')); }
@@ -1861,7 +1892,9 @@
     st.job = job;
     const hand = job.kind === 'trig' && e && e.zone === 'HAND';
     if (job.kind === 'trig' && e && e.can && !e.can(api(st, job, job.c), job)) {
-      log(st, 'eff', plabel(st, job.p) + ': ' + jobLabel(st, job) + ' — nothing can be resolved.', hand ? { priv: job.p } : null);
+      // o2.94 (laporan #127/#128, persetujuan pemilik 12 Des 2026): efek boleh menyebut alasannya (def.whyNot), mis. biaya tidak bisa dibayar.
+      let why = ''; if (e.whyNot) { try { why = e.whyNot(api(st, job, job.c), job) || ''; } catch (x) { why = ''; } }
+      log(st, 'eff', plabel(st, job.p) + ': ' + jobLabel(st, job) + ' — nothing can be resolved' + (why ? ' (' + why + ')' : '') + '.', hand ? { priv: job.p } : null);
       st.job = null; return;
     }
     // o2.69 (laporan #109): efek opsional ONCE PER TURN — log menjelaskan bahwa jatahnya baru terpakai saat efek DIPAKAI (RS-002), supaya

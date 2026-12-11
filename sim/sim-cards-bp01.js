@@ -1023,6 +1023,8 @@
         // o2.68 (keputusan pemilik 30 Nov 2026, laporan #99/#104, RS-086): kartu yang DIPASANG (dari HAND/RETREAT/…) tidak memicu Pym Arrow.
         when: (e, self, A) => e.k === 'ENTER' && (!e.att || !!A.st.lg1413) && A.ctrl(e.c) === A.opp(A.p) && A.lv(e.c) >= 4,
         can: A => A.hand(A.p).length >= 2,
+        // o2.94 (laporan #127/#128): log menyebut kenapa Pym Arrow tidak bisa dipakai.
+        whyNot: A => { const n = A.hand(A.p).length; return n < 2 ? 'the cost is discarding 2 cards from the HAND, and only ' + n + ' card' + (n === 1 ? ' is' : 's are') + ' in the HAND' : ''; },
         run: A => {
           const d = A.ask('d', { text: 'Choose 2 cards in your HAND to discard', from: A.hand(A.p), min: 2, max: 2 });
           const t = A.ask('t', { text: 'Choose 1 opponent Character in the field to Prune', from: oppChars(A), prefer: 'high' });
