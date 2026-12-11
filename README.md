@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.32** · 11 Desember 2026
+**Versi saat ini: v8.33** · 11 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,12 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.33 — BP02: Invisible Woman (022) dan Doctor Doom (071) kini UR + MR + SEC — 11 Desember 2026 *(`cards.js`, `images/`, `images/en/`, `images/t/`, `images/en/t/`, `sw.js`, `index.html`, `sim/index.html`)*
+
+- Sumber: post IG @marvelherorush.official (instagram.com/p/DgwI2CiEn1F/ dan /p/DgywlhCkjwP/, slide 2). Teks & statistik kedua kartu sudah cocok, tidak diubah. BP02-021 Magneto (post /p/DgtkE_7Eliv/) sudah lengkap sejak v8.21.
+- `ra` 022 dan 071: `["UR","MR","SEC"]`. Gambar utama = UR, MR di `_MR`, gambar SEC lama pindah ke `_SEC`. Potongan poster (464×649) → 500×698, watermark SAMPLE tetap.
+- Gambar lama ditimpa → `sw.js` `CACHE_VERSION` v21 → v22. `cards.js?v=8.33-bp02v` (juga di `sim/index.html`). `api/v1` tidak berubah (BP02 pre-release).
 
 ### v8.32 — Battle Sim o2.92: Bar fase Arena utuh, log ikut turun — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
 
