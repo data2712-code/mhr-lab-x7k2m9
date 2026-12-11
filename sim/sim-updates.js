@@ -16,6 +16,21 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-11', t: 'rules', v: 'o2.88',
+      en: { h: 'Ranked: fairer points when the point gap is big', b: [
+        'Thanks to your feedback: Find a match can pair you with anyone, and a loss against a much lower player used to cost up to −44 while a win gave only +4. Card games have more luck than chess, so that was too harsh.',
+        'New points (after placement): same points +24 / −24 · opponent 200 lower +19 / −29 · opponent 400 or more lower +14 / −34. Against a stronger player it is the other way round: up to +34 for a win, −14 for a loss.',
+        'The gap now counts up to 400 points at most. Placement games still count double, and all fair-play limits stay the same.',
+        'Only games played after this update use the new points. Points you already have do not change.'
+      ] },
+      id: { h: 'Ranked: poin lebih adil saat selisih poin besar', b: [
+        'Terima kasih atas masukannya: Cari lawan bisa mempertemukan Anda dengan siapa saja, dan dulu kalah dari pemain yang jauh di bawah mengurangi sampai −44 sedangkan menang hanya +4. Permainan kartu punya unsur keberuntungan lebih besar dari catur, jadi itu terlalu berat.',
+        'Poin baru (setelah placement): poin sama +24 / −24 · lawan 200 di bawah +19 / −29 · lawan 400 atau lebih di bawah +14 / −34. Melawan pemain yang lebih kuat sebaliknya: menang sampai +34, kalah −14.',
+        'Selisih kini dihitung paling banyak 400 poin. Pertandingan placement tetap dihitung dua kali lipat, dan semua batasan main adil tetap sama.',
+        'Hanya pertandingan sesudah pembaruan ini yang memakai poin baru. Poin yang sudah Anda miliki tidak berubah.'
+      ] }
+    },
+    {
       d: '2026-12-11', t: 'news', v: 'o2.86', cards: ['TB02-001', 'TB02-002', 'TB02-003', 'TB03-011'],
       en: { h: 'New promo cards: three Doctor Doom and Scarlet Witch', b: [
         'Four new promo cards can now be used in every mode, with their effects: 「Path to Revenge」, 「Path to Repentance」 and 「Path to Salvation」 Doctor Doom (TB02) and 「Chaos Revival」 Scarlet Witch (TB03).',

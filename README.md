@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.28** · 11 Desember 2026
+**Versi saat ini: v8.29** · 11 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,11 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.29 — Battle Sim o2.88: poin Ranked "Fair Gap" (selisih poin besar tidak lagi merugikan) — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`; SQL v8.29)*
+
+Feedback pemain; rincian di riwayat simulator #198. Rumus Elo Ranked: skala 1000 (dulu 400), selisih dihitung maks. 400 → lawan 400+ di bawah = menang +14 / kalah −34 (dulu +4 / −44). Tabel "Cara kerja ranked" + Updates ikut berubah.
+- **Jalankan dulu** `mhr-deck-lab-internal/mhr_decklab_v829_sim_ranked_fair_gap.sql` di Supabase, baru push. `sim/` digenerate dengan `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.88`; `SIM_URL ?v=o2.88`, `sim-host.js?v=8.29-sim88`, versi 8.29. Mesin tidak berubah; **tidak perlu deploy server**.
 
 ### v8.28 — Deck Builder: tombol + Deck tidak lagi membuat daftar kartu berkedip — 11 Desember 2026 *(`index.html`)*
 

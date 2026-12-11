@@ -8,6 +8,8 @@
      - sim_rating_log  (milik akun)  → perubahan poin di layar hasil
    Aturan (sama dengan SQL dan home-ui.js):
      - mulai 1000 poin; Elo K = 48, 5 pertandingan pertama tiap season = placement (K = 96); menang min +1, kalah min -1 (v7.42; dulu ±4); main adil v7.42: lihat NOTE
+     - o2.88 / SQL v8.29 "Fair Gap" (riwayat #198, feedback pemain Des 2026): peluang menang = 1 / (1 + 10^(selisih / 1000)), selisih dibatasi ±400
+       (dulu skala 400 tanpa batas: lawan 400 di bawah = +4 / −44, kini +14 / −34). Hanya pertandingan sesudah mhr_sim_fair_gap_start(). Lihat expect().
      - o2.35 / SQL v7.45 (daycap) (pemilik 19 Nov 2026): batas harian pribadi +200 poin bersih per hari WIB; setelahnya menang maks. +5, kalah maks. -5
      - tier: Recruit, Agent, Hero, Avenger, Legend, Myth, Cosmic (divisi III/II/I, 100 poin per divisi; Recruit < 900),
        Genius Burden 2700+ (puncak, tanpa divisi). Ikon: ../images/rank/<tier>.svg (desain orisinal, v7.38)
@@ -27,6 +29,11 @@
   const slug = k => k.toLowerCase().replace(/\s+/g, '-');
   const icon = (k, cls) => '<img class="' + (cls || 'rki') + '" src="' + ICON_BASE + slug(k) + '.svg?v=1" alt="" loading="lazy">';
   const PLACEMENT = 5;
+  // o2.88 (SQL v8.29 Fair Gap): sama dengan mhr_sim_rank_expect() — dipakai untuk tabel di "Cara kerja ranked" dan uji tests/rank-points.js
+  const GAP_CAP = 400, SCALE = 1000, K = 48;
+  const expect = (me, opp) => 1 / (1 + Math.pow(10, Math.max(-GAP_CAP, Math.min(GAP_CAP, opp - me)) / SCALE));
+  const sround = x => Math.sign(x) * Math.round(Math.abs(x));   // = round() numeric Postgres (setengah menjauhi nol)
+  const swing = (gap, k) => { const e = expect(0, gap); return { win: Math.max(1, sround((k || K) * (1 - e))), loss: Math.min(-1, sround((k || K) * (0 - e))) }; };
   // o2.36 (pemilik 19 Nov 2026): hadiah Season 0 = 1 Booster Box BP02 Doomsday untuk poin tertinggi per 31 Des 2026 23:59 WIB,
   // o2.42 (pemilik 20 Nov 2026): hadiah jadi 3 peringkat — #1 Box BP02 Doomsday, #2 Playmat Spider-Man CB01, #3 Card Sleeve Spider-Man CB01.
   // o2.46 (pemilik 23 Nov 2026): + peringkat 4 = 1 Booster Box SP01 Era of Spiders (hadiah jadi 4 peringkat).
@@ -257,20 +264,20 @@
       '</ul>' +
       h4('How points move', 'Cara poin dihitung') +
       '<ul class="small">' +
-      li('Everyone starts at <b>1,000 points</b>. Points depend on the gap between you and your opponent: beating a stronger player gives many points, beating a weaker player gives few, and losing to a weaker player costs more.',
-         'Semua pemain mulai dari <b>1.000 poin</b>. Poin bergantung pada selisih poin Anda dengan lawan: mengalahkan pemain yang lebih kuat memberi banyak poin, mengalahkan pemain yang lebih lemah memberi sedikit, dan kalah dari pemain yang lebih lemah mengurangi lebih banyak.') +
+      li('Everyone starts at <b>1,000 points</b>. Points depend on the gap between you and your opponent: beating a stronger player gives more points, beating a weaker player gives fewer, and losing to a weaker player costs more.',
+         'Semua pemain mulai dari <b>1.000 poin</b>. Poin bergantung pada selisih poin Anda dengan lawan: mengalahkan pemain yang lebih kuat memberi lebih banyak poin, mengalahkan pemain yang lebih lemah memberi lebih sedikit, dan kalah dari pemain yang lebih lemah mengurangi lebih banyak.') +
+      li('<b>Fair gap:</b> the queue can match you with anyone, so the gap counts up to <b>' + GAP_CAP + ' points</b> at most. A win is worth at least <b>+' + swing(-GAP_CAP).win + '</b> and a loss costs at most <b>−' + -swing(-GAP_CAP).loss + '</b> (after placement, before the fair-play limits below). Card games have more luck than chess, so a big gap does not mean a sure win.',
+         '<b>Selisih adil:</b> antrean bisa mempertemukan Anda dengan siapa saja, jadi selisih dihitung paling banyak <b>' + GAP_CAP + ' poin</b>. Menang bernilai minimal <b>+' + swing(-GAP_CAP).win + '</b> dan kalah mengurangi paling banyak <b>−' + -swing(-GAP_CAP).loss + '</b> (setelah placement, sebelum batasan main adil di bawah). Permainan kartu punya unsur keberuntungan lebih besar dari catur, jadi selisih besar bukan jaminan menang.') +
       li('Your first <b>5 games</b> each season are placement games: points move twice as fast.',
          '<b>5 pertandingan</b> pertama di setiap season adalah placement: poin naik-turun dua kali lebih cepat.') +
       li('Conceding, leaving or the 3rd timeout counts as a loss.',
          'Menyerah, keluar, atau kehabisan waktu ke-3 kalinya dihitung kalah.') +
       '</ul>' +
       '<table class="small" style="width:100%;border-collapse:collapse;margin:4px 0 6px"><tr><th style="text-align:left">' + T('Your opponent', 'Lawan Anda') + '</th><th style="text-align:right">' + T('Win', 'Menang') + '</th><th style="text-align:right">' + T('Loss', 'Kalah') + '</th></tr>' +
-      row('400 points higher', '400 poin di atas Anda', '+44', '−4') +
-      row('200 points higher', '200 poin di atas Anda', '+36', '−12') +
-      row('Same points', 'Poin sama', '+24', '−24') +
-      row('200 points lower', '200 poin di bawah Anda', '+12', '−36') +
-      row('400 points lower', '400 poin di bawah Anda', '+4', '−44') +
-      '</table><p class="small muted" style="margin:0 0 6px">' + T('After placement. A win always gives at least +1.', 'Setelah placement. Menang selalu memberi minimal +1.') + '</p>' +
+      [[400, '400+ points higher', '400+ poin di atas Anda'], [200, '200 points higher', '200 poin di atas Anda'], [0, 'Same points', 'Poin sama'],
+       [-200, '200 points lower', '200 poin di bawah Anda'], [-400, '400+ points lower', '400+ poin di bawah Anda']]
+        .map(([g, en, id]) => { const w = swing(g); return row(en, id, '+' + w.win, '−' + -w.loss); }).join('') +
+      '</table><p class="small muted" style="margin:0 0 6px">' + T('After placement; placement games count double. A gap above 400 counts as 400.', 'Setelah placement; pertandingan placement dihitung dua kali lipat. Selisih di atas 400 dihitung 400.') + '</p>' +
       h4('Fair play', 'Main adil') +
       '<ul class="small">' +
       li('<b>Quitting early costs points:</b> if a game ends before <b>turn 4</b> because a player concedes, leaves or runs out of time (timeouts, or no move at all), that player <b>loses points as a normal loss</b> and the game counts for them. Their opponent gets ±0 and the game does not count for the opponent. A real win before turn 4 (9 Rush Points or deck out, with no timeouts by the loser) counts as normal for both.',
@@ -365,5 +372,5 @@
     'Ranked starts on 23 November 2026': 'Ranked dimulai 23 November 2026', 'Starts 23 November 2026, after the beta': 'Mulai 23 November 2026, setelah beta', 'Learn more →': 'Selengkapnya →', 'COMING SOON': 'SEGERA'
   });
 
-  window.MHRSimRanked = { tier, seasonNow, seasonLabel, render, fillLine, result, resultHTML, COLOR, PLACEMENT, PRIZE_MIN, live, START };
+  window.MHRSimRanked = { tier, seasonNow, seasonLabel, render, fillLine, result, resultHTML, COLOR, PLACEMENT, PRIZE_MIN, live, START, expect, swing, GAP_CAP };
 })();
