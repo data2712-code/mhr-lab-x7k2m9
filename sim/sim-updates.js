@@ -16,6 +16,17 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-11', t: 'fix', v: 'o2.93', reports: [134],
+      en: { h: 'Online: one undo request per move', b: [
+        'Your opponent can now ask to undo each move only once. If you decline, if they cancel the request, or if no one answers within 20 seconds, they cannot ask again for that move.',
+        'The limit of 3 accepted undos per player per game stays the same. Declined requests still do not use up an undo.'
+      ] },
+      id: { h: 'Online: satu permintaan Undo per langkah', b: [
+        'Lawan kini hanya bisa meminta Undo satu kali untuk tiap langkah. Bila Anda menolak, lawan membatalkan permintaannya, atau tidak ada jawaban dalam 20 detik, lawan tidak bisa meminta lagi untuk langkah itu.',
+        'Batas 3 Undo yang diterima per pemain per permainan tetap. Permintaan yang ditolak tetap tidak memakai jatah Undo.'
+      ] }
+    },
+    {
       d: '2026-12-11', t: 'fix', v: 'o2.92',
       en: { h: 'Phase bar and Play-by-play fixed', b: [
         'On large monitors the phase bar in the middle of the board is wide again, so "ACTION PHASE" and its button are no longer cut off.',

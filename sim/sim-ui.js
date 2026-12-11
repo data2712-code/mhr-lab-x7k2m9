@@ -568,7 +568,7 @@
       if (net.on && G && !G.result && promptKey() === k && !net.pending && confMode() !== 'on' && netAct({ t: 'pass' }) && cm === 'off' && !only && L.length) counterOffTip();
     }, 350);
   }
-  function netError(m) { net.pending = false; ui.msg = String(m || 'Not allowed.'); if (window.MHRSound) MHRSound.play('error'); if (G) render(); }
+  function netError(m) { net.pending = false; net.waitUndo = false; ui.msg = String(m || 'Not allowed.'); if (window.MHRSound) MHRSound.play('error'); if (G) render(); }
   function netAct(a) {
     if (!G || !G.prompt || G.result || net.pending) return false;
     if (a.t !== 'arm' && a.t !== 'rps') {
@@ -592,7 +592,7 @@
   function netUndoAsk() {
     if (!G) return;
     net.ask = '<h3>Undo request</h3><p>' + esc(G.names[1 - net.seat]) + ' asks to undo their last move. Allow it?</p>' +
-      '<p class="small muted">Each player can undo at most 3 times per game. No answer within 20 seconds counts as "no". The clock is paused while you decide.</p>' +
+      '<p class="small muted">Each player can undo at most 3 times per game, and can ask only once per move: if you decline, they cannot ask again for this move. No answer within 20 seconds counts as "no". The clock is paused while you decide.</p>' +
       '<div class="row"><button class="pri" data-act="undoYes">Allow</button><button data-act="undoNo">Decline</button></div>';
     render();
   }

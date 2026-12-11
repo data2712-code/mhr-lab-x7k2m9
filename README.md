@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.32** · 11 Desember 2026
+**Versi saat ini: v8.33** · 11 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -615,6 +615,11 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.33 — Battle Sim o2.93: Undo online satu permintaan per aksi — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
+
+Laporan pemain #134; rincian di riwayat simulator #206. Di permainan online, tiap aksi hanya bisa diminta Undo satu kali: setelah ditolak, dibatalkan, atau 20 detik tanpa jawaban, aksi itu tidak bisa diminta lagi. Batas 3 Undo yang diterima per pemain tetap.
+- `sim/` digenerate dengan `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.93`; `SIM_URL ?v=o2.93`, `sim-host.js?v=8.33-sim93`, versi 8.33. Tanpa SQL. **Server berubah (`sim-server.js`): perlu build `online/build3.js` + deploy (staging dulu, produksi saat 0 pertandingan) setelah push.** Cek tayang: `index.html` dulu, baru URL ber-`?v=`.
 
 ### v8.32 — Battle Sim o2.92: Bar fase Arena utuh, log ikut turun — 11 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
 
