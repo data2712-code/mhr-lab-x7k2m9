@@ -497,7 +497,7 @@ window.CARDS = [
             008 「Spinning Pile Driver」, 010 「Counter Strike」, 018 「Master and Integrate」, 019 「Ability Processor」Sentinels,
             020 「Devourer of Mutant」Sentinels, 094 「Mutant Recruit」, 096 「Shadow Prowl」, 097 「Forbidden Specimen」. Trait 074 Thanos
             → "Eternal Titan" (satu trait, seperti kartu lain). Teks e/e_en TIDAK berubah (teks Indonesia resmi menunggu izin pemilik).
-    v8.33 (11 Des 2026): BP02-022 Invisible Woman dan 071 Doctor Doom kini UR + MR + SEC (spoiler resmi Inggris).
+    v8.34 (11 Des 2026): BP02-022 Invisible Woman dan 071 Doctor Doom kini UR + MR + SEC (spoiler resmi Inggris).
             Gambar utama = UR, gambar SEC lama pindah ke _SEC. Teks tidak berubah.
    Battle Sim: BP02 disembunyikan (HIDDEN_SETS di sim.js) sampai efeknya diprogram. */
 {no:"BP02-001",fan:1,nm:"[The Storm Descends] Thor",s:"BP02",c:"Merah",l:6,r:2,p:3500,f:"Asgard/Avengers",ra:["UR","MR","SEC"],e:"[UNIQUE]([AUTO/FIELD] Tidak diperbolehkan ada karakter lain dengan nama yang sama dengan kartu ini pada FIELD Anda. Efek ini tidak dapat hilang.) [TRIG](BATTLE/ONCE PER TURN) Saat Power karakter lawan di FIELD berkurang, kartu ini mendapatkan Power +1000 pada giliran ini. Jika dilakukan dan Power karakter tersebut lebih rendah dari kartu ini, Prune karakter tersebut.",nm_en:"「The Storm Descends」Thor",e_en:"UNIQUE TRIG【BATTLE/ONCE PER TURN】:When the Power of your opponent's character on the field is decreased, this card gets Power+1000 this turn. If you do and that character is with lower Power than this card's, you prune that character."},
