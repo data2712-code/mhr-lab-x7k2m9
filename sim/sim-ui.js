@@ -2321,7 +2321,14 @@
     const fil = [['all', 'All'], ['p0', G.names[0]], ['p1', G.names[1]], ['battle', 'Battle'], ['rush', '★ Rush']];
     const lg0 = $('log'); if (!lg0) return;
     // Riwayat #74: daftar ikut turun ke kejadian terbaru, kecuali pemain sedang menggulir ke atas untuk membaca.
-    const top0 = lg0.scrollTop, stick = !lg0.childElementCount || lg0.scrollHeight - top0 - lg0.clientHeight < 48 || ui.logStickF !== f || ui.logHid !== false;
+    // o2.92 (riwayat #205): "sedang membaca ke atas" dicatat dari gulir pemain (lg0._away), bukan dihitung ulang dari ukuran kotak.
+    // Dulu, bila kotak log memendek (panel keputusan di atasnya membesar), jarak ke bawah > 48 px dan log berhenti ikut turun.
+    if (!lg0._stk) {
+      lg0._stk = 1; lg0._away = false;
+      lg0.addEventListener('scroll', () => { lg0._away = lg0.scrollHeight - lg0.scrollTop - lg0.clientHeight > 48; }, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(() => { if (!lg0._away) lg0.scrollTop = lg0.scrollHeight; }).observe(lg0);
+    }
+    const top0 = lg0.scrollTop, stick = !lg0.childElementCount || !lg0._away || ui.logStickF !== f || ui.logHid !== false;
     ui.logStickF = f;
     $('logFil').innerHTML = fil.map(([k, l]) => '<span data-logf="' + k + '" class="' + (f === k ? 'on' : '') + '">' + esc(l) + '</span>').join('');
     const BAT = ['attack', 'judge', 'rp', 'battle', 'step', 'retreat', 'timeout'];
@@ -2342,6 +2349,7 @@
       return '<div class="k-' + e.k + ' ' + pcls + (isNew ? ' nw' : '') + (e.n >= fresh && fresh > 0 ? ' fresh' : '') + '">' + lab + logNamesHTML(esc(e.txt)) + '</div>';
     }).join('');
     lg0.scrollTop = stick ? lg0.scrollHeight : top0;
+    if (stick) lg0._away = false;
     ui.logHid = !lg0.clientHeight;                     // lembar Log di HP tertutup: saat dibuka lagi mulai dari kejadian terbaru
   }
 

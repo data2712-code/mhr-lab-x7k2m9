@@ -16,6 +16,17 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-11', t: 'fix', v: 'o2.92',
+      en: { h: 'Phase bar and Play-by-play fixed', b: [
+        'On large monitors the phase bar in the middle of the board is wide again, so "ACTION PHASE" and its button are no longer cut off.',
+        'Play-by-play scrolls down to the newest event on its own again. If you scroll up to read, it stays where you are until you scroll back down.'
+      ] },
+      id: { h: 'Bar fase dan Play-by-play diperbaiki', b: [
+        'Di monitor besar, bar fase di tengah papan kembali lebar, sehingga "ACTION PHASE" dan tombolnya tidak terpotong lagi.',
+        'Play-by-play kembali turun sendiri ke kejadian terbaru. Bila Anda menggulir ke atas untuk membaca, posisinya tetap sampai Anda menggulir kembali ke bawah.'
+      ] }
+    },
+    {
       d: '2026-12-11', t: 'improve', v: 'o2.91',
       en: { h: 'Arena fits big screens better', b: [
         'On large monitors (1700 px wide and up) the cards on the board and in your HAND are bigger, and both mats sit together in the middle instead of stretching across the whole screen.',
