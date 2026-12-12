@@ -52,7 +52,7 @@
   }
   /* v7.82 — tower.js (Control Tower) dimuat HANYA untuk super-admin, saat status akun sudah dicek. Pengunjung lain
      tidak mengunduhnya. Cache-buster tower.js ada di sini (TOWER_SRC), bukan lagi di index.html. */
-  const TOWER_SRC = 'tower.js?v=7.85';
+  const TOWER_SRC = 'tower.js?v=8.38';
   let towerP = null;
   function loadTower(){
     if(window.refreshTower) return Promise.resolve(true);

@@ -988,6 +988,21 @@
     '「Path to Revenge」Doctor Doom (pemilik, 11 Des 2026): selama membawa 3 kartu terpasang atau lebih, Doom punya ONSLAUGHT. Efek keduanya terpicu setiap kali sebuah kartu dipasang padanya: 1 Karakter lawan di BATTLE mendapat Power-1000 giliran ini; bila Karakter itu Retreat karenanya (Power 0), Karakter itu di-Prune.',
     '「Path to Repentance」Doctor Doom: di akhir giliran Anda, hanya bila Anda tidak punya Karakter di BATTLE; Anda memilih areanya. 「Path to Salvation」Doctor Doom: efek "masuk FIELD"-nya hanya berlaku bila masuk ke BATTLE. 「Chaos Revival」Scarlet Witch: "nama berbeda" membandingkan nama karakter tanpa 「judul」.'
   ]);
+  r('RS-104', 'cards', 'owner', ['EB02-002', 'EB02-005', 'EB02-006', 'PB03-001', 'PB03-003', 'PB03-008', 'PB03-011', 'PB03-014'], [
+    'EB02 and PB03 cards (fan translation, provisional)',
+    'The English text of all EB02 and PB03 cards is a fan translation of the Chinese text; these readings may change when the official text appears.',
+    '「Curse of Wisdom」Bruce Banner: while it is face-up on your FIELD, your face-up Characters in BATTLE or BASE with [Machine] lose their effects (UNIQUE stays). Attached cards are not Characters, so they keep their effects.',
+    '「Annihilation Storm」Sentry and 「Hellbound」Red Goblin in your opponent\'s BASE are controlled by your opponent, so "you" and "your" mean that player (as 「The Void」Sentry). Sentry counts the HAND after the random discard, then the controller\'s opponent chooses up to 3 Characters in the controller\'s RETREAT to prune.',
+    '「Swift Web」Spider-Man, 「Curse of Wisdom」Bruce Banner and 「Space Deployment Combat System」Veronica can always discard; the card to attach or place is chosen after the discard. 「American Rescue」U.S. Agent retreats itself even if you own no Character on your opponent\'s FIELD.',
+    '「Deadly Grenade」Winter Soldier triggers when an effect you resolve discards it from your HAND (not the HAND-limit discard). 「Arcana Journey」Gambit places the top card only onto an empty BATTLE area. 「Shadow Leap」Nightcrawler "battles" = it attacks or is chosen as the Attack Target.'
+  ], [
+    'Kartu EB02 dan PB03 (terjemahan fan, sementara)',
+    'Teks Inggris semua kartu EB02 dan PB03 adalah terjemahan fan dari teks China; bacaan ini bisa berubah saat teks resmi terbit.',
+    '「Curse of Wisdom」Bruce Banner: selama terbuka di FIELD Anda, Karakter [Machine] terbuka milik Anda di BATTLE atau BASE kehilangan efeknya (UNIQUE tetap). Kartu terpasang bukan Karakter, jadi efeknya tetap.',
+    '「Annihilation Storm」Sentry dan 「Hellbound」Red Goblin di BASE lawan dikendalikan lawan, jadi "Anda" berarti pemain itu (seperti 「The Void」Sentry). Sentry menghitung HAND sesudah membuang acak, lalu lawan pengendali memilih sampai 3 Karakter di RETREAT pengendali untuk di-Prune.',
+    '「Swift Web」Spider-Man, 「Curse of Wisdom」Bruce Banner, dan 「Space Deployment Combat System」Veronica selalu boleh membuang; kartu yang dipasang atau ditaruh dipilih sesudah membuang. 「American Rescue」U.S. Agent tetap Retreat walau Anda tidak punya Karakter di FIELD lawan.',
+    '「Deadly Grenade」Winter Soldier terpicu saat efek yang Anda selesaikan membuangnya dari HAND (bukan buang karena batas HAND). 「Arcana Journey」Gambit menaruh kartu teratas hanya ke area BATTLE yang kosong. 「Shadow Leap」Nightcrawler "battles" = menyerang atau dipilih sebagai Attack Target.'
+  ]);
   /* ===================== tampilan ===================== */
   const S = () => window.MHRSim;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

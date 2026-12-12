@@ -23,7 +23,7 @@
   const E = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const $q = s => document.querySelector(s);
   const BULAN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const tgl = s => { if(!s) return ''; const [y,m,d] = s.split('-'); return `${+d} ${BULAN[+m-1]} ${y}`; };
+  const tgl = s => { if(!s) return ''; if(s==='TBA') return 'TBA'; const [y,m,d] = s.split('-'); return `${+d} ${BULAN[+m-1]} ${y}`; };
   const SETS = () => Array.isArray(window.SETS) ? window.SETS : [];
   const SPOIL = () => Array.isArray(window.SPOILERS) ? window.SPOILERS : [];
   const hex = c => (typeof HEXC !== 'undefined' && HEXC[c]) || '#8B96A5';
@@ -45,7 +45,7 @@
         .map(c=>({no:c.no, ra:c.ra, c:c.c, l:c.l, nm:c.nm, img:c.img, spoiler:true, base: c.ra !== 'SEC'}));
     } else {
       (typeof DB !== 'undefined' ? DB : []).filter(c=>c.no.startsWith(s.kode)).forEach(c=>{
-        c.ra.forEach((r,i)=>prints.push({no:c.no, ra:r, c:c.c, l:c.l, nm:(typeof cardName==='function'?cardName(c):c.nm), img:artFile(c.no, r), base:i===0, fan2:c.fan===2}));
+        c.ra.forEach((r,i)=>prints.push({no:c.no, ra:r, c:c.c, l:c.l, nm:(typeof cardName==='function'?cardName(c):c.nm), img:artFile(c.no, r), base:i===0, fan2:c.fan===2, ido:!!c.ido}));
       });
     }
     const uniq = [...new Map(prints.map(p=>[p.no,p])).values()];
@@ -70,6 +70,7 @@
      sebelum 14 Nov 2026: tampil di "Coming soon to Indonesia" dengan lencana PRE-RELEASE. */
   function preRel(s){
     const t = s && s.status !== 'spoiler' && s.rilis && s.rilis.id;
+    if(t === 'TBA') return true;   /* v8.41 — rilis.id:'TBA' = belum rilis di Indonesia, tanggal belum diumumkan (EB02/PB03) */
     return !!t && Date.parse(t+'T00:00:00+07:00') > Date.now();
   }
   function daysTo(s){
@@ -143,7 +144,8 @@
     const dd = daysTo(s);
     const pre = preRel(s);
     const fan2 = d.prints.some(p=>p.fan2);
-    const fan2All = fan2 && d.prints.every(p=>p.fan2);   // 24 Nov 2026 (BP02): set campuran teks Inggris resmi + terjemahan China
+    const fan2All = fan2 && d.prints.every(p=>p.fan2);
+    const fan2Ido = fan2 && d.prints.filter(p=>p.fan2).every(p=>p.ido);   // v8.40 (BP02): kartu fan:2 sudah punya teks & gambar Indonesia resmi   // 24 Nov 2026 (BP02): set campuran teks Inggris resmi + terjemahan China
     const out = (d.spoiler || pre) && cnOut(s);
     const shown = d.prints.slice().sort((a,b)=>a.no.localeCompare(b.no) || (b.base-a.base));
     const series = !d.spoiler ? [...new Set((DB||[]).filter(c=>c.no.startsWith(kode)).map(c=>c.s))] : [];
@@ -179,7 +181,8 @@
         <div class="hm-box"><h3 class="st-h3">Level spread</h3>${levelBars(d.uniq)}</div>
       </div>`:''}
       ${out?`<div class="st-note st-note-cn"><b>Released in China on ${E(tgl(s.rilis.cn))}.</b> ${s.rilis.id?`Indonesian release: ${E(tgl(s.rilis.id))}.`:'Not released in Indonesia yet; the Indonesian release date hasn\'t been announced.'} ${pre ? 'Its cards are already in the Cards page and the Deck Builder, but they aren\'t tournament-legal in Events until the Indonesian release.' : 'Until then this set stays a spoiler on MHR Deck Lab.'}</div>`:''}
-      ${fan2&&fan2All?'<div class="st-note"><b>Unofficial translation.</b> The Indonesian and English card text of this set is a fan-made translation of the official Chinese cards, and the images are the Chinese print. It will be updated regularly once the official Indonesian and English text is published on the official website.</div>':fan2?'<div class="st-note"><b>Partly unofficial.</b> Cards marked ID*+EN* are fan-made translations of the Chinese spoilers (Chinese print image); the others use the official English text, with an unofficial Indonesian translation. They will be updated once the official text is published.</div>':''}
+      ${pre&&!out&&s.rilis.id==='TBA'?'<div class="st-note st-note-cn"><b>Not released in Indonesia yet.</b> The Indonesian release date hasn\'t been announced. Its cards are already in the Cards page and the Deck Builder, but they aren\'t tournament-legal in Events until the Indonesian release.</div>':''}
+      ${fan2Ido?'<div class="st-note"><b>English text partly unofficial.</b> All Indonesian card text and images in this set are official. Cards marked ID+EN* still use a fan-made English translation of the official Chinese text; it will be updated once the official English text is published.</div>':fan2&&fan2All?'<div class="st-note"><b>Unofficial translation.</b> The Indonesian and English card text of this set is a fan-made translation of the official Chinese cards, and the images are the Chinese print. It will be updated regularly once the official Indonesian and English text is published on the official website.</div>':fan2?'<div class="st-note"><b>Partly unofficial.</b> Cards marked ID*+EN* are fan-made translations of the Chinese spoilers (Chinese print image); the others use the official English text, with an unofficial Indonesian translation. They will be updated once the official text is published.</div>':''}
       ${d.spoiler?'<div class="st-note">Spoiler card text is a <b>fan translation</b> from Chinese product sheets and may differ from the official version. These cards can\'t be used in the Deck Builder yet.</div>':''}
       <div class="hm-sec-h" style="margin-top:6px"><h2>Card list</h2><span class="st-muted">${shown.length} images</span></div>
       <div class="st-cards">${shown.map(p=>`<button class="st-card" data-${p.spoiler?'spoil':'card'}="${E(p.no)}" data-ra="${E(p.ra)}">

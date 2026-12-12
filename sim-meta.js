@@ -13,6 +13,11 @@
    Warna deck: warna dengan ≥ 4 kartu (warna "percikan" < 4 kartu diabaikan), sama dengan sim-stats.js.
    Win rate dihitung per deck (tiap pertandingan = 2 deck); seri tidak dihitung dalam win rate.
    v7.64: semua kelas CSS memakai awalan sm- (dulu .lb / .n bentrok dengan lightbox & kelas situs → halaman tampak kosong).
+   v8.38 (permintaan pemilik 12 Des 2026): bagian "Deck ranking" — win rate per deck (kombinasi warna) TANPA pertandingan
+     mirror, jumlah pemain, porsi pemain terbanyak (⚠ bila ≥ 40%), pemakaian kartu set terbaru (NEW_SET) dan kartunya;
+     klik deck → daftar varian list (list 50 kartu yang persis sama = satu varian) → klik varian → decklist lengkap
+     (urut Lv, gambar, salin teks, buka di Deck Builder). Periode baru "Since BP02 opened" (ERAS). Tanpa SQL / DIG_V baru:
+     daftar kartu (g.lists) sudah ada di digest().
    =================================================================== */
 (function(){
   'use strict';
@@ -27,9 +32,15 @@
   const MODE = { queue:'Find a match', room:'Private room', other:'Other' };
   const CLOCK = { standard:'Standard', match30:'30-minute match', relaxed:'Relaxed', off:'No clock' };
 
+  /* v8.38 — periode sejak set dibuka di Battle Sim. Waktu = pertandingan pertama dengan mesin yang membuka set itu
+     (BP02: mesin 0.14.23, pertandingan pertama 9 Des 2026 14:05 UTC = 21:05 WIB). Set baru: tambah baris di sini dan
+     ganti NEW_SET. */
+  const ERAS = { bp02:{ t:Date.parse('2026-12-09T14:05:00Z'), label:'Since BP02 opened (9 Dec 2026)' } };
+  const NEW_SET = 'BP02';
   const D = { rows:null, err:null, at:0, loading:null, S:null, simErr:null, games:null };
-  const F = { per:'30', mode:'all', minCard:10, cardSort:'deck', minMull:10 };
-  try{ const v = JSON.parse(localStorage.getItem('mhr_ct_simmeta') || 'null'); if(v){ ['per','mode','cardSort'].forEach(k=>{ if(v[k]) F[k] = v[k]; }); if(v.minCard) F.minCard = +v.minCard || 10; if(v.minMull) F.minMull = +v.minMull || 10; } }catch(e){}
+  const F = { per:'30', mode:'all', minCard:10, cardSort:'deck', minMull:10, deckMin:20, deckSort:'wr', listMin:3, listSort:'n' };
+  const UI = { pair:null, list:null };   // deck & varian yang sedang dibuka (tidak disimpan)
+  try{ const v = JSON.parse(localStorage.getItem('mhr_ct_simmeta') || 'null'); if(v){ ['per','mode','cardSort','deckSort','listSort'].forEach(k=>{ if(v[k]) F[k] = v[k]; }); ['minCard','minMull','deckMin','listMin'].forEach(k=>{ if(v[k]) F[k] = +v[k] || F[k]; }); } }catch(e){}
   const saveF = () => { try{ localStorage.setItem('mhr_ct_simmeta', JSON.stringify(F)); }catch(e){} };
 
   /* ---------------- mesin (sim/sim.js) ---------------- */
@@ -194,7 +205,8 @@
   }
   function filtered(){
     const now = Date.now();
-    return (D.games || []).filter(g=>(F.per === 'all' || g.t >= now - (+F.per) * 864e5) && (F.mode === 'all' || g.mode === F.mode));
+    const from = F.per === 'all' ? 0 : ERAS[F.per] ? ERAS[F.per].t : now - (+F.per || 30) * 864e5;
+    return (D.games || []).filter(g=>g.t >= from && (F.mode === 'all' || g.mode === F.mode));
   }
 
   /* ---------------- hitungan ---------------- */
@@ -248,7 +260,19 @@
     .sm-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
     .sm-card{display:inline-flex;align-items:center;gap:6px}
     .sm-card img{width:22px;height:31px;object-fit:cover;border-radius:3px}
-    .sm-sec{margin:18px 0 8px;font-family:var(--disp);font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--paper)}`;
+    .sm-sec{margin:18px 0 8px;font-family:var(--disp);font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--paper)}
+    .sm-click{cursor:pointer}
+    .sm-click:hover td{background:rgba(255,255,255,.04)}
+    .sm-sel td{background:rgba(59,135,232,.16)!important}
+    .sm-warn{color:#F2B01E}
+    .sm-lnk{background:none;border:0;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline}
+    .sm-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
+    .sm-dl .sm-dlc{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#D6DBE2;min-width:0}
+    .sm-dl .sm-dlc img{width:36px;height:50px;object-fit:cover;border-radius:4px;flex:none}
+    .sm-dl .sm-dlc b{font-family:var(--mono);font-size:14px;color:var(--paper);min-width:20px;text-align:right}
+    .sm-dl .sm-dlc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sm-dlh{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin-top:6px;border-bottom:1px solid var(--line);padding-bottom:2px}
+    .sm-new{font-size:10px;background:#3B87E8;color:#fff;border-radius:3px;padding:0 4px;margin-left:4px}`;
     document.head.appendChild(st);
   }
   const box = (title, sub, inner) => `<div class="ct-box"><div class="ct-bh"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${inner}</div>`;
@@ -270,13 +294,14 @@
     if(!D.games){ el.innerHTML = '<p class="ct-mut">Loading…</p>'; return; }
     const G = filtered(), R = deckRows(G);
     let h = `<div class="sm-filt">
-      <select data-smf="per">${[['7','Last 7 days'],['14','Last 14 days'],['30','Last 30 days'],['90','Last 90 days'],['all','All time']].map(([v, l])=>`<option value="${v}"${F.per === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <select data-smf="per">${[['7','Last 7 days'],['14','Last 14 days'],['30','Last 30 days'],['90','Last 90 days'],['all','All time']].concat(Object.entries(ERAS).map(([k, e])=>[k, e.label])).map(([v, l])=>`<option value="${v}"${F.per === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <select data-smf="mode">${[['all','All online modes'],['queue','Find a match only'],['room','Private rooms only']].map(([v, l])=>`<option value="${v}"${F.mode === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <button type="button" data-sm="reload">↻ Reload</button><button type="button" data-sm="csv">⬇ CSV (per game)</button>
       <span class="ct-mut">${G.length} match(es) · ${(D.games || []).length} in total · loaded ${new Date(D.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}${D.src ? (D.src.idb ? ` · ${D.src.fetched} downloaded, ${D.src.cached} from this browser` : ' · browser cache unavailable') : ''}</span></div>`;
     if(D.simErr) h += '<p class="ct-mut">⚠ The simulator engine could not be loaded, so decks, colours and cards are missing.</p>';
     if(!G.length){ el.innerHTML = h + '<p class="ct-mut">No matches in this period.</p>'; return; }
     h += secSummary(G, R);
+    h += '<h3 class="sm-sec">Deck ranking</h3>' + secDecks(R) + secLists(R);
     h += '<h3 class="sm-sec">Colours & decks</h3><div class="sm-grid">' + secColours(R) + '</div><div class="sm-grid" style="margin-top:12px">' + secPairs(R) + secTrend(R) + '</div><div style="margin-top:12px">' + secMatrix(R) + '</div>';
     h += '<h3 class="sm-sec">Results & duration</h3><div class="sm-grid">' + secActivity(G) + secHours(G) + secEnds(G) + secDuration(G) + '</div>';
     h += '<h3 class="sm-sec">Balance & rules</h3><div class="sm-grid">' + secBalance(G, R) + secModes(G) + '</div>';
@@ -286,6 +311,114 @@
     el.innerHTML = h;
   }
   const star = n => n < 10 ? '*' : '';
+
+  /* ---------------- v8.38 — Deck ranking, varian list & decklist ---------------- */
+  const cardName = no => { const c = card(no); return c ? (c.nm_en || c.nm || no) : no; };
+  const isNew = no => String(no).indexOf(NEW_SET + '-') === 0;
+  const listKey = list => list.slice().sort().join(',');
+  const topOf = (m, n) => Object.entries(m).sort((a, b)=>b[1] - a[1]).slice(0, n);
+  const ago = t => new Date(t).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+  /* satu kelompok baris deck → angka; win rate TANPA mirror (lawan dengan kombinasi warna yang sama) */
+  function deckAgg(rows){
+    const a = { n:rows.length, w:0, l:0, d:0, mir:0, pl:{}, names:{}, last:0, nw:0, nl:0, nn:0, newCards:{} };
+    rows.forEach(x=>{
+      const pid = x.g.pid[x.p] || x.g.names[x.p] || '?'; a.pl[pid] = (a.pl[pid] || 0) + 1;
+      const nm = (x.g.deckNames[x.p] || '').trim(); if(nm) a.names[nm] = (a.names[nm] || 0) + 1;
+      if(x.g.t > a.last) a.last = x.g.t;
+      const mirror = x.key === x.opp; if(mirror) a.mir++;
+      else if(x.r === 'w') a.w++; else if(x.r === 'l') a.l++; else a.d++;
+      const nc = x.list ? Array.from(new Set(x.list.filter(isNew))) : [];
+      if(nc.length){ a.nn++; if(!mirror){ if(x.r === 'w') a.nw++; else if(x.r === 'l') a.nl++; } nc.forEach(no=>{ a.newCards[no] = (a.newCards[no] || 0) + 1; }); }
+    });
+    a.wr = wrOf(a.w, a.l); a.players = Object.keys(a.pl).length;
+    a.topShare = a.n ? Math.max(...Object.values(a.pl)) / a.n * 100 : 0;
+    return a;
+  }
+  function secDecks(R){
+    const known = R.filter(x=>x.key !== '?' && x.list);
+    if(!known.length) return '<p class="ct-mut">No deck lists in this period.</p>';
+    const m = {}; known.forEach(x=>{ (m[x.key] || (m[x.key] = [])).push(x); });
+    const all = Object.entries(m).map(([k, rows])=>Object.assign({ k }, deckAgg(rows)));
+    const shown = all.filter(a=>a.n >= F.deckMin), hidden = all.length - shown.length;
+    shown.sort(F.deckSort === 'n' ? (a, b)=>b.n - a.n : (a, b)=>(b.wr == null ? -1 : b.wr) - (a.wr == null ? -1 : a.wr) || b.n - a.n);
+    const rows = shown.map((a, i)=>{
+      const warn = a.topShare >= 40;
+      const nc = topOf(a.newCards, 3).map(([no])=>`<span title="${E(cardName(no))}">${E(no.slice(-3))}</span>`).join(', ');
+      return `<tr class="sm-click${UI.pair === a.k ? ' sm-sel' : ''}" data-sm="pair" data-k="${E(a.k)}" title="Click to see the lists of this deck">
+        <td class="sm-n">${F.deckSort === 'n' ? '' : i + 1}</td><td>${dots(a.k)}${E(pairLabel(a.k))}</td>
+        <td class="sm-n">${a.n}</td><td class="sm-n">${a.players}</td>
+        <td class="sm-n${warn ? ' sm-warn' : ''}" title="${warn ? 'One player plays a large part of these decks, so the win rate says a lot about that player' : ''}">${Math.round(a.topShare)}%${warn ? ' ⚠' : ''}</td>
+        <td class="sm-n">${a.w}-${a.l}${a.d ? '-' + a.d : ''}</td><td class="sm-n"><b>${fmtPct(a.wr)}</b>${star(a.w + a.l)}</td><td class="sm-n">${a.mir}</td>
+        <td class="sm-n">${a.nn} (${fmtPct(pct(a.nn, a.n))})</td><td class="sm-n">${fmtPct(wrOf(a.nw, a.nl))}${a.nn ? star(a.nw + a.nl) : ''}</td>
+        <td>${nc || '<span class="ct-mut">—</span>'}</td><td class="sm-n">${Object.keys(groupLists(m[a.k])).length}</td></tr>`;
+    }).join('');
+    const ctl = `<div class="sm-filt" style="margin:0 0 8px">
+      <label class="ct-mut">Sort <select data-smf="deckSort">${[['wr','Highest win rate'],['n','Most played']].map(([v, l])=>`<option value="${v}"${F.deckSort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="ct-mut">Min. decks <input data-smf="deckMin" type="number" min="1" max="1000" value="${F.deckMin}" style="width:70px"></label>
+      <span class="ct-mut">${shown.length} deck(s) shown${hidden ? ` · ${hidden} with fewer than ${F.deckMin} decks hidden` : ''} · click a deck to see its lists</span></div>`;
+    return box('Deck ranking', `Deck = colour combination. Win rate leaves out mirror matches (same colours on both sides). ${E(NEW_SET)} = decks that play at least one ${E(NEW_SET)} card`,
+      ctl + `<div class="sm-scroll"><table class="sm-tbl"><tr><th class="sm-n">#</th><th>Deck</th><th class="sm-n">Decks</th><th class="sm-n">Players</th><th class="sm-n" title="Share of these decks played by the most active player">Top player</th><th class="sm-n">W-L</th><th class="sm-n">Win rate</th><th class="sm-n">Mirror</th><th class="sm-n">With ${E(NEW_SET)}</th><th class="sm-n">${E(NEW_SET)} WR</th><th>Top ${E(NEW_SET)} cards</th><th class="sm-n">Lists</th></tr>${rows}</table></div>
+      <p class="sm-note">* fewer than 10 non-mirror decks. ⚠ = one player plays 40% or more of these decks. Lists = different 50-card lists (exactly the same cards = one list).</p>`);
+  }
+  function groupLists(rows){
+    const L = {}; rows.forEach(x=>{ if(!x.list) return; const k = listKey(x.list); (L[k] || (L[k] = [])).push(x); });
+    return L;
+  }
+  function secLists(R){
+    if(!UI.pair) return '';
+    const rows = R.filter(x=>x.key === UI.pair && x.list);
+    if(!rows.length) return `<div id="smLists">${box('Lists — ' + E(pairLabel(UI.pair)), '', '<p class="ct-mut">No decks of this colour combination in this period. <button type="button" class="sm-lnk" data-sm="pairclose">Close</button></p>')}</div>`;
+    const L = groupLists(rows);
+    let V = Object.entries(L).map(([k, rs])=>Object.assign({ key:k }, deckAgg(rs)));
+    const total = V.length;
+    V = V.filter(v=>v.n >= F.listMin || v.key === UI.list);
+    V.sort(F.listSort === 'wr' ? (a, b)=>(b.wr == null ? -1 : b.wr) - (a.wr == null ? -1 : a.wr) || b.n - a.n : (a, b)=>b.n - a.n || (b.wr || 0) - (a.wr || 0));
+    V = V.slice(0, 30);
+    const tr = V.map(v=>{
+      const nm = topOf(v.names, 2).map(([s])=>E(s)).join(' / ') || '<span class="ct-mut">(no name)</span>';
+      const nNew = v.key.split(',').filter(isNew).length;
+      return `<tr class="sm-click${UI.list === v.key ? ' sm-sel' : ''}" data-sm="list" data-k="${E(v.key)}" title="Click to see the decklist">
+        <td style="white-space:normal;max-width:260px">${nm}</td><td class="sm-n">${v.n}</td><td class="sm-n">${v.players}</td><td class="sm-n">${v.w}-${v.l}${v.d ? '-' + v.d : ''}</td>
+        <td class="sm-n">${fmtPct(v.wr)}${star(v.w + v.l)}</td><td class="sm-n">${nNew}</td><td class="sm-n">${ago(v.last)}</td><td><button type="button" class="sm-lnk" data-sm="list" data-k="${E(v.key)}">View</button></td></tr>`;
+    }).join('');
+    const ctl = `<div class="sm-filt" style="margin:0 0 8px">
+      <label class="ct-mut">Sort <select data-smf="listSort">${[['n','Most played'],['wr','Highest win rate']].map(([v, l])=>`<option value="${v}"${F.listSort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="ct-mut">Min. games <input data-smf="listMin" type="number" min="1" max="500" value="${F.listMin}" style="width:70px"></label>
+      <span class="ct-mut">${total} different list(s), ${V.length} shown</span>
+      <button type="button" data-sm="pairclose">✕ Close</button></div>`;
+    const inner = ctl + (tr ? `<div class="sm-scroll"><table class="sm-tbl"><tr><th>Deck name (as saved by players)</th><th class="sm-n">Games</th><th class="sm-n">Players</th><th class="sm-n">W-L</th><th class="sm-n">Win rate</th><th class="sm-n">${E(NEW_SET)} cards</th><th class="sm-n">Last played</th><th></th></tr>${tr}</table></div>`
+      : `<p class="ct-mut">No list with ${F.listMin}+ games. Lower "Min. games".</p>`) + (UI.list && L[UI.list] ? decklist(UI.list, L[UI.list]) : '');
+    return `<div id="smLists" style="margin-top:12px">${box(dots(UI.pair) + 'Lists — ' + E(pairLabel(UI.pair)), 'Win rate without mirror matches · click a list to see all its cards', inner)}</div>`;
+  }
+  function deckCount(key){ const cnt = {}; key.split(',').forEach(no=>{ cnt[no] = (cnt[no] || 0) + 1; }); return cnt; }
+  function deckName(rows){ const t = topOf(deckAgg(rows).names, 1)[0]; return t ? t[0] : pairLabel(UI.pair || '?'); }
+  function decklist(key, rows){
+    const a = deckAgg(rows), cnt = deckCount(key);
+    const cards = Object.entries(cnt).map(([no, n])=>{ const c = card(no) || {}; return { no, n, lv:+c.l || 0, c:c.c }; })
+      .sort((x, y)=>x.lv - y.lv || String(x.c).localeCompare(String(y.c)) || x.no.localeCompare(y.no));
+    let lv = null, grid = '';
+    cards.forEach(x=>{
+      if(x.lv !== lv){ lv = x.lv; const k = cards.filter(y=>y.lv === lv).reduce((s, y)=>s + y.n, 0); grid += `<div class="sm-dlh">Lv ${lv || '?'} · ${k} card(s)</div>`; }
+      grid += `<div class="sm-dlc" title="${E(cardName(x.no))}"><b>${x.n}</b><img loading="lazy" src="images/t/${E(x.no)}.jpg" onerror="this.onerror=null;this.src='images/${E(x.no)}.jpg'" alt="">${dots(x.c && COL[x.c] ? x.c : '?')}<span>${E(x.no)} · ${E(cardName(x.no).replace(/^「[^」]*」\s*/, ''))}${isNew(x.no) ? '<i class="sm-new">' + E(NEW_SET) + '</i>' : ''}</span></div>`;
+    });
+    const pilots = topOf(a.pl, 5).map(([pid, n])=>{ const r = rows.find(x=>(x.g.pid[x.p] || x.g.names[x.p]) === pid); return E((r && r.g.names[r.p]) || '?') + ' (' + n + ')'; }).join(', ');
+    const total = cards.reduce((s, x)=>s + x.n, 0);
+    const canOpen = !!encodeDeckSafe();
+    return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <div class="sm-filt" style="margin:0 0 6px"><b style="font-size:15px">${E(deckName(rows))}</b>
+        <span class="ct-mut">${total} cards · ${a.n} game(s) · ${a.w}-${a.l}${a.d ? '-' + a.d : ''} · win rate ${fmtPct(a.wr)} (no mirror) · last played ${ago(a.last)}</span>
+        <button type="button" data-sm="copy" data-k="${E(key)}">📋 Copy list</button>${canOpen ? `<button type="button" data-sm="open" data-k="${E(key)}">↗ Open in Deck Builder</button>` : ''}
+        <button type="button" data-sm="listclose">✕</button></div>
+      <p class="sm-note" style="margin:0 0 8px">Played by: ${pilots}${a.players > 5 ? ` and ${a.players - 5} more` : ''}</p>
+      <div class="sm-dl">${grid}</div></div>`;
+  }
+  /* encodeDeck() ada di app.js (skrip klasik → nama global); dibaca lewat fungsi agar tidak error bila tidak ada */
+  function encodeDeckSafe(){ try{ return typeof encodeDeck === 'function' ? encodeDeck : null; }catch(e){ return null; } }
+  function listText(key){
+    const cnt = deckCount(key);
+    return Object.entries(cnt).map(([no, n])=>({ no, n, lv:+((card(no) || {}).l) || 0 })).sort((a, b)=>a.lv - b.lv || a.no.localeCompare(b.no))
+      .map(x=>`${x.n}x ${x.no} ${cardName(x.no)}`).join('\n');
+  }
 
   function secSummary(G, R){
     const durs = G.map(g=>g.dur).filter(v=>v != null), turns = G.map(g=>g.turns).filter(Boolean);
@@ -348,7 +481,7 @@
   }
   function secActivity(G){
     const day = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
-    const last = day(Date.now()), n = F.per === 'all' ? Math.min(60, Math.ceil((last - Math.min(...G.map(g=>g.t))) / 864e5) + 1) : Math.min(60, +F.per);
+    const last = day(Date.now()), n = F.per === 'all' || ERAS[F.per] ? Math.min(60, Math.ceil((last - Math.min(...G.map(g=>g.t))) / 864e5) + 1) : Math.min(60, +F.per);
     const cnt = {}; G.forEach(g=>{ const k = day(g.t); cnt[k] = (cnt[k] || 0) + 1; });
     const days = Array.from({ length:n }, (_, i)=>last - (n - 1 - i) * 864e5);
     const max = Math.max(1, ...days.map(d=>cnt[d] || 0));
@@ -484,12 +617,30 @@
   let host = null;
   document.addEventListener('change', e=>{
     const t = e.target.closest && e.target.closest('[data-smf]'); if(!t || !host) return;
-    const k = t.dataset.smf; F[k] = k === 'minCard' || k === 'minMull' ? Math.max(1, +t.value || 1) : t.value; saveF(); draw(host);
+    const k = t.dataset.smf; F[k] = ['minCard', 'minMull', 'deckMin', 'listMin'].includes(k) ? Math.max(1, +t.value || 1) : t.value; saveF(); draw(host);
   });
+  const toLists = () => { const el = host && host.querySelector('#smLists'); if(el) el.scrollIntoView({ block:'start', behavior:'smooth' }); };
   document.addEventListener('click', e=>{
-    const t = e.target.closest && e.target.closest('[data-sm]'); if(!t || !host) return;
-    if(t.dataset.sm === 'reload'){ host.innerHTML = '<p class="ct-mut">Loading all Battle Sim matches…</p>'; load(true).then(()=>draw(host)); }
-    else if(t.dataset.sm === 'csv') csv();
+    const t = e.target.closest && e.target.closest('[data-sm]'); if(!t || !host || !host.contains(t)) return;
+    const a = t.dataset.sm;
+    if(a === 'reload'){ host.innerHTML = '<p class="ct-mut">Loading all Battle Sim matches…</p>'; load(true).then(()=>draw(host)); }
+    else if(a === 'csv') csv();
+    else if(a === 'pair'){ UI.pair = UI.pair === t.dataset.k ? null : t.dataset.k; UI.list = null; draw(host); toLists(); }
+    else if(a === 'pairclose'){ UI.pair = null; UI.list = null; draw(host); }
+    else if(a === 'list'){ e.stopPropagation(); UI.list = t.dataset.k; draw(host); const el = host.querySelector('.sm-dl'); if(el) el.scrollIntoView({ block:'center', behavior:'smooth' }); }
+    else if(a === 'listclose'){ UI.list = null; draw(host); toLists(); }
+    else if(a === 'copy'){
+      const txt = listText(t.dataset.k);
+      const ok = () => { t.textContent = '✓ Copied'; setTimeout(()=>{ t.textContent = '📋 Copy list'; }, 1500); };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, ()=>window.prompt('Copy the list:', txt));
+      else window.prompt('Copy the list:', txt);
+    }
+    else if(a === 'open'){
+      const enc = encodeDeckSafe(); if(!enc) return;
+      const rows = filtered().length ? deckRows(filtered()).filter(x=>x.list && listKey(x.list) === t.dataset.k) : [];
+      const code = enc(deckCount(t.dataset.k), (rows.length ? deckName(rows) : 'Battle Sim deck').slice(0, 40));
+      window.open(location.origin + location.pathname + '#d=' + code, '_blank', 'noopener');
+    }
   });
 
   window.MHRSimMeta = { render(el){ host = el; return render(el); } };

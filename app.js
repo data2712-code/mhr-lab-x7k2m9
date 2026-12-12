@@ -496,6 +496,7 @@ let renderCardsToken = 0;
    soal KAPAN elemen kartunya masuk DOM, bukan kapan gambarnya diunduh. */
 /* tanggal rilis "14 November 2026" (dipakai catatan pra-rilis di detail kartu) */
 function tglRilis(iso){
+  if(iso === 'TBA') return 'not announced yet';   /* v8.41 — rilis.id:'TBA' (EB02/PB03) */
   const [y,m,d] = String(iso).split('-').map(Number);
   return new Date(Date.UTC(y, m-1, d)).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
 }
@@ -1163,6 +1164,10 @@ const T = {
   langFan2Tag: 'UNOFFICIAL',   /* v7.20 — lencana kartu fan:2 (pengganti kotak catatan di atas daftar kartu) */
   langFan2Tip: 'Unofficial translation: both the Indonesian and English text are fan-made translations of the official Chinese card text. They will be updated once the official text is published on the official website.',
   langFan2Note: '⚠ Unofficial translation: the Indonesian and English text of this card are fan-made translations of the official Chinese card text (the image is the Chinese print). They will be updated regularly once the official Indonesian and English text is published on the official website.',
+  /* v8.40 — fan:2 + ido:1 (BP02: teks & gambar Indonesia resmi, teks Inggris masih terjemahan penggemar) */
+  langFan2IdoTag: 'ID+EN*',
+  langFan2IdoTip: 'The Indonesian text and card image are official. The English text is still a fan-made translation of the official Chinese text and will be updated once the official English text is published.',
+  langFan2IdoNote: '⚠ The English text of this card is still a fan-made translation of the official Chinese text (the Indonesian text and image are official). It will be updated once the official English text is published.',
   npNote: '⚠ Provisional card number: the official number of this card is not known yet and may change once it is confirmed.',
   preRelNote: 'Indonesian release: {d}. Not tournament-legal in Events until then.',
   rpLangCn: 'Only in the official Chinese card list so far (Indonesian release: 14 November 2026).',
@@ -1765,7 +1770,7 @@ function t(k){
    cards.js), bukan per seri lagi: 79 kartu SP01 sudah memakai teks resmi
    Indonesia (dari gambar kartu resmi MHR Indonesia), tinggal SP01-029 dan
    EB01-010..014 yang masih fan-translation. */
-function isFanId(c){ return !!(c && (c.fan === 1 || c.fan === 2)); }   /* v8.26: fan:3 = teks Indonesia resmi */
+function isFanId(c){ return !!(c && (c.fan === 1 || (c.fan === 2 && !c.ido))); }   /* v8.26: fan:3 = teks Indonesia resmi · v8.40 — fan:2 + ido:1 (BP02): teks Indonesia RESMI, hanya teks Inggris yang terjemahan penggemar */
 /* v7.02 — fan:2 = teks Inggris JUGA fan-translation (SD05/SD06/PB02: baru ada teks
    resmi China). Dipakai cardLangInfo() (fanEn), cardLangBadgeHTML() ("ID*+EN*") dan
    catatan di lightbox. */
@@ -1778,6 +1783,7 @@ function isFanEnOnly(c){ return !!(c && c.fan === 3); }
 function setBelumRilis(seri){
   const s = (window.SETS||[]).find(x=>x.kode===seri);
   const t = s && s.rilis && s.rilis.id;
+  if(t === 'TBA') return 'TBA';   /* v8.41 — belum rilis di Indonesia, tanggal belum diumumkan (EB02/PB03): belum legal di Events */
   return (t && Date.parse(t+'T00:00:00+07:00') > Date.now()) ? t : '';
 }
 /* v8.21 — kartu dengan e:"" (teks Indonesia belum ada, mis. BP02-021/022) dihitung TIDAK punya teks ID:
@@ -1810,6 +1816,7 @@ function cardLangBadgeHTML(c, cls){
   const base = cls || 'langtag';
   const fanId = isFanId(c);
   if(hasId && hasEn){
+    if(isFanEn(c) && c.ido) return `<span class="${base} both fan" title="${t('langFan2IdoTip')}">${t('langFan2IdoTag')}</span>`;   /* v8.40 — fan:2 + ido:1 */
     if(isFanEn(c)) return `<span class="${base} both fan" title="${t('langFan2Tip')}">${t('langFan2Tag')}</span>`;   /* v7.20 — dulu "ID*+EN*" */
     if(isFanEnOnly(c)) return `<span class="${base} both fan" title="${t('langEnFanTip')}">ID+EN*</span>`;   /* v8.26 */
     return fanId
@@ -3032,7 +3039,8 @@ function openLightbox(no){
       <div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:10px">${c.f}</div>
       <div class="lb-eff">${cardEff(c)}</div>
       ${lbLearnHTML(c)}
-      ${isFanEn(c) ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFan2Note')}</div>`
+      ${isFanEn(c) && c.ido ? (li.shown === 'en' ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFan2IdoNote')}</div>` : '')
+        : isFanEn(c) ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFan2Note')}</div>`
         : li.fanId ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langFanNote')}</div>`
         : (isFanEnOnly(c) && li.shown === 'en') ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:6px 0 0">${t('langEnFanNote')}</div>` : ''}
       ${c.np ? `<div class="lb-fan-note" style="font-size:11px;color:var(--merah);margin:4px 0 0">${t('npNote')}</div>` : ''}
@@ -3598,8 +3606,8 @@ function tanggalDMY(iso){
    Kode kartu: 1 huruf seri + 3 digit nomor + jumlah (basis36, 1 karakter).
    Angka "1" di depan adalah versi format — jangan diubah artinya; kalau nanti
    formatnya berganti, naikkan jadi 2 dan tetap dukung pembacaan versi 1. */
-/* v7.02 — + SD05 'J', SD06 'K', PB02 'L'. 24 Nov 2026: + BP02 'M', CB01 'N'. v8.26: + TB02 'O', TB03 'P'. Huruf lama JANGAN diubah (link deck lama). */
-const SER2L = {BP01:'A', PB01:'B', EB01:'C', TB01:'D', SD01:'E', SD02:'F', SD03:'G', SD04:'H', SP01:'I', SD05:'J', SD06:'K', PB02:'L', BP02:'M', CB01:'N', TB02:'O', TB03:'P'};
+/* v7.02 — + SD05 'J', SD06 'K', PB02 'L'. 24 Nov 2026: + BP02 'M', CB01 'N'. v8.26: + TB02 'O', TB03 'P'. v8.39: + EB02 'Q', PB03 'R'. Huruf lama JANGAN diubah (link deck lama). */
+const SER2L = {BP01:'A', PB01:'B', EB01:'C', TB01:'D', SD01:'E', SD02:'F', SD03:'G', SD04:'H', SP01:'I', SD05:'J', SD06:'K', PB02:'L', BP02:'M', CB01:'N', TB02:'O', TB03:'P', EB02:'Q', PB03:'R'};
 const L2SER = Object.fromEntries(Object.entries(SER2L).map(([k,v])=>[v,k]));
 
 function b64urlEncode(str){

@@ -16,6 +16,32 @@
   'use strict';
   const UPDATES = [
     {
+      d: '2026-12-12', t: 'news', v: 'o2.97', cards: ['EB02-001', 'EB02-002', 'EB02-003', 'EB02-004', 'EB02-005', 'EB02-006', 'PB03-001', 'PB03-002', 'PB03-003', 'PB03-004', 'PB03-005', 'PB03-006', 'PB03-007', 'PB03-008', 'PB03-009', 'PB03-010', 'PB03-011', 'PB03-012', 'PB03-013', 'PB03-014'],
+      en: { h: 'New cards: EB02 and PB03', b: [
+        '20 new cards can now be used in every mode, with their effects: EB02-001 to EB02-006 and PB03-001 to PB03-014. Deck codes with these cards also work in Battle Sim.',
+        'Their English text is a fan translation of the Chinese card text, so a few effects may change when the official text is released.',
+        '「Curse of Wisdom」 Bruce Banner: while it is on your FIELD, your Characters with [Machine] lose their effects.',
+        'How some unclear effects work for now is listed under Rules (RS-104).'
+      ] },
+      id: { h: 'Kartu baru: EB02 dan PB03', b: [
+        '20 kartu baru kini bisa dipakai di semua mode, lengkap dengan efeknya: EB02-001 sampai EB02-006 dan PB03-001 sampai PB03-014. Kode deck yang memuat kartu ini juga bisa dipakai di Battle Sim.',
+        'Teks Inggrisnya adalah terjemahan fan dari teks kartu China, jadi beberapa efek bisa berubah saat teks resmi terbit.',
+        '「Curse of Wisdom」 Bruce Banner: selama ada di FIELD Anda, Karakter [Machine] milik Anda kehilangan efeknya.',
+        'Cara kerja sementara beberapa efek yang belum jelas tercantum di Rules (RS-104).'
+      ] }
+    },
+    {
+      d: '2026-12-12', t: 'improve', v: 'o2.96',
+      en: { h: 'Smarter Hard and Expert bots', b: [
+        'The Hard and Expert bots learned from more than 4,000 games played in Battle Sim: they now look first at the moves that winning players tend to make.',
+        'In bot-vs-bot tests the new bots win about 52% of games against the old ones. The bots still never see your hand or your deck.'
+      ] },
+      id: { h: 'Bot Hard dan Expert lebih cerdas', b: [
+        'Bot Hard dan Expert belajar dari lebih dari 4.000 permainan di Battle Sim: kini bot lebih dulu menimbang langkah yang biasa diambil pemain yang menang.',
+        'Dalam uji bot-lawan-bot, bot baru menang sekitar 52% permainan melawan bot lama. Bot tetap tidak pernah melihat HAND atau Deck Anda.'
+      ] }
+    },
+    {
       d: '2026-12-12', t: 'improve', v: 'o2.95',
       en: { h: 'New tournament meta decks for the bot', b: [
         'The Expert bot now picks from 10 decks: recent tournament winners (including Regionals 2026 and Multiverse Battle November) and variants built from the most played and strongest decks.',

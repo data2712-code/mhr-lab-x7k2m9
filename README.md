@@ -1,6 +1,6 @@
 # MHR Deck Lab
 
-**Versi saat ini: v8.36** · 12 Desember 2026
+**Versi saat ini: v8.41** · 12 Desember 2026
 
 Deck builder web untuk **Marvel Hero Rush TCG** — versi Indonesia.
 Dibuat karena belum ada deck builder resmi untuk game ini.
@@ -605,7 +605,7 @@ bersifat case-sensitive. Lalu jalankan `tools\make_thumbs.ps1` (lihat § Cara me
 | Nama repository | diacak (`mhr-lab-x7k2m9`) — sisa dari fase uji coba awal, sekarang cuma kosmetik karena `robots.txt` sudah dihapus (situs boleh diindeks penuh, lihat § Riwayat Update 2 September 2026) |
 
 **Kode link deck:** 1 huruf seri + 3 digit nomor + jumlah (basis36).
-Seri: `A`=BP01, `B`=PB01, `C`=EB01, `D`=TB01, `E`=SD01, `F`=SD02, `G`=SD03, `H`=SD04, `I`=SP01, `J`=SD05, `K`=SD06, `L`=PB02 (J–L sejak v7.02).
+Seri: `A`=BP01, `B`=PB01, `C`=EB01, `D`=TB01, `E`=SD01, `F`=SD02, `G`=SD03, `H`=SD04, `I`=SP01, `J`=SD05, `K`=SD06, `L`=PB02 (J–L sejak v7.02), `M`=BP02, `N`=CB01, `O`=TB02, `P`=TB03, `Q`=EB02, `R`=PB03 (Q–R sejak v8.39).
 Angka versi di depan wajib dipertahankan — kalau format berubah, naikkan ke 2
 dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
@@ -615,6 +615,45 @@ dan tetap dukung pembacaan versi 1 agar link lama tidak rusak.
 
 > Diurutkan dari yang terbaru. Entri tanpa nomor versi (cuma data/dokumentasi)
 > ditaruh di atas entri bernomor pada tanggal yang sama.
+
+### v8.41 — EB02 & PB03 ditahan: belum rilis di Indonesia (tanggal TBA), belum legal di Events — 12 Desember 2026 *(`data.js`, `app.js`, `set-ui.js`, `events-ui.js`, `tools/generate_api.js`, `index.html`, `sim/index.html`)*
+
+Keputusan pemilik (12 Des 2026): "hold dulu EB02 dan PB03" + api/v1 ikut ditahan. Menggantikan catatan v8.39 bahwa kedua set dihitung legal.
+- `data.js`: `rilis:{ id:'TBA' }` untuk EB02 dan PB03 = belum rilis di Indonesia, tanggal belum diumumkan. Diperlakukan seperti PRE-RELEASE: kartu tetap di Kartu, Deck Builder, dan Battle Sim, tetapi belum legal di Events.
+- `app.js`: `setBelumRilis()` mengembalikan `'TBA'`, `tglRilis('TBA')` = "not announced yet" (catatan di detail kartu). `events-ui.js`: pesan decklist "aren't released in Indonesia yet (release date not announced)". `set-ui.js`: lencana PRE-RELEASE, tile pindah ke "Coming soon to Indonesia", fakta "Indonesia release: TBA", catatan "Not released in Indonesia yet". `tools/generate_api.js`: set TBA tidak masuk `api/v1` (API tidak dibuat ulang).
+- Cache-buster: `data.js`, `app.js`, `set-ui.js`, `events-ui.js` `?v=8.41-hold`; `sim/index.html` (`data.js?v`) lewat generate ulang `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.97` (skrip sim tidak berubah). Versi situs 8.41.
+- Battle Sim tidak menahan set berdasarkan tanggal rilis: EB02/PB03 tetap bisa dimainkan di sim (sama seperti BP02 sebelum rilis).
+### v8.40 — BP02 Doomsday: teks & gambar resmi versi Indonesia — 12 Desember 2026 *(`cards.js`, `data.js`, `set-ui.js`, `app.js`, `images/`, `images/t/`, `sw.js`, `index.html`)*
+
+- RILIS PARSIAL — hanya kartu yang sudah dipublish MHR Indonesia (71 kartu + Rush Points 119 & 120 = 73 kartu di situs, dicocokkan dari 16 post IG @marvelherorush.id, 12 Des 2026); 29 kartu lain (001, 008–010, 013, 018–027, 032, 035–037, 041, 049, 062–064, 070, 071, 073, 074, 099) TIDAK disentuh dan tetap seperti sebelumnya. Teks Indonesia 70 kartu BP02 kini teks resmi (dari gambar kartu resmi versi Indonesia, tim MHR Indonesia), apa adanya termasuk salah ketik di kartu, dengan teks pengingat kata kunci (UNIQUE/BLOCK/COUNTER/...) seperti kartu lain karena kartu baru tidak lagi mencetaknya.
+- `fan:1` dihapus pada 66 kartu (teks Indonesia & Inggris resmi). 5 kartu `fan:2` (094, 095, 096, 097, 098): teks Indonesia resmi, teks Inggris masih terjemahan penggemar → penanda baru `ido:1` (`fan:2` tetap = teks Inggris fan; Battle Sim & api tidak berubah). UI: `isFanId` tidak lagi menandai kartu `ido:1`, lencana "ID+EN*" (dulu "UNOFFICIAL"), catatan lightbox hanya saat teks Inggris ditampilkan, catatan halaman set BP02 diganti; `set-ui.js?v=8.40-bp02id`.
+- Gambar resmi Indonesia menimpa 85 berkas `images/` + `images/t/` (500×698 / lebar 240, sudut transparan diisi hitam); `images/en/` tidak diubah. `sw.js` CACHE_VERSION v22 → v23. `cards.js?v=` & `data.js?v=8.40-bp02id` (`sim/index.html` ikut memakai `8.40-bp02id` lewat generate ulang o2.97 di v8.39); deskripsi set BP02 di `data.js` diperbarui. Rilis PARSIAL: hanya 73 kartu yang sudah dipublish MHR Indonesia (IG @marvelherorush.id); kartu lain tidak disentuh.
+- Efek Battle Sim tidak berubah (resolver mengikuti teks Inggris, yang tidak diubah di rilis ini). `api/v1` tidak berubah (BP02 pre-release).
+
+### v8.39 — EB02 (Event Pack, 6 kartu) dan PB03 (Promo Pack, 14 kartu) dari daftar kartu China; Battle Sim o2.97 — 12 Desember 2026 *(`cards.js`, `data.js`, `app.js`, `index.html`, `images/`, `images/t/`, `cards/`, `sitemap.xml`, `sim/`, `sim-host.js`; server Battle Sim)*
+
+Permintaan pemilik (12 Des 2026): "terjemahkan dan update PB03 dan EB02 ini di website dan juga battle sim" (3 poster China 赛事包 EB02 / 推广包 PB03; versi lebih tajam 1320 px dari post Facebook).
+- `cards.js`: EB02-001…006 (ER) dan PB03-001…014 (PR), semua `fan:2` (teks Indonesia & Inggris terjemahan penggemar dari teks China, judul 「」 juga). Istilah mengikuti kartu yang sudah ada (【装甲】 = 【Buster】, 永恒泰坦 = Eternal Titan, 阴谋集团 = The Cabal, 破绽 = Weakness). Nomor kartu dari urutan poster (PB03-004 dan EB02-005 terbaca, cocok). Bacaan yang belum pasti dicatat di komentar blok (EB02-006 kata dalam 【】, EB02-005 Prune/buang, EB02-004 Power-2000, kata kunci kedua PB03-012).
+- `data.js`: set PB03 dan EB02 (nama sementara "Promo Pack" / "Event Pack"), tanpa tanggal rilis Indonesia → kartunya dihitung legal di Events (belum ada cara menandai "belum rilis, tanggal belum diketahui").
+- Kode deck: EB02 'Q', PB03 'R' (`SER2L` di `app.js`, sama dengan mesin simulator).
+- Gambar: potongan poster (334×467 / 287×401) → JPEG 500×698, sudut latar hitam, watermark SAMPLE dari poster. Cetakan China → hanya `images/` (+ thumbnail `images/t/`). Berkas baru → `sw.js` tetap.
+- `cards/` +20 halaman, `sitemap.xml` +20 URL (port Node `generate_card_pages.py`; 0 halaman lama berubah). `api/v1` tidak dibuat ulang (menunggu keputusan apakah set China belum rilis Indonesia masuk API).
+- Cache-buster: dikerjakan bersamaan dengan v8.40 (sesi lain) di working tree yang sama, jadi `cards.js`, `data.js`, `app.js` memakai `?v=8.40-bp02id` (juga di `sim/index.html`) dan penanda versi situs 8.40. `SIM_URL ?v=o2.97`, `sim-host.js?v=8.40-sim97`. **Push v8.39 dan v8.40 bersamaan.**
+- Battle Sim o2.97 (riwayat simulator #210, mesin 0.14.26, RS-104, pertanyaan K-58…K-64): efek 20 kartu baru, `sim/` digenerate dengan `node online/site-sim.js ..\mhr-lab-x7k2m9 o2.97`. ⚠ **Server Battle Sim di-deploy dulu sebelum situs di-push**; kalau tidak, deck dengan kartu baru ditolak server di Ranked/Friend online.
+
+### v8.38 — Battle Sim stats: Deck ranking, varian list & decklist + periode "Since BP02 opened" — 12 Desember 2026 *(`sim-meta.js`, `tower.js`, `admin-roles.js`, `index.html`)*
+
+Permintaan pemilik: statistik win rate deck pasca-BP02 (yang sebelumnya dihitung manual di sesi Claude) bisa dilihat kapan saja di 🗼 Control Tower → 🎮 Battle Sim stats.
+- **Bagian baru "Deck ranking"** (paling atas, setelah ringkasan): per kombinasi warna → jumlah deck, pemain, porsi pemain terbanyak (⚠ bila ≥ 40%), W-L & **win rate tanpa mirror**, jumlah mirror, deck yang memakai kartu BP02 + win rate-nya, 3 kartu BP02 terbanyak, jumlah list berbeda. Urut win rate / paling banyak dimainkan; "Min. decks" (bawaan 20) menyembunyikan sampel kecil.
+- **Klik deck → "Lists"**: varian list (50 kartu persis sama = satu varian) dengan nama deck dari pemain, jumlah game, pemain, W-L, win rate, jumlah kartu BP02, terakhir dimainkan. Urut / filter "Min. games" (bawaan 3).
+- **Klik varian → decklist lengkap**: kartu urut Lv dengan gambar thumbnail, label BP02, pemain yang memakainya; tombol **📋 Copy list** (format `3x BP02-071 …`, bisa ditempel di impor teks Deck Builder) dan **↗ Open in Deck Builder** (link `#d=` di tab baru).
+- **Periode baru** "Since BP02 opened (9 Dec 2026)" = sejak pertandingan pertama mesin 0.14.23 (9 Des 2026 14:05 UTC / 21:05 WIB). Set berikutnya: tambah baris di `ERAS` dan ganti `NEW_SET` di `sim-meta.js`.
+- Tanpa SQL, tanpa `DIG_V` baru (daftar kartu sudah ada di simpanan IndexedDB). Rantai cache-buster: `SIMMETA_SRC` 8.38 → `TOWER_SRC` 8.38 → `admin-roles.js?v=8.38`; versi situs 8.38.
+
+### v8.37 — Battle Sim o2.96: bot Hard & Expert v0.15 belajar dari riwayat pemain — 12 Desember 2026 *(`sim/`, `sim-host.js`, `index.html`)*
+
+- Bot Hard/Expert kini mengurutkan langkah yang dicoba memakai model yang dilatih dari 4.313 pertandingan Battle Sim (riwayat simulator #209). Uji bot-vs-bot: Hard 52,6%, Expert ±52% melawan bot lama. Bot tetap tidak melihat HAND/Deck lawan.
+- `SIM_URL ?v=o2.96`, `sim-host.js?v=8.37-sim96`. Mesin tidak berubah (tanpa deploy server).
 
 ### v8.36 — Situs lebih cepat (service worker, app.js/app.css) + Battle Sim o2.95: deck meta turnamen untuk bot — 12 Desember 2026 *(`sw.js`, `index.html`, `app.js`, `app.css`, `tools/check_learn.js`, `sim/`, `sim-host.js`)*
 

@@ -1,5 +1,5 @@
 /* ===================================================================
-   MHR BATTLE SIM — BOT (sim-bot.js)          v0.14 · Easy/Normal/Hard/Expert
+   MHR BATTLE SIM — BOT (sim-bot.js)          v0.15 · Easy/Normal/Hard/Expert
    ===================================================================
    Dipakai untuk uji otomatis dan sebagai lawan mode Latihan (riwayat #50–#51). Tiga gaya:
    - 'random' : memilih acak di antara aksi sah (level Easy).
@@ -65,6 +65,9 @@
       }
       case 'main': {
         const acts = S.legalActions(st);
+        // v0.15 (opsi gp.depFirst / gp.actiFirst, riwayat #209): pemain pemenang sering Base Deployment (tarik 1) dan ACTI sebelum CALL.
+        if (G.depFirst) { const d0 = acts.filter(a => a.t === 'deploy'); if (d0.length && P.hand.length > G.depHand) return d0.sort((x, y) => value(st, x.c) - value(st, y.c))[0]; }
+        if (G.actiFirst) { const a0 = acts.filter(a => a.t === 'acti'); if (a0.length && rng() < G.acti) return pick(rng, a0); }
         // 1) CALL terbaik ke BATTLE yang kosong (power tertinggi), korban sesedikit mungkin dari BASE.
         const calls = acts.filter(a => a.t === 'call' && a.to !== 'BASE');
         if (calls.length) {
@@ -206,7 +209,8 @@
     if (acts.length <= 1) return acts[0] || chooseGreedy(st, rng);
     const g = chooseGreedy(st, rng), gk = JSON.stringify(g);
     // Kandidat: pilihan greedy selalu ikut; sisanya diambil acak bila terlalu banyak.
-    const rest = shuffleArr(rng, acts.filter(a => JSON.stringify(a) !== gk));
+    let rest = shuffleArr(rng, acts.filter(a => JSON.stringify(a) !== gk));
+    if (((opt && opt.order) || ORDER_DEF) === 'L' && LEARNED && LEARN_TYPES[pr.type]) { const gk2 = akey(g); rest = rest.map(a => [scoreL(st, a, LEARNED, gk2), a]).sort((x, y) => y[0] - x[0]).map(x => x[1]); }
     const cand = [g].concat(rest.slice(0, HARD_MAX_CAND - 1));
     const me = pr.p, t0 = Date.now();
     let best = g, bestV = -Infinity;
@@ -300,19 +304,44 @@
     let rest = shuffleArr(rng, acts.filter(a => JSON.stringify(a) !== gk));
     // v0.15: kandidat diurutkan penilai hasil belajar (langkah yang mirip pilihan pemain pemenang dicoba lebih dulu)
     const gk2 = akey(g);
-    if (o.order === 'L' && LEARNED && LEARN_TYPES[pr.type]) rest = rest.map(a => [scoreL(st, a, LEARNED, gk2), a]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
+    if ((o.order || ORDER_DEF) === 'L' && LEARNED && LEARN_TYPES[pr.type]) rest = rest.map(a => [scoreL(st, a, LEARNED, gk2), a]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
     const cand = [g].concat(rest.slice(0, o.cand - 1));
     const me = pr.p, t0 = Date.now(), pol = rollPol(o);
+    const sample = a => {
+      const c = hiddenClone(st, me, rng);
+      if (!S.apply(c, a).ok) return -Infinity;
+      if (o.long) rolloutLong(c, rng, st.turn, pol); else rollout(c, rng, st.turn, pol);
+      let e = o.ev === 'h' ? evaluate(c, me, o.ew) : o.ev === 'x2' ? evaluateX2(c, me, o.we || 700) : evaluateX(c, me, o.ew);
+      if (o.mix && !c.result) { rolloutLong(c, rng, st.turn, pol); e = (1 - o.mix) * e + o.mix * (o.ev === 'x2' ? evaluateX2(c, me, o.we || 700) : evaluateX(c, me, o.ew)); }
+      return e;
+    };
+    if (o.sh) {
+      /* opt.sh (uji v0.15): "successive halving" — semua kandidat dicoba sekali, lalu sisa waktu dipakai untuk menambah sampel
+         pada kandidat terbaik (separuh teratas tiap putaran), jadi pilihan akhir tidak ditentukan oleh satu-dua sampel yang kebetulan. */
+      const R = [];
+      for (let ci = 0; ci < cand.length; ci++) {
+        if (ci > 0 && Date.now() - t0 > o.ms * 0.45) break;
+        const e = sample(cand[ci]); R.push({ a: cand[ci], s: e, n: 1, b: ci === 0 ? 60 : 0 });
+      }
+      let live = R.filter(r => r.s > -Infinity);
+      const mean = r => r.s / r.n + r.b;
+      while (live.length > 1 && Date.now() - t0 < o.ms) {
+        live.sort((x, y) => mean(y) - mean(x));
+        live = live.slice(0, Math.max(2, Math.ceil(live.length / 2)));
+        for (const r of live) { if (Date.now() - t0 > o.ms) break; const e = sample(r.a); if (e === -Infinity) { r.s = -Infinity; } else { r.s += e; r.n++; } }
+        if (live.every(r => r.n >= 12)) break;
+      }
+      let best = g, bestV = -Infinity;
+      for (const r of R) { const v = mean(r) + rng(); if (v > bestV) { bestV = v; best = r.a; } }
+      return best;
+    }
     let best = g, bestV = -Infinity;
     for (let ci = 0; ci < cand.length; ci++) {
       if (ci > 0 && Date.now() - t0 > o.ms) break;
       let v = 0;
       for (let s = 0; s < o.n; s++) {
-        const c = hiddenClone(st, me, rng);
-        if (!S.apply(c, cand[ci]).ok) { v = -Infinity; break; }
-        if (o.long) rolloutLong(c, rng, st.turn, pol); else rollout(c, rng, st.turn, pol);
-        let e = o.ev === 'h' ? evaluate(c, me, o.ew) : o.ev === 'x2' ? evaluateX2(c, me, o.we || 700) : evaluateX(c, me, o.ew);
-        if (o.mix && !c.result) { rolloutLong(c, rng, st.turn, pol); e = (1 - o.mix) * e + o.mix * (o.ev === 'x2' ? evaluateX2(c, me, o.we || 700) : evaluateX(c, me, o.ew)); }
+        const e = sample(cand[ci]);
+        if (e === -Infinity) { v = -Infinity; break; }
         v += e;
       }
       v = v / o.n + (ci === 0 ? 60 : 0) + rng();
@@ -325,7 +354,7 @@
      feat(st, a) mengubah satu aksi sah menjadi vektor ciri (hanya informasi yang boleh dilihat pemain: kartu sendiri, FIELD terbuka).
      Bobot LEARNED dilatih di luar browser (mhr-simulator\analisis-bot\latih.js) dari langkah pemain pemenang di riwayat pertandingan
      online dan dari pertandingan bot; dipakai (1) sebagai kebijakan di dalam simulasi Hard/Expert (opt.pol 'L') dan (2) untuk
-     mengurutkan kandidat Expert. Tanpa bobot (LEARNED = null) perilaku sama persis dengan v0.14. */
+     mengurutkan kandidat Hard/Expert (bawaan sejak v0.15, lihat LEARNED). opt.order 'none' atau setLearned(null) = perilaku v0.14. */
   const FEAT_N = 33;   // [32] = aksi ini pilihan greedy (model belajar kapan menyimpang dari greedy)
   const akey = a => [a.t, a.c, a.to, a.a, a.tg, a.air ? 1 : 0, a.eff, a.yes, (a.cost || []).slice().sort().join('.')].join('|');
   const NEED = { F: 1, W1: 2, W2: 2, B: 3 };
@@ -357,7 +386,12 @@
     if (a.t === 'acti' && st.prompt.type === 'counter') { f[5] = 0; f[30] = 1; }
     return f;
   }
-  let LEARNED = null;   // Float32Array(FEAT_N) atau null — diisi di bawah setelah pelatihan (lihat riwayat #208)
+  /* v0.15 (riwayat #209, 12 Des 2026): bobot dilatih dari 4.313 pertandingan pemain (sim_matches 11 Nov–11 Des 2026, 212 rb keputusan pemenang;
+     akurasi meniru 53,1% vs greedy 48,3%). Dipakai HANYA untuk urutan kandidat Hard/Expert (ORDER_DEF): uji A/B vs v0.14 —
+     Hard 52,6% ± 1,8 (3.000), Expert 52,1% ± 2,2 dan 51,9% ± 2,2 (2 × 2.000, seed & kumpulan deck berbeda). Sebagai kebijakan simulasi
+     (opt.pol 'L') justru lebih lemah (Hard 43%), jadi tidak dipakai. opt.order 'none' = perilaku v0.14. */
+  let LEARNED = Float32Array.from([0.9194,-0.5944,-0.1615,-0.578,0.3296,0.0015,0.0918,-0.0404,1.7172,0.017,-1.1502,-0.8074,-0.5983,-0.0902,-0.5944,0.0382,0.8872,-0.6475,-0.1815,-0.4158,-0.2053,1.5627,-0.0039,1.5419,0.9704,-2.6223,0.5718,-0.8333,-0.4225,-1.2362,-0.3073,1.9328,0.1852]);
+  const ORDER_DEF = 'L';
   const LEARN_TYPES = { main: 1, attack: 1, counter: 1 };
   function scoreL(st, a, w, gk) { const f = feat(st, a, gk); let s = 0; for (let k = 0; k < FEAT_N; k++) s += f[k] * w[k]; return s; }
   function chooseLearned(st, rng, w) {

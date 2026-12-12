@@ -125,6 +125,8 @@ window.TOURNAMENTS = [
                  (v7.02) set 'rilis' yang rilis.id-nya belum lewat = PRE-RELEASE: kartunya
                  sudah di Kartu & Deck Builder, tampil di "Coming soon to Indonesia", dan
                  belum legal di Events (setBelumRilis() di index.html) sampai tanggal itu.
+                 (v8.41) rilis.id:'TBA' = belum rilis di Indonesia dan tanggalnya belum diumumkan:
+                 diperlakukan sama seperti PRE-RELEASE (belum legal di Events, tidak masuk api/v1).
                  (v6.93) set 'spoiler' yang tanggal cn-nya sudah lewat otomatis tampil
                  "Released in China" di halaman Set; tetap bertag SPOILER + fan translation
                  sampai status-nya diubah ke 'rilis' (kartu dipindah ke cards.js).
@@ -133,8 +135,12 @@ window.TOURNAMENTS = [
      berita    : opsional, slug artikel Berita terkait
    Nama resmi diambil dari halaman produk marvelherorush.com (September 2026). */
 window.SETS = [
+  { kode:'PB03', nama:'', namaSementara:'Promo Pack', tipe:'Other', status:'rilis', rilis:{ id:'TBA' },
+    deskripsi:'Chinese promo pack (推广包 PB03), 1 card per pack, 14 PR cards. Not yet released in Indonesia. All text is an unofficial translation of the Chinese card list; images are from the Chinese poster.' },
+  { kode:'EB02', nama:'', namaSementara:'Event Pack', tipe:'Other', status:'rilis', rilis:{ id:'TBA' },
+    deskripsi:'Chinese event pack (赛事包 EB02), 1 card per pack, 6 ER cards: Black Widow, Spider-Man, Winter Soldier, Mighty Thor, Sentry and Bruce Banner. Not yet released in Indonesia. All text is an unofficial translation of the Chinese card list.' },
   { kode:'BP02', nama:'Doomsday', tipe:'Expansion Pack', status:'rilis', rilis:{ id:'2026-12-16' },
-    deskripsi:'Second expansion pack. Indonesian release on 16 December 2026. Cards are added here as they are revealed: official English text where available (Indonesian text is an unofficial translation), the rest unofficial translations of the Chinese spoilers.' },
+    deskripsi:'Second expansion pack. Indonesian release on 16 December 2026. Cards already published by MHR Indonesia show the official Indonesian card text and images; the other cards are added as they are published and still use the official English text where available (Indonesian text is an unofficial translation) or an unofficial translation of the Chinese spoilers.' },
   { kode:'CB01', nama:'Destined Convergence', tipe:'Other', status:'rilis', rilis:{ id:'2026-11-23' },
     deskripsi:'Spider-Man collector box. 7 CR cards (Symbiotic Suit Spider-Man, Amazing Spider-Man, Spider-Man Noir, Kingpin, Venom, Green Goblin, Mary Jane Watson), each also in a serial-numbered 001/199 version. Official Indonesian and English text.' },
   { kode:'SD05', nama:'', namaSementara:'SOUL', tipe:'Starter Deck', status:'rilis', rilis:{ id:'2026-11-14', cn:'2026-10-16' },
